@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { platform } from '$lib/platform'
   import { untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   let { src, hidden = false }: { src?: string; hidden?: boolean } = $props()
@@ -23,7 +24,7 @@
         )
         if (url === src) shown = ok ? url : undefined
       },
-      window.android ? 450 : 180,
+      platform.slow ? 450 : 180,
     ) // TV: after the card has opened, not during
     return () => clearTimeout(t)
   })

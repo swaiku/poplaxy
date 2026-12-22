@@ -6,6 +6,7 @@
 </script>
 
 <script lang="ts">
+  import { platform } from '$lib/platform'
   import { t } from '$lib/i18n'
   import type { Catalog, Meta } from '$lib/types'
   import { tick, untrack, type Snippet } from 'svelte'
@@ -31,8 +32,8 @@
   let metas = $state.raw<Meta[]>()
   let failed = $state(false)
   // TV: every poster present slows navigation down, they arrive one by one ahead of the selection.
-  let limit = $state(window.android ? 12 : Infinity)
-  let at = $state(window.android ? 0 : -9) // the cards next to this one prepare their wide picture
+  let limit = $state(platform.slow ? 12 : Infinity)
+  let at = $state(platform.slow ? 0 : -9) // the cards next to this one prepare their wide picture
   let timer: ReturnType<typeof setTimeout> | undefined
 
   function select(i: number) {
@@ -76,10 +77,10 @@
       ([e]) => {
         if (!e.isIntersecting) return
         io.disconnect()
-        if (window.android) inTurn(load)
+        if (platform.slow) inTurn(load)
         else load()
       },
-      { root: node.closest('.scroller'), rootMargin: window.android ? '400%' : '100%' },
+      { root: node.closest('.scroller'), rootMargin: platform.slow ? '400%' : '100%' },
     )
     io.observe(node)
     return () => io.disconnect()

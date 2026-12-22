@@ -1,10 +1,6 @@
 // State shared by the whole app, kept in localStorage.
+import { phone } from '$lib/platform'
 import type { Addon, PageName, Prefs, ProgressEntry, StackEntry } from '$lib/types'
-
-// Page opened on a phone from the TV's QR code: it shows and edits the TV's settings, nothing is kept here.
-export const phone = new URLSearchParams(location.hash.slice(1)).get('tv')
-// Some Android browsers add their own `window.android`: the page would take itself for the TV.
-if (phone) Reflect.set(window, 'android', undefined)
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -74,13 +70,14 @@ export function toast(message: string) {
 let queue = Promise.resolve()
 let sent = 0
 export function tell(...command: unknown[]) {
-  if (!phone) return
+  const code = phone
+  if (!code) return
   const n = ++sent
   queue = queue.then(async () => {
     try {
       const r = await fetch('./settings', {
         method: 'POST',
-        headers: { 'X-Code': phone },
+        headers: { 'X-Code': code },
         body: JSON.stringify(command),
         signal: AbortSignal.timeout(8000),
       })

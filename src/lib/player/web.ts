@@ -1,7 +1,6 @@
 // Browser engine, used outside the apps: the same commands and pieces of state as mpv and Media3, on a <video> element.
 import type Hls from 'hls.js'
-import type { Commands, LoadRequest, MediaInfo, PlayerState, Track, TrackId } from '$lib/types'
-import { hasGateway, isDirect, probe, remux, type Flow, type ProbedVideo } from './remux'
+import type { Commands, LoadRequest, PlayerState, Track, TrackId } from '$lib/types'
 import { isHls } from './streams'
 
 interface Line {
@@ -14,9 +13,6 @@ type Cue = VTTCue & Pick<Line, 'from' | 'to'>
 let stage: HTMLElement | undefined
 let video: HTMLVideoElement | undefined
 let hls: Hls | undefined
-// Content of the file and converted stream, when the gateway answers.
-let info: MediaInfo | undefined
-let flow: Flow | undefined
 let delay = 0
 // Subtitles from an addon, and their address.
 let track: TextTrack | undefined
@@ -38,8 +34,7 @@ const commands: { [C in keyof Commands]: (value: Commands[C]) => unknown } = {
   stop,
   pause: (paused) => (paused ? video?.pause() : play()),
   seek(at) {
-    if (flow) flow.seek(at)
-    else if (video) video.currentTime = at
+    if (video) video.currentTime = at
   },
   volume(value) {
     if (video) video.volume = value / 100
@@ -47,19 +42,10 @@ const commands: { [C in keyof Commands]: (value: Commands[C]) => unknown } = {
   aspect: imageFormat,
   audio(id) {
     if (hls) hls.audioTrack = Number(id)
-    else if (flow && video) {
-      flow.audio = Number(id)
-      flow.open(video.currentTime)
-      tracks()
-    }
   },
   sub(id) {
     dropSubtitle()
     if (hls) hls.subtitleTrack = id === null ? -1 : Number(id)
-    if (flow && video && id !== null) {
-      flow.sub = id
-      flow.open(video.currentTime)
-    }
     tracks()
   },
   addsub: ({ url }) => addSubtitle(url),
@@ -89,7 +75,7 @@ export function handle<C extends keyof Commands>(command: C, value: Commands[C])
   if (video || ALWAYS.includes(command)) commands[command](value)
 }
 
-async function load({ url, start, volume, headers }: LoadRequest) {
+async function load({ url, start, volume }: LoadRequest) {
   stop()
   delay = 0
   stage = document.createElement('div')
@@ -107,41 +93,9 @@ async function load({ url, start, volume, headers }: LoadRequest) {
   on('play pause', () => ({ paused: el.paused }))
   on('waiting seeking seeked canplay playing', () => ({ buffering: el.seeking || el.readyState < 3 }))
   on('ended seeking', () => ({ ended: el.ended }))
-  el.addEventListener('error', () => el === video && failed())
+  const failed = () => el === video && emit({ error: UNREADABLE })
+  el.addEventListener('error', failed)
   el.addEventListener('loadedmetadata', () => el === video && tracks())
-
-  // Last resort: the gateway, unless it is the one that failed.
-  const source = { url, headers }
-  async function failed() {
-    if (flow) return emit({ error: UNREADABLE })
-    const at = el.currentTime || start
-    const found = (await hasGateway()) ? (info ?? (await probe(source))) : null
-    if (el !== video || flow) return
-    if (!hasVideo(found)) return emit({ error: UNREADABLE })
-    hls?.destroy()
-    hls = undefined
-    convert(found, at)
-  }
-  function convert(found: ProbedVideo, at: number) {
-    info = found
-    const opened = remux(el, source, found, {
-      onopen: () => opened.sub !== null && dropCues(), // its lines will be sent again
-      onlines: (text) => el === video && addCues(parseSubtitles(text)),
-      onfail: () => el === video && emit({ error: UNREADABLE }),
-    })
-    flow = opened
-    opened.start(at)
-    emit({ chapters: found.chapters })
-    play()
-  }
-
-  const custom = Object.keys(headers).length > 0 // a browser cannot send these headers itself
-  if ((custom || !isHls(url)) && (await hasGateway())) {
-    const found = await probe(source)
-    if (el !== video) return
-    if (hasVideo(found) && (custom || !isDirect(found))) return convert(found, start)
-    if (found) emit({ chapters: found.chapters })
-  }
 
   // hls.js is only downloaded for an HLS source.
   const library = isHls(url) ? await import('hls.js').catch(() => null) : null
@@ -175,17 +129,14 @@ async function load({ url, start, volume, headers }: LoadRequest) {
   play()
 }
 
-const hasVideo = (found: MediaInfo | null): found is ProbedVideo => !!found?.video
-
 // When the browser refuses to play by itself, the interface shows the "Play" button.
 const play = () => video?.play().catch((e: Error) => e.name === 'NotAllowedError' && emit({ paused: true }))
 
 function stop() {
   dropSubtitle()
   hls?.destroy()
-  flow?.stop()
   const old = video
-  hls = video = track = info = flow = undefined
+  hls = video = track = undefined
   old?.pause()
   old?.removeAttribute('src')
   old?.load() // stops the download
@@ -199,13 +150,12 @@ function tracks() {
     ...{ id, type, lang: '', title: '' },
     ...{ selected, external: from },
   })
-  const audio = flow ? list('audio', info?.audio, flow.audio) : list('audio', hls?.audioTracks, hls?.audioTrack)
+  const audio = list('audio', hls?.audioTracks, hls?.audioTrack)
   emit({
     tracks: [
       // A plain file says nothing about its tracks: a single one, without a name.
       ...(audio.length ? audio : [named(0, 'audio', true)]),
       ...list('sub', hls?.subtitleTracks, hls?.subtitleTrack),
-      ...(flow ? (info?.subs ?? []) : []).map((s) => ({ ...named(s.index, 'sub', s.index === flow?.sub), lang: s.lang, title: s.title })),
       ...(external ? [named('external', 'sub', true, external)] : []),
     ],
   })
@@ -275,7 +225,6 @@ function dropCues() {
 function dropSubtitle() {
   dropCues()
   external = ''
-  if (flow) flow.sub = null
   if (track) track.mode = 'disabled'
 }
 

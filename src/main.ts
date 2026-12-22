@@ -1,3 +1,4 @@
+import { platform } from '$lib/platform'
 import '@fontsource-variable/inter/wght.css'
 import '@fontsource/anton/latin-400.css'
 import './app.css'
@@ -7,6 +8,6 @@ import App from './App.svelte'
 
 document.documentElement.lang = locale
 // Set before the first paint: it drives the text size (app.css).
-document.documentElement.classList.toggle('tv', !!window.android)
+document.documentElement.classList.toggle('tv', platform.slow)
 
 mount(App, { target: document.getElementById('app')! })

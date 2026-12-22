@@ -1,0 +1,63 @@
+// The only file that knows which app the interface runs in: the rest of the code asks what the platform can do.
+import type { Commands } from './types'
+
+/** Code of the TV when this page was opened on a phone from its QR code. The page then only edits the TV's settings. */
+export const phone = new URLSearchParams(location.hash.slice(1)).get('tv')
+
+// Some Android browsers add their own `window.android`: a phone would take itself for the TV.
+const android = phone ? undefined : window.android
+const linux = window.linux
+
+export const platform = {
+  /** TV chip: fewer animations, lighter pictures, rows loaded one at a time. */
+  slow: !!android,
+  /** There is a mouse or a keyboard, not just a remote. */
+  pointer: !android,
+  /** The app sets the volume; otherwise the remote does it on the TV itself. */
+  volume: !android,
+  fullscreen: !android,
+  subtitleDelay: !android,
+  /** A native engine plays every format; otherwise the browser does what it can. */
+  nativePlayer: !!(android ?? linux),
+  /** The settings can be edited from a phone, and web pages cannot be opened here. */
+  phoneSetup: !!android,
+  /** The page draws the title bar, and the top right corner holds the window buttons. */
+  titleBar: !!linux,
+}
+
+/** Sends a command to the native engine; false when there is none. */
+export function sendNative<C extends keyof Commands>(command: C, value: Commands[C]) {
+  if (linux) linux.player(command, value)
+  else if (android) android.player(command, JSON.stringify(value))
+  return platform.nativePlayer
+}
+
+type WindowAction = 'drag' | 'maximize' | 'fullscreen' | 'idle' | 'awake'
+/** Acts on the window of the desktop app; does nothing elsewhere. */
+export const windowAction = (action: WindowAction) => linux?.window(action)
+
+/** `active`: the current state, for windows that do not tell. Returns the new one, or nothing when the page gets a `fullscreenchange`. */
+export function toggleFullscreen(active: boolean) {
+  if (linux) {
+    linux.window('fullscreen')
+    return !active
+  }
+  if (document.fullscreenElement) document.exitFullscreen()
+  else document.documentElement.requestFullscreen?.().catch(() => {})
+}
+
+/** In the YouTube app on the TV, in the browser elsewhere. */
+export function openTrailer(id: string) {
+  const native = android ?? linux
+  if (native) native.trailer(id)
+  else window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener')
+}
+
+/** Opens a link in the browser of the system; false when the page can do it itself. */
+export function openLink(url: string) {
+  linux?.open(url)
+  return !!linux
+}
+
+/** Lets phones in and gives the address to open; empty without a local network. */
+export const phoneAddress = () => android?.phone() ?? ''

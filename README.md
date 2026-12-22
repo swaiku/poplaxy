@@ -10,14 +10,14 @@ It comes without any content: what you can watch depends on the addons you insta
 
 ```sh
 bun install
-bun run dev             # web version, on http://localhost:5173 (needs ffmpeg and ffprobe to play every format)
+bun run dev             # web version, on http://localhost:5173
 ```
 
 | Command | What it does |
 | --- | --- |
 | `bun run dev` | Web version with live reload |
 | `bun run web` | The same, built, on http://localhost:4173 |
-| `bun run build` | `dist/` for a static host: no gateway, so only the formats of the browser |
+| `bun run build` | `dist/`, for a static host |
 | `bun run linux` | Builds, installs and starts the Linux app |
 | `bun run linux:package` | `release/Seance.flatpak` |
 | `bun run android` | APK in `android/app/build/outputs/apk/release/` |
@@ -48,13 +48,13 @@ src/
   assets/                         logo.svg (full), mark.svg (É alone), icon.svg
   pages/                          one component per screen
   lib/                            imported as $lib
+    platform.ts                   what each platform can do, the only place that knows about them
     components/                   shared components
     state/                        app state: settings, addons, catalog, navigation, playback
     player/                       player contract, browser engine, sources, timeline
     utils/                        addon protocol, remote control, search, progress, sounds
     i18n/                         texts of the interface
     types.ts
-server/media.ts                   ffmpeg gateway of the web version, plugged into Vite
 linux/                            Rust, GTK4, WebKitGTK and libmpv, shipped as a Flatpak
 android/                          Kotlin, WebView and Media3
 public/libre/                     small addon with free movies, to try playback
@@ -63,7 +63,7 @@ public/libre/                     small addon with free movies, to try playback
 ## How it works
 
 - **One interface, three engines.** Svelte, Tailwind and daisyUI draw the same interface everywhere. `src/pages/Player.svelte` sends commands to the native engine (`linux/src/mpv.rs` or `Player.kt`), or to `src/lib/player/web.ts` in a browser. The video plays below the transparent interface.
-- **Web formats.** What the browser cannot read (MKV, HEVC, AC3, DTS, AVI…) goes through `server/media.ts`. The picture is kept as is if the browser knows it, otherwise converted to H.264 1080p.
+- **Web formats.** A browser only plays HLS and common MP4 files: no MKV, AC3 or DTS. The web version is meant for development and as a demo; the apps play everything.
 - **Remote control.** Navigation uses `@bbc/tv-lrud-spatial`.
 - **Intros and credits.** Chapters of the file, otherwise [TheIntroDB](https://theintrodb.org), which receives the title being watched.
 - **Ratings.** IMDb from the catalog addon, Rotten Tomatoes and Metacritic from [Wikidata](https://query.wikidata.org), which receives the title whose page is open.
@@ -71,7 +71,7 @@ public/libre/                     small addon with free movies, to try playback
 - **Languages.** The interface follows the language of the device. The English text is the key; translations live in `src/lib/i18n/`.
 - **Icons.** `linux/icon.png` and the images in `android/app/src/main/res/drawable-nodpi/` are exports of the SVG files in `src/assets/`.
 
-The web gateway has no password and downloads any address it is given: do not expose it to the internet.
+The commands between the interface and the three players are described in [docs/player-contract.md](docs/player-contract.md).
 
 ## Keys
 

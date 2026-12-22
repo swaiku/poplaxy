@@ -1,0 +1,53 @@
+# Player contract
+
+The interface never plays a video itself. It sends commands to an engine and shows the state the engine sends back. There are three engines behind the same contract:
+
+| Engine | Used by | Code |
+| --- | --- | --- |
+| mpv | Linux app | `linux/src/main.rs` (`player` commands), `linux/src/mpv.rs` (state) |
+| Media3 | Android TV app | `android/app/src/main/java/app/seance/tv/Player.kt` |
+| `<video>` and hls.js | Browser | `src/lib/player/web.ts` |
+
+The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/lib/player/engine.svelte.ts` picks the engine.
+
+## Commands: interface to engine
+
+`send(command, value)`
+
+| Command | Value | Notes |
+| --- | --- | --- |
+| `load` | `{ url, title, start, volume, headers }` | Replaces the current video. `start` is in seconds |
+| `stop` | `null` | Frees the video and the network |
+| `pause` | `boolean` | |
+| `seek` | seconds | |
+| `volume` | 0 to 100 | Never sent on Android TV: the remote sets the volume of the TV |
+| `audio` | track id | |
+| `sub` | track id, or `null` for none | |
+| `addsub` | `{ url, lang }` | Loads a subtitle file and selects it |
+| `subdelay` | seconds | Not available with Media3 (`platform.subtitleDelay`) |
+| `subsize` | 1 is the normal size | May be sent before the video is ready |
+| `aspect` | `fit`, `fill`, `stretch`, `16:9`, `4:3` or `2.39:1` | |
+| `lift` | `boolean` | Moves the subtitles above the controls |
+
+## State: engine to interface
+
+`window.__player(patch)` takes any part of:
+
+| Field | Value | Notes |
+| --- | --- | --- |
+| `pos`, `dur` | seconds | About 4 times per second is enough. `dur` is 0 while unknown |
+| `paused`, `buffering`, `ended` | `boolean` | |
+| `tracks` | `{ id, type, lang, title, selected, external }[]` | `external` is the address of an added subtitle file, otherwise empty |
+| `chapters` | `{ title, time }[]` | |
+| `error` | English sentence | Ends playback. Add its translation to `src/lib/i18n/fr.ts` |
+
+## Adding a command
+
+1. Add it to `Commands` in `src/lib/types.ts`. The type checker then points at `web.ts`.
+2. Handle it in `src/lib/player/web.ts`, in `player_command` of `linux/src/main.rs` and in `Player.kt`. The native engines ignore commands they do not know, and nothing checks them for you.
+3. If an engine cannot do it, add a capability to `src/lib/platform.ts` and hide the control where it is false.
+4. Add a line to the table above.
+
+## Platform differences
+
+`src/lib/platform.ts` is the only file that touches `window.android` and `window.linux`. Everything else asks for a capability (`platform.volume`, `platform.slow`…), so supporting another platform starts there.

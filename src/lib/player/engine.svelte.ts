@@ -1,3 +1,4 @@
+import { sendNative } from '$lib/platform'
 import { locale, t } from '$lib/i18n'
 import type { Commands, PlayerState } from '$lib/types'
 import { handle } from './web'
@@ -12,9 +13,7 @@ window.__player = (patch) => Object.assign(player, patch)
 
 export function send<C extends keyof Commands>(command: C, value: Commands[C]) {
   if (command === 'load') Object.assign(player, EMPTY)
-  if (window.linux) window.linux.player(command, value)
-  else if (window.android) window.android.player(command, JSON.stringify(value))
-  else handle(command, value)
+  if (!sendNative(command, value)) handle(command, value)
 }
 
 const names = new Intl.DisplayNames(locale, { type: 'language', fallback: 'none' })

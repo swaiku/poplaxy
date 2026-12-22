@@ -6,13 +6,13 @@ type Send = <C extends keyof Commands>(command: C, value: Commands[C]) => void
 
 declare global {
   interface Window {
-    /** Bridge of the Android TV app (MainActivity.kt). */
+    /** Bridge of the Android TV app (MainActivity.kt). Only used by $lib/platform. */
     android?: {
       player(command: string, json: string): void
       phone(): string
       trailer(id: string): void
     }
-    /** Bridge of the Linux app (main.rs). */
+    /** Bridge of the Linux app (main.rs). Only used by $lib/platform. */
     linux?: {
       player: Send
       window(action: 'drag' | 'maximize' | 'fullscreen' | 'idle' | 'awake'): void

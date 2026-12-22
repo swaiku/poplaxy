@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { platform } from '$lib/platform'
   import { onMount, type Snippet } from 'svelte'
   import { ChevronLeft, ChevronRight } from '@lucide/svelte'
   let { children, class: extra = 'gap-4', el = $bindable() }: { children: Snippet; class?: string; el?: HTMLElement } = $props()
@@ -13,7 +14,7 @@
   }
   const page = (dir: number) => el?.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' })
   onMount(() => {
-    if (window.android || !el) return
+    if (!platform.pointer || !el) return
     const size = new ResizeObserver(measure)
     const content = new MutationObserver(measure)
     size.observe(el)
@@ -24,7 +25,7 @@
 
 <!-- Horizontal row. The arrows are for the mouse: the remote ignores them (tabindex -1). -->
 <div class="group relative">
-  <div bind:this={el} class="shelf scroller flex px-(--gutter) py-3 {extra}" onscroll={window.android ? undefined : measure}>
+  <div bind:this={el} class="shelf scroller flex px-(--gutter) py-3 {extra}" onscroll={platform.pointer ? measure : undefined}>
     {@render children()}
   </div>
   {#snippet arrow(dir: number, Icon: typeof ChevronLeft, side: string)}

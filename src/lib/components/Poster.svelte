@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { platform } from '$lib/platform'
   import type { Meta } from '$lib/types'
   import type { Snippet } from 'svelte'
   import { years } from '$lib/utils/protocol'
@@ -33,7 +34,7 @@
   const background = $derived(
     noWide
       ? undefined
-      : window.android
+      : platform.slow
         ? meta.background?.replace('metahub.space/background/medium/', 'metahub.space/background/small/')
         : meta.background,
   )
@@ -64,7 +65,7 @@
     <img
       src={meta.poster}
       alt=""
-      loading={window.android ? 'eager' : 'lazy'}
+      loading={platform.slow ? 'eager' : 'lazy'}
       decoding="async"
       class="h-full object-cover {wide && background ? 'absolute top-0 left-1/2 w-36 max-w-none -translate-x-1/2' : 'w-full'}"
       onerror={() => (broken = true)}

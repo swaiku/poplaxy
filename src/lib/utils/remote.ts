@@ -1,4 +1,5 @@
 // Moves the selection with the arrows of a remote or a keyboard, and with the mouse.
+import { platform, windowAction } from '$lib/platform'
 import { getNextFocus } from '@bbc/tv-lrud-spatial'
 import { back, chime } from '$lib/state/navigation'
 
@@ -67,7 +68,7 @@ function glide(shelf: HTMLElement, target: number, instant: boolean) {
   glides.set(shelf, g)
   const step = (now: number) => {
     // The wheel or a finger took over; there is none on the TV, and this read costs a layout.
-    if (!window.android && Math.abs(shelf.scrollLeft - g.x) > 2) return void glides.delete(shelf)
+    if (platform.pointer && Math.abs(shelf.scrollLeft - g.x) > 2) return void glides.delete(shelf)
     const dt = Math.min(Math.max(now - g.last, 0), 34) / 1000
     g.last = now
     g.speed += (STIFF * STIFF * (g.target - g.x) - 2 * STIFF * g.speed) * dt
@@ -187,7 +188,7 @@ export function startRemote() {
       back()
       return
     }
-    if (e.key === 'F11') return window.linux?.window('fullscreen')
+    if (e.key === 'F11') return windowAction('fullscreen')
     // OK held down: a single click, otherwise the next page gets it too.
     if (e.key === 'Enter' && e.repeat) return e.preventDefault()
     if (!(e.key in ARROWS)) return

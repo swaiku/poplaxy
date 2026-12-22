@@ -1,6 +1,6 @@
 // Everything asked to the addons, and to the public databases that complete them.
+import { platform } from '$lib/platform'
 import { t } from '$lib/i18n'
-import { hasGateway } from '$lib/player/remux'
 import { fromTheIntroDB } from '$lib/player/segments'
 import { isWebReady, rank } from '$lib/player/streams'
 import type { Catalog, Meta, Ratings, Segment, Stream, StreamResult, Subtitle, Video } from '$lib/types'
@@ -114,8 +114,8 @@ export async function fetchStreams(type: string, id: string): Promise<StreamResu
   const all = await answers
   // shortcut: on Android TV the interface is drawn in 1080p even on a 4K TV, add a quality setting to prefer 4K
   const streams = rank(all, Math.round(screen.height * devicePixelRatio), app.prefs.audio)
-  // In a browser without the gateway (server/media.ts), the ones it can read go first; the others are still offered.
-  if (!window.linux && !window.android && !(await hasGateway())) streams.sort((a, b) => Number(isWebReady(b)) - Number(isWebReady(a)))
+  // In a browser, the ones it can read go first; the others are still offered.
+  if (!platform.nativePlayer) streams.sort((a, b) => Number(isWebReady(b)) - Number(isWebReady(a)))
   return { streams, skipped: all.length - streams.length, asked }
 }
 
@@ -129,7 +129,7 @@ export async function fetchSegments(meta: Meta, video: Video): Promise<Segment[]
   const imdb = imdbId(meta)
   if (!app.prefs.skip || !imdb) return []
   const episode = video.episode ? `&season=${video.season}&episode=${video.episode}` : ''
-  return getJson<Parameters<typeof fromTheIntroDB>[0]>(`https://api.theintrodb.org/v3/media?imdb_id=${imdb}${episode}`).then(
+  return getJson<Parameters<typeof fromTheIntroDB>[0]>(`https://api.theintrodb.org/v4/media?imdb_id=${imdb}${episode}`).then(
     fromTheIntroDB,
     () => [],
   )

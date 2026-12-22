@@ -1,3 +1,4 @@
+import { platform } from '$lib/platform'
 import { tick } from 'svelte'
 import type { PageName, PageProps } from '$lib/types'
 import { sound, type SoundName } from '$lib/utils/sounds'
@@ -7,7 +8,7 @@ import { app } from './app.svelte'
 function animate(kind: 'none' | 'forward' | 'back' | 'tab', change: () => void) {
   // No animated screenshot around the player: the video is behind the page.
   // None on the TV either, its chip needs half a second to capture two pages.
-  if (kind === 'none' || window.android || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if (kind === 'none' || platform.slow || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
     return change()
   document.documentElement.dataset.nav = kind
   document.startViewTransition(() => {
@@ -35,6 +36,15 @@ export function chime(name: SoundName) {
   if (app.prefs.sounds && app.stack.at(-1)?.page !== 'player') sound(name)
 }
 
+/** Going back first calls `close`, which tells whether it had something to close. Returns a function that stops it. */
+export function closeFirst(close: () => boolean) {
+  const page = app.stack.at(-1)!
+  page.onback = close
+  return () => {
+    if (page.onback === close) page.onback = undefined
+  }
+}
+
 /** False when there is nothing left to go back to. */
 export function back() {
   const top = app.stack.at(-1)!
@@ -49,11 +59,4 @@ export function back() {
   if (app.stack[0].page === 'home' && !app.stack[0].props.type) return false
   openTab('home', {})
   return true
-}
-
-// In the YouTube app on the TV, in the browser elsewhere.
-export function openTrailer(id: string) {
-  const native = window.android ?? window.linux
-  if (native) native.trailer(id)
-  else window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener')
 }

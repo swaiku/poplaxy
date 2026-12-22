@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { platform } from '$lib/platform'
   import { t } from '$lib/i18n'
   import { House, Film, Tv, Search, Settings } from '@lucide/svelte'
   import { app } from '$lib/state/app.svelte'
@@ -80,7 +81,7 @@
       {#each tabs as tab (tab.id)}{@render button(tab)}{/each}
     </div>
     <!-- On Linux the corner is taken by the window buttons. -->
-    <div class="surface absolute isolate rounded-full p-1 {window.linux ? 'right-32' : 'right-6 narrow:right-3'}">
+    <div class="surface absolute isolate rounded-full p-1 {platform.titleBar ? 'right-32' : 'right-6 narrow:right-3'}">
       {@render button(settings, true)}
     </div>
   </nav>

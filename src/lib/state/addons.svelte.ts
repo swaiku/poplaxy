@@ -1,3 +1,4 @@
+import { platform } from '$lib/platform'
 import { t } from '$lib/i18n'
 import type { Addon, Manifest } from '$lib/types'
 import { getJson } from '$lib/utils/http'
@@ -61,7 +62,7 @@ export function removeAddon(base: string) {
 
 // TV side of the phone settings: called by MainActivity.kt.
 const commands = { read() {}, setPref, install, updateAddon, removeAddon } as unknown as Record<string, (...args: unknown[]) => void>
-if (window.android) {
+if (platform.phoneSetup) {
   window.settings = (name, ...args) => {
     commands[name](...args)
     return $state.snapshot({ addons: app.addons, prefs: app.prefs }) // a proxy would send its lists as objects
