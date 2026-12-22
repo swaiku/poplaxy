@@ -24,7 +24,7 @@ import androidx.media3.ui.SubtitleView
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Media3 derrière le même contrat que mpv sur Linux : des commandes entrent, des morceaux d'état sortent. */
+/** Media3 behind the same contract as mpv on Linux: commands come in, pieces of state go out. */
 @OptIn(UnstableApi::class)
 class NativePlayer(private val context: Context, private val view: PlayerView, private val emit: (JSONObject) -> Unit) {
     private var player: ExoPlayer? = null
@@ -72,7 +72,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private fun load(request: JSONObject) {
         stop()
         url = request.getString("url")
-        // Les adresses viennent des extensions : jamais de fichier local.
+        // The addresses come from addons: never a local file.
         if (Uri.parse(url).scheme?.lowercase() !in listOf("http", "https")) return fail("adresse invalide")
         val headers = request.optJSONObject("headers") ?: JSONObject()
         val http = DefaultHttpDataSource.Factory()
@@ -107,7 +107,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private fun fail(message: String) = emit(JSONObject().put("error", message))
 
     private val listener = object : Player.Listener {
-        override fun onPlayerError(error: PlaybackException) = fail("la source ne répond pas ou n'est pas prise en charge (${error.errorCodeName})")
+        override fun onPlayerError(error: PlaybackException) = fail("the source does not answer or is not supported (${error.errorCodeName})")
 
         override fun onPlaybackStateChanged(state: Int) {
             val player = player ?: return
@@ -117,11 +117,11 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
             )
         }
 
-        // Aussi quand une autre app prend le son.
+        // Also when another app takes the sound.
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = emit(JSONObject().put("paused", !playWhenReady))
 
         override fun onTracksChanged(tracks: Tracks) {
-            // Le sous-titre ajouté apparaît ici : on le sélectionne une fois.
+            // The added subtitle shows up here: select it once.
             val added = tracks.groups.find { it.type == C.TRACK_TYPE_TEXT && isExternal(it) }
             if (added != null && !added.isSelected && pendingExternal) {
                 pendingExternal = false
@@ -169,7 +169,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         player.currentTracks.groups.getOrNull(group)?.let { override(it, track) }
     }
 
-    /** Media3 veut les sous-titres externes dès l'ouverture : on rouvre la vidéo à la même position. */
+    /** Media3 wants external subtitles from the start: open the video again at the same position. */
     private fun addSubtitle(subtitle: JSONObject) {
         val player = player ?: return
         val address = subtitle.getString("url")

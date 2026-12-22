@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Séance
-Comment=Films et séries, compatible avec les extensions Stremio
+Comment=Movies and series, compatible with Stremio addons
 Exec=seance
 Icon=app.seance.Seance
 Categories=AudioVideo;Video;Player;

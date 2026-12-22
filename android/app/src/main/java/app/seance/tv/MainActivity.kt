@@ -2,7 +2,10 @@ package app.seance.tv
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.webkit.JavascriptInterface
@@ -11,16 +14,21 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONArray
 import org.json.JSONTokener
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 
-/** L'interface web embarquée, transparente, posée sur la surface vidéo native. */
+/** The embedded web interface, transparent, laid over the native video surface. */
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var player: NativePlayer
+    private var phone: PhoneServer? = null
 
     @OptIn(UnstableApi::class)
     @SuppressLint("SetJavaScriptEnabled")
@@ -39,10 +47,10 @@ class MainActivity : Activity() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
                     assets.shouldInterceptRequest(request.url)
 
-                // Le pont natif n'est offert qu'à notre page : aucune navigation ailleurs.
+                // The native bridge is only offered to our page: no navigation elsewhere.
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
 
-                // Peu de mémoire : le système peut tuer la page pendant un film, on la recharge.
+                // Low memory: the system may kill the page during a movie, reload it.
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                     recreate()
                     return true
@@ -68,9 +76,34 @@ class MainActivity : Activity() {
         fun player(command: String, value: String) = runOnUiThread {
             player.handle(command, JSONTokener(value).nextValue())
         }
+
+        /** Lets phones in until the app is closed, and gives the address to open. */
+        @JavascriptInterface
+        fun phone(): String = synchronized(this@MainActivity) {
+            (phone ?: PhoneServer(this@MainActivity, ::settings).also { phone = it }).address()
+        }
+
+        // Comes from addons: nothing but an id may end up in the address that gets opened.
+        @JavascriptInterface
+        fun trailer(id: String) {
+            if (!Regex("[\\w-]{11}").matches(id)) return
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/watch?v=$id")))
+            } catch (_: ActivityNotFoundException) {
+                runOnUiThread { Toast.makeText(this@MainActivity, R.string.no_trailer_app, Toast.LENGTH_LONG).show() }
+            }
+        }
     }
 
-    // Bouton Accueil : le film se met en pause.
+    /** Command from a phone, run by the page (addons.svelte.ts), which answers with the current settings. */
+    private fun settings(command: String): String {
+        val args = JSONArray(command) // parsed then written again: only valid JSON gets into the script
+        val state = CompletableFuture<String>()
+        runOnUiThread { web.evaluateJavascript("window.settings?.(...$args)", state::complete) }
+        return state.get(5, TimeUnit.SECONDS)
+    }
+
+    // Home button: the movie pauses.
     override fun onStop() {
         player.pause()
         super.onStop()
@@ -82,6 +115,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        phone?.close()
         player.handle("stop", null)
         web.destroy()
         super.onDestroy()

@@ -1,0 +1,29 @@
+/// <reference types="svelte" />
+/// <reference types="vite/client" />
+import type { Commands, PlayerState } from '$lib/types'
+
+type Send = <C extends keyof Commands>(command: C, value: Commands[C]) => void
+
+declare global {
+  interface Window {
+    /** Bridge of the Android TV app (MainActivity.kt). */
+    android?: {
+      player(command: string, json: string): void
+      phone(): string
+      trailer(id: string): void
+    }
+    /** Bridge of the Linux app (main.rs). */
+    linux?: {
+      player: Send
+      window(action: 'drag' | 'maximize' | 'fullscreen' | 'idle' | 'awake'): void
+      trailer(id: string): void
+      open(url: string): void
+    }
+    /** Called by the native engines with pieces of player state. */
+    __player(patch: Partial<PlayerState>): void
+    /** Called by PhoneServer.kt, answers with the current settings. */
+    settings?(name: string, ...args: unknown[]): unknown
+    /** Back button of the Android remote. */
+    back?(): boolean
+  }
+}

@@ -28,7 +28,7 @@
   --noise: 0;
 }
 
-/* « tv » : l'app Android TV, dont la page ne fait que 960 px de large et doit garder la mise en page complète. */
+/* "tv": the Android TV app, whose page is only 960 px wide and must keep the full layout. */
 @custom-variant narrow {
   @media (max-width: 860px) {
     html:not(.tv) & {
@@ -36,6 +36,11 @@
     }
   }
 }
+@custom-variant not-tv (html:not(.tv) &);
+/* Page opened on a phone to set up the TV (App.svelte). */
+@custom-variant phone (html.phone &);
+/* Menu in a column on the left (Settings, Interface). The first page moves over by --side and the menu takes the room. */
+@custom-variant side (html.side &);
 @custom-variant short {
   @media (max-height: 620px) {
     html:not(.tv) & {
@@ -49,53 +54,85 @@
   --font-display: 'Anton', sans-serif;
 }
 
-/* Tout est en rem : même mise en page sur une TV 1080p ou 4K. Dans une petite fenêtre, le texte
-   s'arrête à une taille lisible et c'est la mise en page qui s'adapte. */
+/* Everything is in rem: same layout on a 1080p or 4K TV. In a small window the text
+   stops at a readable size and the layout adapts instead. */
 html {
   --gutter: clamp(1.25rem, 5vw, 4rem);
+  --side: 5.5rem;
   font-size: max(14px, min(calc(100vw / 80), calc(100vh / 45)));
+}
+html.side main:first-of-type {
+  --gutter: clamp(1rem, 3vw, 2rem);
 }
 html.tv {
   font-size: calc(100vw / 80);
 }
+html.phone {
+  font-size: 17px; /* below 16 px, iOS zooms on the fields */
+}
 body {
   overflow: hidden;
+  -webkit-user-select: none;
   user-select: none;
 }
-/* Pas display: none, qui rejouerait toutes les animations au retour. */
+/* On a phone the page itself scrolls, not a frame inside it: the address bar and the keyboard then handle it well. */
+.phone :is(body, .scroller) {
+  overflow: visible;
+}
+/* Safari would inherit from the body and block typing. */
+input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* Not display: none, which would replay every animation when coming back. */
 #app > [inert] {
   content-visibility: hidden;
 }
 
-/* Seuls transform, translate, scale et opacity sont animés, pour rester sur le GPU. */
 .tile {
-  transition: transform 280ms cubic-bezier(0.25, 1.5, 0.5, 1);
+  transition: transform 200ms ease-out;
 }
 .tile:focus {
-  transform: scale(1.07);
-  outline: 0.2rem solid #fff;
+  transform: scale(1.03);
+  outline: 0.15rem solid #fff;
   outline-offset: 0.15rem;
   z-index: 1;
 }
-.tile:active {
-  transform: scale(1.02);
+
+/* Poster in a row: 2:3 at rest, 16:9 when the selection stops on it (.open, Poster.svelte). slide() in remote.ts computes the same widths. */
+.card {
+  height: 13.5rem;
+  width: 9rem;
 }
-/* Reflet qui traverse la carte sélectionnée. */
-.tile:focus::after {
+.card:focus {
+  transform: none;
+}
+.card.open {
+  width: 24rem;
+}
+/* Keeps room for the open card: the length of the row does not change while scrolling through it. */
+.shelf:has(> .card)::after {
   content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
-  translate: 100%;
-  animation: sheen 650ms ease-out;
+  flex-shrink: 0;
+  width: 15rem;
 }
-@keyframes sheen {
-  from {
-    translate: -100%;
-  }
+.shelf:has(> .card.open)::after {
+  width: 0;
+}
+.card,
+.shelf::after {
+  transition: width 420ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+.wide {
+  transition: opacity 320ms ease-in-out;
+}
+/* One layer per card: while one opens, its neighbours slide without being redrawn.
+   Only in the active row, each layer costs something on every frame. */
+.tv .shelf:focus-within > .card {
+  will-change: transform;
 }
 
-/* Arrivée en cascade, --i est la place dans la liste. */
+/* Cascading entrance, --i is the place in the list. */
 .enter {
   animation: enter 380ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(var(--i, 0) * 35ms);
@@ -104,6 +141,19 @@ body {
   from {
     opacity: 0;
     translate: 0 1.5rem;
+  }
+}
+.gauge {
+  transform-origin: left;
+  animation: gauge 9s linear both;
+}
+/* 30 frames per second: at 60, the TV's chip spends three quarters of a core on it. */
+.tv .gauge {
+  animation-timing-function: steps(270);
+}
+@keyframes gauge {
+  from {
+    transform: scaleX(0);
   }
 }
 .settle {
@@ -115,14 +165,22 @@ body {
   }
 }
 
-/* Changement de page. Le fond, le titre et l'onglet actif glissent d'une page à l'autre, le contenu se relaie. */
+/* TV chips: no animation per card, no skeletons redrawn forever, just a fade of the page. */
+.tv :is(.enter, .skeleton, .settle) {
+  animation: none;
+}
+.tv :is(.vt-rows, .vt-content) {
+  animation: arrive 200ms ease-out;
+}
+
+/* Page transitions. The background, the title and the active tab slide from one page to the next, the content takes turns. */
 .vt-backdrop {
   view-transition-name: backdrop;
 }
 .vt-content {
   view-transition-name: content;
 }
-/* Nom distinct : les rangées n'ont pas la même zone que les autres pages, elles s'effacent sur place. */
+/* Its own name: rows do not cover the same area as the other pages, they fade in place. */
 .vt-rows {
   view-transition-name: rows;
 }
@@ -132,8 +190,19 @@ body {
 .vt-nav {
   view-transition-name: nav;
 }
+/* Not on the magnifier (Nav.svelte): its circle would stretch when turning into a tab. */
 .vt-pill {
   view-transition-name: pill;
+}
+/* The background of the home page, missing from the search page, would otherwise pass in front of the menu. */
+::view-transition-group(nav),
+::view-transition-group(pill) {
+  z-index: 1;
+}
+/* Tabs of different widths: without this, the height would follow the width while sliding. */
+::view-transition-old(pill),
+::view-transition-new(pill) {
+  height: 100%;
 }
 ::view-transition-group(*) {
   animation-duration: 360ms;
@@ -168,61 +237,47 @@ body {
   }
 }
 
-.btn:focus:not([tabindex='-1']),
+:root:not(.phone) .btn:focus:not([tabindex='-1']),
 .tab:focus {
   background: #fff;
   color: #0a0a0b;
   outline: none;
 }
 
-/* Verre : flou par le navigateur sur l'interface, par la carte graphique sur la vidéo (linux/src/glass.rs). */
-.glass {
-  background: linear-gradient(165deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.05) 45%, rgb(255 255 255 / 0.1));
-  backdrop-filter: blur(1.5rem) saturate(1.8);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.1),
-    inset 0 1px 0 rgb(255 255 255 / 0.32),
-    inset 0 -1px 0 rgb(255 255 255 / 0.12),
-    0 0.6rem 2rem rgb(0 0 0 / 0.35);
+.surface {
+  background: rgb(10 10 11 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.1);
 }
-.playing .glass {
-  backdrop-filter: none;
-  background: linear-gradient(165deg, rgb(255 255 255 / 0.08), transparent 45%, rgb(255 255 255 / 0.04));
-}
-/* Les puces des box TV ne tiennent pas un flou en direct : teinte pleine à la place. */
-.tv .glass {
-  backdrop-filter: none;
-  background: linear-gradient(165deg, rgb(58 58 64 / 0.86), rgb(26 26 30 / 0.86));
-}
-.btn:not(.btn-primary, .btn-ghost, :focus) {
+.btn:not(.btn-primary, .btn-ghost, :focus),
+.phone .btn:not(.btn-primary, .btn-ghost) {
   background: rgb(255 255 255 / 0.1);
   border-color: rgb(255 255 255 / 0.1);
 }
 
 @layer components {
-/* Bouton rond, icône seule. */
-.icon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  color: #fff;
-  cursor: pointer;
-  outline: none;
-  transition:
-    scale 200ms cubic-bezier(0.25, 1.5, 0.5, 1),
-    background-color 150ms;
+  /* Round button, icon only. */
+  .icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: #fff;
+    cursor: pointer;
+    outline: none;
+    transition:
+      scale 200ms cubic-bezier(0.25, 1.5, 0.5, 1),
+      background-color 150ms;
+  }
+  .icon > svg {
+    width: 50%;
+    height: 50%;
+  }
+  .icon:active {
+    scale: 0.92;
+  }
 }
-.icon > svg {
-  width: 50%;
-  height: 50%;
-}
-.icon:active {
-  scale: 0.92;
-}
- }
 
 .pill {
   display: flex;
@@ -276,7 +331,7 @@ body {
   color: #fff;
 }
 
-/* Hors du calque « components » pour l'emporter sur .glass. */
+/* Outside the "components" layer, to win over .surface. */
 .icon:focus,
 .icon[aria-expanded='true'] {
   background: #fff;
@@ -307,7 +362,7 @@ body {
 .slider:focus .slider-track {
   height: 0.8rem;
 }
-/* Même arrondi partout : un rayon plus grand sur un seul coin ferait réduire tous les autres. */
+/* Same rounding everywhere: a larger radius on a single corner would shrink all the others. */
 .slider-part {
   flex-basis: 0;
   min-width: 0.15rem;
@@ -344,6 +399,17 @@ body {
 .slider:focus .slider-knob {
   scale: 1;
 }
+/* For fingers: taller, handle always visible. */
+.phone .slider {
+  height: 3rem;
+}
+.phone .slider-knob {
+  width: 1.5rem;
+  scale: 1;
+}
+.phone .toast {
+  bottom: 2rem;
+}
 .slider-tip {
   position: absolute;
   bottom: 100%;
@@ -359,7 +425,7 @@ body {
 .input:focus-within {
   outline: 0.2rem solid #fff;
 }
-/* Pendant la lecture, la page devient transparente et laisse voir le lecteur natif placé dessous. */
+/* During playback the page turns transparent and shows the native player placed below. */
 :root.playing,
 .playing body {
   background: transparent;
@@ -386,7 +452,9 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .tile,
-  .tile::after,
+  .card,
+  .shelf::after,
+  .wide,
   .enter,
   .settle {
     transition: none;

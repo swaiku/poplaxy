@@ -1,13 +1,17 @@
 <!doctype html>
-<html lang="fr" data-theme="seance">
+<html lang="en" data-theme="seance">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https: ws:; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' https: ws:; media-src https: http: blob:; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
+    />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/icon.svg" />
     <title>Séance</title>
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

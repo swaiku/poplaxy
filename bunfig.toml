@@ -1,0 +1,13 @@
+[test]
+root = "src" # otherwise the Android and Flatpak build folders are searched too
+
+[fmt]
+printWidth = 140
+semi = false
+singleQuote = true
+ignorePatterns = ["android/", "linux/", "public/", "*.md"]
+
+[lint.globals]
+"$state" = "readonly"
+"$derived" = "readonly"
+"$effect" = "readonly"

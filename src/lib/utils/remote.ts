@@ -1,0 +1,222 @@
+// Moves the selection with the arrows of a remote or a keyboard, and with the mouse.
+import { getNextFocus } from '@bbc/tv-lrud-spatial'
+import { back, chime } from '$lib/state/navigation'
+
+// Its types ask for a key code, but it takes key names, which is what modern browsers give.
+const nextFocus = getNextFocus as unknown as (from: Element, key: string, scope?: HTMLElement) => HTMLElement | null
+
+const ARROWS: Record<string, [x: number, y: number]> = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }
+
+const html = document.documentElement
+const find = (root: ParentNode | null | undefined, selector: string) => root?.querySelector<HTMLElement>(selector)
+const focused = () => document.activeElement as HTMLElement | null
+const scope = () =>
+  find(document, '#app > main:not([inert]) [data-modal]:not([inert])') ?? find(document, '#app > main:not([inert])') ?? undefined
+
+/** The last input was the mouse, not the remote. */
+export const usingMouse = () => html.classList.contains('mouse')
+
+export function focus(el?: HTMLElement | null, instant = false) {
+  if (!el) return
+  el.focus({ preventScroll: true })
+  const shelf = slide(el, instant)
+  const section = el.closest<HTMLElement>('[data-snap]')
+  ;(section ?? shelf ?? el).scrollIntoView({
+    block: (section?.dataset.snap as ScrollLogicalPosition | undefined) ?? 'center',
+    inline: 'center',
+    behavior: instant ? 'instant' : 'smooth',
+  })
+}
+
+// Scrolls the row to the element: centered, or just enough to show it entirely.
+// One card is opening while its neighbour closes: this works on the final widths (.card in app.css).
+export function slide(el: HTMLElement, instant = false, nearest = false) {
+  const shelf = el.closest<HTMLElement>('.shelf')
+  if (!shelf) return
+  let item = el
+  while (item.parentElement && item.parentElement !== shelf) item = item.parentElement
+  const card = item.matches('.card')
+  const h = item.offsetHeight
+  const css = getComputedStyle(shelf)
+  const width = card ? (h * 16) / 9 : item.offsetWidth
+  const left = card
+    ? parseFloat(css.paddingLeft) + [...shelf.children].indexOf(item) * ((h * 2) / 3 + parseFloat(css.columnGap))
+    : item.offsetLeft
+  const room = shelf.clientWidth - width
+  const target = nearest ? Math.min(Math.max(shelf.scrollLeft, left - room), left) : left - room / 2
+  glide(shelf, Math.min(Math.max(0, target), shelf.scrollWidth - shelf.clientWidth), instant)
+  return shelf
+}
+
+// Damped spring: each press moves the target without breaking the momentum, while the browser's own scrolling starts over.
+const STIFF = 13 // gets there in about 0.4 s
+const glides = new WeakMap<HTMLElement, { x: number; speed: number; target: number; last: number; frame: number }>()
+function glide(shelf: HTMLElement, target: number, instant: boolean) {
+  const running = glides.get(shelf)
+  if (instant) {
+    if (running) cancelAnimationFrame(running.frame)
+    glides.delete(shelf)
+    shelf.scrollLeft = target
+    return
+  }
+  if (running) {
+    running.target = target
+    return
+  }
+  const g = { x: shelf.scrollLeft, speed: 0, target, last: performance.now(), frame: 0 }
+  glides.set(shelf, g)
+  const step = (now: number) => {
+    // The wheel or a finger took over; there is none on the TV, and this read costs a layout.
+    if (!window.android && Math.abs(shelf.scrollLeft - g.x) > 2) return void glides.delete(shelf)
+    const dt = Math.min(Math.max(now - g.last, 0), 34) / 1000
+    g.last = now
+    g.speed += (STIFF * STIFF * (g.target - g.x) - 2 * STIFF * g.speed) * dt
+    g.x += g.speed * dt
+    const done = Math.abs(g.target - g.x) < 0.5 && Math.abs(g.speed) < 10
+    shelf.scrollLeft = done ? g.target : g.x
+    if (done) glides.delete(shelf)
+    else g.frame = requestAnimationFrame(step)
+  }
+  g.frame = requestAnimationFrame(step)
+}
+
+// Tells when the first screen of a page has been left. A scroll listener would force a layout on every frame.
+export const leaving = (change: (left: boolean) => void) => (node: HTMLElement) => {
+  const io = new IntersectionObserver(([e]) => change(e.intersectionRatio < 0.75), { root: node.parentElement, threshold: 0.75 })
+  io.observe(node)
+  return () => io.disconnect()
+}
+
+// Between cards the next one is known: measuring the whole page on every press would drop frames on the TV.
+function neighbour(el: HTMLElement, key: string) {
+  if (!el.matches('.card')) return
+  if (key === 'ArrowLeft') return el.previousElementSibling as HTMLElement | null
+  if (key === 'ArrowRight') return el.nextElementSibling as HTMLElement | null
+  const section = el.closest('[data-snap="start"]')
+  const next = key === 'ArrowDown' ? section?.nextElementSibling : section?.previousElementSibling
+  if (!next?.matches('[data-snap="start"]')) return
+  const x = el.getBoundingClientRect().left
+  // Left edges are compared: from the start of a row, we land on the start of the other.
+  return [...next.querySelectorAll<HTMLElement>('.card')]
+    .map((card) => ({ card, gap: Math.abs(card.getBoundingClientRect().left - x) }))
+    .sort((a, b) => a.gap - b.gap)[0]?.card
+}
+
+// First focus of a page: the element marked data-first, otherwise the first one available, never the back button (.chrome).
+export const focusFirst = (root = scope()) =>
+  focus(find(root, '[data-first]') ?? find(root, 'button:not([tabindex="-1"], .chrome), input'), true)
+
+// The page was opened before its content arrived: the focus joins it once loaded.
+export function focusIfLost() {
+  if (!scope()?.contains(document.activeElement)) focusFirst()
+}
+
+// A real mouse movement, not a page scrolling under a pointer that stays still.
+// movementX is not enough: WebKitGTK leaves it at 0.
+export function mouseTracker() {
+  let x: number | undefined
+  let y: number | undefined
+  return (e: PointerEvent) => {
+    const moved = x !== undefined && (x !== e.screenX || y !== e.screenY)
+    x = e.screenX
+    y = e.screenY
+    return moved && e.pointerType === 'mouse'
+  }
+}
+
+function move(e: KeyboardEvent) {
+  const root = scope()
+  const from = focused()
+  if (!from || !root?.contains(from)) {
+    focusFirst(root)
+    // Empty or failed page: there is always the back button.
+    if (!root?.contains(document.activeElement)) focus(find(root, '.chrome'))
+    return
+  }
+  const quick = e.repeat && (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+  const beside = neighbour(from, e.key)
+  if (beside) return focus(beside, quick)
+  // The content of the page first: the row above, off screen, is further away than the tab bar.
+  const rows = from.closest<HTMLElement>('.vt-rows, .vt-content')
+  // Side menu: entered from its right, left the same way.
+  const side = html.classList.contains('side')
+  const rail = side && rows ? find(root, '.vt-nav') : null
+  const elsewhere = rail ? (e.key === 'ArrowLeft' ? rail : null) : nextFocus(from, e.key, root)
+  const next: HTMLElement | null = (rows && nextFocus(from, e.key, rows)) || elsewhere
+  // From the menu, go to the first button (or the open settings section) rather than to whatever is below.
+  const leavesMenu = e.key === (side ? 'ArrowRight' : 'ArrowDown') && from.closest('.vt-nav')
+  const first = leavesMenu && find(root, '.vt-rows [data-snap] button, .vt-content nav [aria-current]')
+  if (first) return focus(first)
+  // Row linked to the featured titles: entered through the movie shown above it.
+  const enters = !quick && next?.matches('.card') && !from.matches('.card')
+  const shown = enters && find(next?.parentElement, '.card.open')
+  if (shown) return focus(shown)
+  if (next) {
+    // The menu is entered through the open tab, otherwise going up would change page.
+    const menu = next.closest('nav')
+    return focus((menu && menu !== from.closest('nav') && find(menu, '[aria-current]')) || next, quick)
+  }
+  // End of the list: a small bounce in the requested direction.
+  const [x, y] = ARROWS[e.key]
+  if (!e.repeat) from.animate({ translate: ['0 0', `${x}px ${y}px`, '0 0'] }, { duration: 220, easing: 'ease-out' })
+}
+
+export function startRemote() {
+  const moved = mouseTracker()
+  const using = (mouse: boolean) => html.classList.toggle('mouse', mouse) // the focus is quieter with a mouse
+  // A sound when the selection really moved, not on mouse hover nor at the end of a list.
+  addEventListener(
+    'keydown',
+    (e) => {
+      const from = document.activeElement
+      if (e.key in ARROWS)
+        setTimeout(() => {
+          if (document.activeElement !== from) chime('move')
+        })
+    },
+    true,
+  )
+  addEventListener('click', (e) => {
+    if ((e.target as Element).closest('button:not(.chrome), a')) chime('select') // .chrome: going back has its own sound
+  })
+  addEventListener('keydown', (e) => {
+    using(false)
+    const input = e.target instanceof HTMLInputElement ? e.target : null
+    if (e.key === 'Escape' || (e.key === 'Backspace' && !input)) {
+      e.preventDefault()
+      back()
+      return
+    }
+    if (e.key === 'F11') return window.linux?.window('fullscreen')
+    // OK held down: a single click, otherwise the next page gets it too.
+    if (e.key === 'Enter' && e.repeat) return e.preventDefault()
+    if (!(e.key in ARROWS)) return
+    if (input) {
+      if (e.key === 'ArrowLeft' && (input.selectionStart ?? 0) > 0) return
+      if (e.key === 'ArrowRight' && (input.selectionEnd ?? 0) < input.value.length) return
+    }
+    e.preventDefault()
+    move(e)
+  })
+  // With a mouse, hovering is selecting.
+  addEventListener('pointermove', (e) => {
+    if (!moved(e)) return
+    using(true)
+    const el = (e.target as Element).closest?.<HTMLElement>('button:not([tabindex="-1"])')
+    if (el && el !== document.activeElement && !(document.activeElement instanceof HTMLInputElement)) {
+      el.focus({ preventScroll: true })
+      if (el.matches('.card')) slide(el, false, true)
+    }
+  })
+  // Fast scrolling: the row was too short to reach the card during the animations, adjust once it is open.
+  addEventListener('transitionend', (e) => {
+    const el = e.target as HTMLElement
+    if (e.propertyName === 'width' && !e.pseudoElement && el === document.activeElement && el.matches('.card'))
+      slide(el, false, usingMouse())
+  })
+  // "Back" button of the mouse.
+  addEventListener('mouseup', (e) => {
+    if (e.button === 3) back()
+  })
+  window.back = back
+}

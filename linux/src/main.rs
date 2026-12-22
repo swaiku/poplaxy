@@ -1,9 +1,7 @@
-//! Coque Linux : l'interface web dans WebKitGTK, posée sur la vidéo que mpv dessine dans la même fenêtre.
+//! Linux shell: the web interface in WebKitGTK, laid over the video mpv draws in the same window.
 
-mod glass;
 mod mpv;
 
-use glass::{Glass, Panes};
 use gtk::{gdk, gio, glib, prelude::*};
 use mpv::Mpv;
 use serde_json::Value;
@@ -15,18 +13,18 @@ use webkit::prelude::*;
 
 const APP_ID: &str = "app.seance.Seance";
 
-/// Offre à la page le même contrat que le pont Android.
+/// Offers the page the same contract as the Android bridge.
 const BRIDGE: &str = "
 const post = (...message) => webkit.messageHandlers.seance.postMessage(JSON.stringify(message));
 window.linux = {
   player: (command, value) => post('player', command, value),
   window: (action) => post('window', action),
+  trailer: (id) => post('trailer', id),
+  open: (url) => post('open', url),
 };";
 
 struct App {
     mpv: Mpv,
-    glass: Option<Glass>,
-    panes: Panes,
     controls: [gtk::WindowControls; 2],
     area: gtk::GLArea,
     view: webkit::WebView,
@@ -37,14 +35,14 @@ thread_local! {
     static LAST_POSITION: Cell<Option<Instant>> = const { Cell::new(None) };
 }
 
-// mpv prévient depuis ses propres fils : le travail repasse toujours par la boucle de GTK.
+// mpv notifies from its own threads: the work always goes back through GTK's loop.
 unsafe extern "C" fn on_events(_: *mut c_void) {
     glib::idle_add_once(|| {
         APP.with_borrow(|app| {
             let Some(app) = app else { return };
             app.mpv.poll(|patch| {
                 if patch.get("pos").is_some() {
-                    // mpv donne la position à chaque image, l'interface n'a besoin que de 4 par seconde.
+                    // mpv gives the position on every frame, the interface only needs 4 per second.
                     if LAST_POSITION.get().is_some_and(|t| t.elapsed() < Duration::from_millis(250)) {
                         return;
                     }
@@ -73,12 +71,17 @@ fn is_http(url: &str) -> bool {
     url.starts_with("https://") || url.starts_with("http://")
 }
 
+/// Comes from addons: nothing but an id may end up in the address that gets opened.
+fn is_youtube_id(id: &str) -> bool {
+    id.len() == 11 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
 fn player_command(mpv: &Mpv, command: &str, value: &Value) {
     let number = || value.as_f64().unwrap_or(0.0).to_string();
     let track = || value.as_i64().map_or("no".to_owned(), |id| id.to_string());
     match command {
         "load" => {
-            // Les adresses viennent des extensions : jamais de fichier local ni de protocole interne à mpv.
+            // The addresses come from addons: never a local file nor an internal mpv protocol.
             let Some(url) = value["url"].as_str().filter(|u| is_http(u)) else { return };
             LAST_POSITION.set(None);
             mpv.set("http-header-fields", "");
@@ -121,19 +124,6 @@ fn image_format(mpv: &Mpv, format: &str) {
     mpv.set("keepaspect", if format == "stretch" { "no" } else { "yes" });
 }
 
-/// Fait avancer les fondus du verre, même si la vidéo est en pause.
-fn animate_glass(app: &mut App, list: &Value) {
-    app.panes.set(list);
-    let last = Cell::new(None);
-    app.area.add_tick_callback(move |area, clock| {
-        let now = clock.frame_time();
-        let seconds = last.replace(Some(now)).map_or(0.0, |t| (now - t) as f32 / 1e6);
-        area.queue_render();
-        let moving = APP.with_borrow_mut(|app| app.as_mut().is_some_and(|app| app.panes.step(seconds)));
-        if moving || seconds == 0.0 { glib::ControlFlow::Continue } else { glib::ControlFlow::Break }
-    });
-}
-
 fn window_action(window: &gtk::ApplicationWindow, action: &str) {
     match action {
         "fullscreen" => window.set_fullscreened(!window.is_fullscreen()),
@@ -157,7 +147,7 @@ fn window_action(window: &gtk::ApplicationWindow, action: &str) {
     }
 }
 
-/// Fichier de l'interface demandé par `app://seance/…`, sans jamais sortir du dossier.
+/// File of the interface asked for by `app://seance/…`, without ever leaving the folder.
 fn asset(root: &Path, path: &str) -> Option<(Vec<u8>, &'static str)> {
     let relative = Path::new(path.trim_start_matches('/'));
     if !relative.components().all(|c| matches!(c, Component::Normal(_))) {
@@ -204,15 +194,19 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
                 let Ok(Value::Array(message)) = serde_json::from_str(&message.to_str()) else { return };
                 let text = |i: usize| message.get(i).and_then(Value::as_str).unwrap_or_default();
                 match text(0) {
-                    "player" => APP.with_borrow_mut(|app| {
+                    "player" => APP.with_borrow(|app| {
                         let Some(app) = app else { return };
-                        let value = message.get(2).unwrap_or(&Value::Null);
-                        match text(1) {
-                            "glass" => animate_glass(app, value),
-                            command => player_command(&app.mpv, command, value),
-                        }
+                        player_command(&app.mpv, text(1), message.get(2).unwrap_or(&Value::Null));
                     }),
                     "window" => window_action(&window, text(1)),
+                    "trailer" if is_youtube_id(text(1)) => {
+                        let url = format!("https://www.youtube.com/watch?v={}", text(1));
+                        gtk::UriLauncher::new(&url).launch(Some(&window), gio::Cancellable::NONE, |_| {});
+                    }
+                    // Settings page of an addon, in the browser.
+                    "open" if text(1).starts_with("https://") => {
+                        gtk::UriLauncher::new(text(1)).launch(Some(&window), gio::Cancellable::NONE, |_| {});
+                    }
                     _ => {}
                 }
             }
@@ -229,12 +223,12 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
         .enable_back_forward_navigation_gestures(false)
         .build();
     let view = webkit::WebView::builder().web_context(&context).network_session(&session).user_content_manager(&content).settings(&settings).build();
-    // Transparente partout où la page l'est, donc sur la vidéo pendant la lecture.
+    // Transparent wherever the page is, so over the video during playback.
     view.set_background_color(&gdk::RGBA::TRANSPARENT);
     if !cfg!(debug_assertions) {
         view.connect_context_menu(|_, _, _| true);
     }
-    // Le pont n'est offert qu'à notre page : aucune navigation ailleurs.
+    // The bridge is only offered to our page: no navigation elsewhere.
     view.connect_decide_policy(|_, decision, kind| {
         let ours = decision
             .downcast_ref::<webkit::NavigationPolicyDecision>()
@@ -251,7 +245,7 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
 
 fn build(app: &gtk::Application, tv: bool) {
     let window = gtk::ApplicationWindow::builder().application(app).title("Séance").default_width(1600).default_height(900).build();
-    // Une barre de titre vide : la page dessine la sienne, et la fenêtre reste redimensionnable par ses bords.
+    // An empty title bar: the page draws its own, and the window can still be resized from its edges.
     let bar = gtk::Box::default();
     bar.set_visible(false);
     window.set_titlebar(Some(&bar));
@@ -260,22 +254,19 @@ fn build(app: &gtk::Application, tv: bool) {
     area.connect_realize(|area| {
         area.make_current();
         if let Some(error) = area.error() {
-            eprintln!("OpenGL indisponible : {error}");
+            eprintln!("OpenGL unavailable: {error}");
             return;
         }
         let display = area.display();
-        // Donne à mpv l'accès au décodage matériel sous Wayland.
+        // Gives mpv access to hardware decoding on Wayland.
         let wayland = if display.type_().name() == "GdkWaylandDisplay" {
             unsafe { gdk4_wayland_sys::gdk_wayland_display_get_wl_display(display.as_ptr() as *mut _) as *mut c_void }
         } else {
             std::ptr::null_mut()
         };
-        let gl = unsafe { glow::Context::from_loader_function_cstr(|name| mpv::eglGetProcAddress(name.as_ptr())) };
         APP.with_borrow_mut(|app| {
             let app = app.as_mut().unwrap();
             app.mpv.attach_gl(wayland, on_frame);
-            // Sans verre, la lecture marche quand même.
-            app.glass = Glass::new(gl).inspect_err(|e| eprintln!("verre indisponible : {e}")).ok();
         });
     });
     area.connect_unrealize(|area| {
@@ -283,7 +274,6 @@ fn build(app: &gtk::Application, tv: bool) {
         APP.with_borrow_mut(|app| {
             if let Some(app) = app {
                 app.mpv.detach_gl();
-                app.glass = None;
             }
         });
     });
@@ -292,11 +282,7 @@ fn build(app: &gtk::Application, tv: bool) {
         let (w, h) = (area.width() * scale, area.height() * scale);
         APP.with_borrow_mut(|app| {
             let Some(app) = app else { return };
-            let target = mpv::current_framebuffer();
-            match &mut app.glass {
-                Some(glass) if !app.panes.is_empty() => glass.draw(&app.panes, target, w, h, scale as f32, |fbo| app.mpv.draw(fbo, w, h)),
-                _ => app.mpv.draw(target, w, h),
-            }
+            app.mpv.draw(mpv::current_framebuffer(), w, h);
         });
         glib::Propagation::Stop
     });
@@ -305,14 +291,14 @@ fn build(app: &gtk::Application, tv: bool) {
     let view = web_view(&window);
     let overlay = gtk::Overlay::builder().child(&area).build();
     overlay.add_overlay(&view);
-    // Les vrais boutons de GNOME : ils suivent les réglages de l'utilisateur (lesquels, et de quel côté).
+    // The real GNOME buttons: they follow the user's settings (which ones, and on which side).
     let controls = [(gtk::PackType::Start, gtk::Align::Start), (gtk::PackType::End, gtk::Align::End)].map(|(side, align)| {
         let buttons = gtk::WindowControls::builder().side(side).halign(align).valign(gtk::Align::Start).margin_top(12).margin_start(12).margin_end(12).build();
         overlay.add_overlay(&buttons);
         window.bind_property("fullscreened", &buttons, "visible").invert_boolean().sync_create().build();
         buttons
     });
-    // Boutons à gauche : la page décale son bouton retour.
+    // Buttons on the left: the page moves its back button over.
     let left = controls[0].clone();
     view.connect_load_changed(move |view, event| {
         if event == webkit::LoadEvent::Finished {
@@ -320,13 +306,13 @@ fn build(app: &gtk::Application, tv: bool) {
             view.evaluate_javascript(&script, None, None, gio::Cancellable::NONE, |_| {});
         }
     });
-    overlay.set_overflow(gtk::Overflow::Hidden); // coins arrondis comme les autres fenêtres
+    overlay.set_overflow(gtk::Overflow::Hidden); // rounded corners like the other windows
     window.set_child(Some(&overlay));
     window.set_size_request(380, 360);
 
-    // mpv refuse de démarrer si les nombres s'écrivent avec une virgule.
+    // mpv refuses to start if numbers are written with a comma.
     unsafe { libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr()) };
-    APP.set(Some(App { mpv: Mpv::new(on_events), glass: None, panes: Panes::default(), controls, area, view: view.clone() }));
+    APP.set(Some(App { mpv: Mpv::new(on_events), controls, area, view: view.clone() }));
 
     view.load_uri("app://seance/index.html");
     window.set_fullscreened(tv);
@@ -357,5 +343,6 @@ mod tests {
         assert!(asset(&root, "/../seance-test/a.js").is_none());
         assert!(asset(&root, "//etc/passwd.js").is_none());
         assert!(!is_http("file:///etc/passwd"));
+        assert!(is_youtube_id("U2Qp5pL3ovA") && !is_youtube_id("a&b=/../cde"));
     }
 }

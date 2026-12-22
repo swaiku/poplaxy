@@ -11,11 +11,11 @@ finish-args:
   - --socket=fallback-x11
   - --socket=pulseaudio
   - --device=dri
-  # Le moteur Vulkan de GTK recopie chaque image de mpv par le processeur : 62 % d'un cœur au lieu de 6 %.
+  # GTK's Vulkan renderer copies every mpv frame through the processor: 62% of a core instead of 6%.
   - --env=GSK_RENDERER=gl
 cleanup: [/include, /lib/pkgconfig, '*.a', '*.la', /share/man, /share/doc]
 modules:
-  # Versions reprises de la recette Flathub de mpv, réduite à ce que la lecture en streaming utilise.
+  # Versions taken from the Flathub recipe of mpv, reduced to what streaming uses.
   - name: libass
     config-opts: [--disable-static, --enable-harfbuzz, --enable-fontconfig]
     sources:
@@ -39,7 +39,7 @@ modules:
     buildsystem: simple
     build-options:
       append-path: /usr/lib/sdk/rust-stable/bin
-      build-args: [--share=network] # shortcut: cargo télécharge pendant la construction, générer cargo-sources.json pour publier sur Flathub
+      build-args: [--share=network] # shortcut: cargo downloads during the build, generate cargo-sources.json to publish on Flathub
       env: { RUSTFLAGS: -L/app/lib, CARGO_HOME: /run/build/seance/cargo }
     build-commands:
       - cargo test --locked --release

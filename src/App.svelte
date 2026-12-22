@@ -1,40 +1,97 @@
-<script>
+<script lang="ts">
+  import { t } from '$lib/i18n'
+  import type { PageName } from '$lib/types'
   import { tick } from 'svelte'
+  import type { Component } from 'svelte'
   import { fly } from 'svelte/transition'
-  import { app, refreshAddons } from './lib/store.svelte.js'
-  import { startRemote, focus, focusFirst } from './lib/remote.js'
-  import Chrome from './Chrome.svelte'
+  import { ArrowLeft } from '@lucide/svelte'
+  import { refreshAddons } from '$lib/state/addons.svelte'
+  import { app, phone, tell, toast } from '$lib/state/app.svelte'
+  import { back } from '$lib/state/navigation'
+  import { startRemote, focus, focusFirst } from '$lib/utils/remote'
+  import Chrome from '$lib/components/Chrome.svelte'
   import Player from './pages/Player.svelte'
-  import Nav from './Nav.svelte'
+  import Nav from '$lib/components/Nav.svelte'
   import Home from './pages/Home.svelte'
   import Search from './pages/Search.svelte'
-  import Addons from './pages/Addons.svelte'
+  import Settings from './pages/Settings.svelte'
   import Genre from './pages/Genre.svelte'
   import Detail from './pages/Detail.svelte'
   import Sources from './pages/Sources.svelte'
 
-  const pages = { home: Home, search: Search, addons: Addons, genre: Genre, detail: Detail, sources: Sources, player: Player }
+  const pages: Record<PageName, Component<any>> = {
+    home: Home,
+    search: Search,
+    settings: Settings,
+    genre: Genre,
+    detail: Detail,
+    sources: Sources,
+    player: Player,
+  }
 
-  startRemote()
-  refreshAddons()
+  if (phone) {
+    document.documentElement.classList.add('phone', 'mouse')
+    // A failure on a phone only shows there: at least say it.
+    addEventListener('error', (e) => toast(t('Error: {message}', { message: e.message })))
+    tell('read')
+    // Back on the page: the TV may have changed in the meantime.
+    document.addEventListener('visibilitychange', () => document.hidden || tell('read'))
+  } else {
+    startRemote()
+    refreshAddons()
+  }
 
-  // Les pages du dessous restent montées : le retour est instantané et retrouve sa place.
-  const top = $derived(app.stack.at(-1))
+  // Before painting: the menu changes side without a jump.
+  $effect.pre(() => void document.documentElement.classList.toggle('side', !phone && app.prefs.menu === 'side'))
+
+  // The pages below stay mounted: going back is instant and finds its place again.
+  const top = $derived(app.stack.at(-1)!)
   $effect(() => {
     const entry = top
-    tick().then(() => (entry.focus?.isConnected ? focus(entry.focus, true) : focusFirst()))
+    if (!phone)
+      tick().then(() => {
+        const target = entry.focus?.isConnected ? entry.focus : entry.tab && document.getElementById(entry.tab)
+        if (target) focus(target as HTMLElement, true)
+        else focusFirst()
+      })
   })
 </script>
 
 {#each app.stack as entry, i (entry)}
-  {@const Page = pages[entry.page]}
-  <main class="absolute inset-0 overflow-clip" inert={i !== app.stack.length - 1}>
-    <Page {...entry.props} />
-    {#if i === 0}<Nav />{/if}
+  {const Page = $derived(pages[entry.page])}
+  <main
+    class="absolute inset-0 overflow-clip phone:static phone:overflow-visible {i === 0 ? 'side:left-(--side) side:overflow-visible' : ''}"
+    inert={i !== app.stack.length - 1}
+  >
+    {#if phone && !app.known}
+      <p class="grid h-dvh place-content-center px-(--gutter) text-center text-balance" role="status">
+        {app.linked === null
+          ? t('Connecting to the TV…')
+          : t('The TV does not answer. Open Séance on the TV, go to Settings, Phone, then scan the code again.')}
+      </p>
+    {:else}<Page {...entry.props} />{/if}
+    {#if phone}
+      <header class="fixed inset-x-0 top-0 z-40 bg-base-100 px-(--gutter) py-3.5">
+        <h1 class="text-lg font-bold">{t('TV settings')}</h1>
+        {#if app.known && !app.linked}<p class="text-sm text-white/70" role="status">
+            {t('TV unreachable, trying again… Your last change may not have gone through.')}
+          </p>{/if}
+      </header>
+    {:else if i === 0}<Nav />{:else}
+      <button
+        id="back-{i}"
+        class="chrome icon surface vt-chrome fixed top-3 left-3 z-40"
+        aria-label={t('Back')}
+        title={t('Back (Esc)')}
+        onclick={back}><ArrowLeft /></button
+      >
+    {/if}
   </main>
 {/each}
 
 <Chrome />
 {#if app.toast}
-  <div class="toast toast-center z-50" role="alert" transition:fly={{ y: 40, duration: 250 }}><div class="alert alert-error">{app.toast}</div></div>
+  <div class="toast toast-center z-50" role="alert" transition:fly={{ y: 40, duration: 250 }}>
+    <div class="alert alert-error">{app.toast}</div>
+  </div>
 {/if}

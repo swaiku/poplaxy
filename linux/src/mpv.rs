@@ -1,4 +1,4 @@
-//! Enveloppe minimale de libmpv : commandes, propriétés observées et rendu dans un contexte OpenGL.
+//! Minimal wrapper around libmpv: commands, observed properties and rendering in an OpenGL context.
 
 use libmpv2_sys::*;
 use serde_json::{Value, json};
@@ -17,7 +17,7 @@ const OBSERVED: [(&str, mpv_format); 8] = [
     ("paused-for-cache", mpv_format_MPV_FORMAT_FLAG),
     ("seeking", mpv_format_MPV_FORMAT_FLAG),
     ("eof-reached", mpv_format_MPV_FORMAT_FLAG),
-    // En texte, mpv donne ces listes en JSON.
+    // As text, mpv gives these lists in JSON.
     ("track-list", mpv_format_MPV_FORMAT_STRING),
     ("chapter-list", mpv_format_MPV_FORMAT_STRING),
 ];
@@ -32,11 +32,11 @@ pub struct Mpv {
 }
 
 impl Mpv {
-    /// `wakeup` est appelé depuis un fil de mpv dès que des événements attendent.
+    /// `wakeup` is called from an mpv thread as soon as events are waiting.
     pub fn new(wakeup: unsafe extern "C" fn(*mut c_void)) -> Self {
         unsafe {
             let handle = mpv_create();
-            assert!(!handle.is_null(), "libmpv ne démarre pas");
+            assert!(!handle.is_null(), "libmpv does not start");
             let mpv = Mpv { handle, render: null_mut() };
             for (name, value) in [
                 ("vo", "libmpv"),
@@ -51,11 +51,11 @@ impl Mpv {
             ] {
                 mpv_set_option_string(handle, c(name).as_ptr(), c(value).as_ptr());
             }
-            // Diagnostic : flatpak run --env=SEANCE_LOG=/tmp/mpv.log --filesystem=/tmp app.seance.Seance
+            // Diagnostics: flatpak run --env=SEANCE_LOG=/tmp/mpv.log --filesystem=/tmp app.seance.Seance
             if let Ok(file) = std::env::var("SEANCE_LOG") {
                 mpv_set_option_string(handle, c"log-file".as_ptr(), c(&file).as_ptr());
             }
-            assert!(mpv_initialize(handle) >= 0, "libmpv ne s'initialise pas");
+            assert!(mpv_initialize(handle) >= 0, "libmpv does not initialize");
             for (i, (name, format)) in OBSERVED.iter().enumerate() {
                 mpv_observe_property(handle, i as u64, c(name).as_ptr(), *format);
             }
@@ -75,7 +75,7 @@ impl Mpv {
         self.command(&["set", name, value]);
     }
 
-    /// À appeler avec le contexte OpenGL actif.
+    /// To be called with the OpenGL context current.
     pub fn attach_gl(&mut self, wl_display: *mut c_void, update: unsafe extern "C" fn(*mut c_void)) {
         unsafe extern "C" fn proc_address(_: *mut c_void, name: *const c_char) -> *mut c_void {
             unsafe { eglGetProcAddress(name) }
@@ -92,7 +92,7 @@ impl Mpv {
         unsafe {
             let code = mpv_render_context_create(&mut self.render, self.handle, params.as_mut_ptr());
             if code < 0 {
-                eprintln!("rendu vidéo indisponible : {}", error(code));
+                eprintln!("video rendering unavailable: {}", error(code));
                 return;
             }
             mpv_render_context_set_update_callback(self.render, Some(update), null_mut());
@@ -110,7 +110,7 @@ impl Mpv {
         !self.render.is_null() && unsafe { mpv_render_context_update(self.render) } & mpv_render_update_flag_MPV_RENDER_UPDATE_FRAME as u64 != 0
     }
 
-    /// Dessine l'image courante dans ce framebuffer.
+    /// Draws the current frame into this framebuffer.
     pub fn draw(&self, framebuffer: i32, width: i32, height: i32) {
         if self.render.is_null() {
             return;
@@ -125,7 +125,7 @@ impl Mpv {
         unsafe { mpv_render_context_render(self.render, params.as_mut_ptr()) };
     }
 
-    /// Vide la file d'événements et les traduit en morceaux d'état pour l'interface.
+    /// Drains the event queue and turns it into pieces of state for the interface.
     pub fn poll(&self, mut emit: impl FnMut(Value)) {
         loop {
             let event = unsafe { &*mpv_wait_event(self.handle, 0.0) };
@@ -136,8 +136,8 @@ impl Mpv {
                 mpv_event_id_MPV_EVENT_END_FILE => {
                     let end = unsafe { &*(event.data as *const mpv_event_end_file) };
                     if end.reason == mpv_end_file_reason_MPV_END_FILE_REASON_ERROR {
-                        eprintln!("lecture : {}", error(end.error));
-                        emit(json!({ "error": "la source ne répond pas, essaie une autre source" }));
+                        eprintln!("playback: {}", error(end.error));
+                        emit(json!({ "error": "the source does not answer, try another one" }));
                     }
                 }
                 mpv_event_id_MPV_EVENT_PROPERTY_CHANGE => {
@@ -153,7 +153,7 @@ impl Mpv {
     }
 }
 
-/// Framebuffer dans lequel GTK attend l'image.
+/// Framebuffer in which GTK expects the frame.
 pub fn current_framebuffer() -> i32 {
     const GL_DRAW_FRAMEBUFFER_BINDING: u32 = 0x8CA6;
     let mut framebuffer = 0;

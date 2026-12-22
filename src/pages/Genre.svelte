@@ -1,7 +1,8 @@
-<script>
-  import { catalogs } from '../lib/store.svelte.js'
-  import Row from '../Row.svelte'
-  let { type, genre } = $props()
+<script lang="ts">
+  import type { PageProps } from '$lib/types'
+  import { catalogs } from '$lib/state/catalog'
+  import Row from '$lib/components/Row.svelte'
+  let { type, genre }: PageProps['genre'] = $props()
   const rows = $derived(catalogs(type, { genre }))
 </script>
 

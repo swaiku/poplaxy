@@ -2,7 +2,7 @@
  "streams": [
   {
    "name": "1080p HLS",
-   "title": "Film libre",
+   "title": "Free movie",
    "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
   }
  ]

@@ -15,11 +15,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard.pro")
-            // shortcut: signé avec la clé de debug pour s'installer directement, créer une vraie clé avant toute diffusion
+            // shortcut: signed with the debug key so that it installs directly, create a real key before distributing it
             signingConfig = signingConfigs.getByName("debug")
         }
     }
-    sourceSets["main"].assets.srcDir("../../dist") // interface produite par « vite build »
+    sourceSets["main"].assets.srcDir("../../dist") // interface built by `vite build`
 }
 
 dependencies {

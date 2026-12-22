@@ -1,8 +1,8 @@
 {
  "id": "app.seance.libre",
  "version": "1.0.0",
- "name": "Films libres",
- "description": "Courts métrages Creative Commons de la Blender Foundation, pour tester la lecture.",
+ "name": "Free movies",
+ "description": "Creative Commons short films from the Blender Foundation, to try playback.",
  "types": [
   "movie"
  ],
@@ -20,7 +20,7 @@
   {
    "type": "movie",
    "id": "libre",
-   "name": "Films libres"
+   "name": "Free movies"
   }
  ]
 }

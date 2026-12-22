@@ -1,0 +1,47 @@
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { fade } from 'svelte/transition'
+  let { src, hidden = false }: { src?: string; hidden?: boolean } = $props()
+  // Already cached when coming from the home page: set right away so that the transition is continuous.
+  const initial = untrack(() => src)
+  let shown = $state(initial)
+
+  // The picture is only set once decoded, and not while scrolling fast.
+  $effect(() => {
+    const url = src
+    const t = setTimeout(
+      async () => {
+        if (url === shown) return
+        if (!url) return (shown = undefined)
+        const img = new Image()
+        img.src = url
+        // Slow network: an empty background is better than the picture of the previous title.
+        setTimeout(() => url === src && shown !== url && (shown = undefined), 400)
+        const ok = await img.decode().then(
+          () => true,
+          () => false,
+        )
+        if (url === src) shown = ok ? url : undefined
+      },
+      window.android ? 450 : 180,
+    ) // TV: after the card has opened, not during
+    return () => clearTimeout(t)
+  })
+</script>
+
+<div class="vt-backdrop absolute inset-0 transition-opacity duration-300 {hidden ? 'opacity-0' : ''}">
+  <div class="absolute top-0 right-0 h-[80%] w-[80%] overflow-hidden narrow:h-[60%] narrow:w-full">
+    {#key shown}
+      {#if shown}
+        <img
+          src={shown}
+          alt=""
+          class="absolute inset-0 size-full object-cover object-top {shown === initial ? '' : 'settle'}"
+          transition:fade={{ duration: 300 }}
+        />
+      {/if}
+    {/key}
+    <div class="absolute inset-0 bg-linear-to-r from-base-100 via-base-100/40 to-transparent"></div>
+    <div class="absolute inset-0 bg-linear-to-t from-base-100 via-base-100/30 to-transparent"></div>
+  </div>
+</div>

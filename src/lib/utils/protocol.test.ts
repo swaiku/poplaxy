@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { Manifest } from '$lib/types'
+import { addonBase, pressRatings, resourceUrl, supports, trailer, trailerLinks, years } from './protocol'
+
+test('addon addresses', () => {
+  assert.equal(addonBase('stremio://a.b/cfg/manifest.json'), 'https://a.b/cfg')
+  assert.throws(() => addonBase('http://a.b/manifest.json'))
+  assert.throws(() => addonBase('https://a.b/'))
+  assert.equal(
+    resourceUrl('https://a.b', 'catalog', 'movie', 'top', { search: "l'été & co" }),
+    "https://a.b/catalog/movie/top/search=l'%C3%A9t%C3%A9%20%26%20co.json",
+  )
+})
+
+test('what an addon supports', () => {
+  const m: Pick<Manifest, 'types' | 'idPrefixes' | 'resources'> = {
+    types: ['movie'],
+    idPrefixes: ['tt'],
+    resources: ['meta', { name: 'stream', types: ['series'], idPrefixes: ['kitsu:'] }],
+  }
+  assert.equal(supports(m, 'meta', 'movie', 'tt1'), true)
+  assert.equal(supports(m, 'meta', 'movie', 'x1'), false)
+  assert.equal(supports(m, 'stream', 'series', 'kitsu:1'), true)
+  assert.equal(supports(m, 'stream', 'movie', 'tt1'), false)
+})
+
+test('years: no dash without an end year', () => {
+  assert.deepEqual(
+    ['2025–', '2019-', '2008–2013', 2008, undefined].map((releaseInfo) => years({ releaseInfo })),
+    ['2025', '2019', '2008–2013', '2008', ''],
+  )
+})
+
+test('trailer: a YouTube id or nothing', () => {
+  assert.equal(trailer({ trailers: [{ source: 'x"&y' }, { source: 'U2Qp5pL3ovA' }] }), 'U2Qp5pL3ovA')
+  assert.equal(trailer({ trailerStreams: [{ ytId: '84o1Q6fB20k' }] }), '84o1Q6fB20k')
+  assert.equal(trailer({}), undefined)
+  assert.deepEqual(trailerLinks({ links: [{ name: 'IMDb', url: 'x' }, { trailers: 'https://x/a.mp4' }, { trailers: 'file:///x' }] }), [
+    'https://x/a.mp4',
+  ])
+})
+
+test('review scores: the percentage of Rotten Tomatoes, not its average', () => {
+  const b = (critic: string, score: string) => ({ by: { value: `http://www.wikidata.org/entity/${critic}` }, score: { value: score } })
+  const bindings = [b('Q105584', '8.1/10'), b('Q105584', '87%'), b('Q150248', '74/100'), b('Q37312', '8.8/10')]
+  assert.deepEqual(pressRatings({ results: { bindings } }), { tomatoes: '87', metacritic: '74' })
+  assert.deepEqual(pressRatings(null), { tomatoes: undefined, metacritic: undefined })
+})
