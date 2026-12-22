@@ -21,9 +21,11 @@ let external = ''
 let lifted = false
 let style: HTMLStyleElement | undefined
 
-// Black outline as in mpv, without a box: browsers only offer shadows for that.
-const OUTLINE = [0, 45, 90, 135, 180, 225, 270, 315]
-  .map((a) => `${(Math.cos((a * Math.PI) / 180) * 0.05).toFixed(3)}em ${(Math.sin((a * Math.PI) / 180) * 0.05).toFixed(3)}em 0.02em #000`)
+// Black outline as in mpv, without a box: browsers only offer shadows for that, one in each of 8 directions.
+const DIRECTIONS = 8
+const WIDTH = 0.05 // em
+const OUTLINE = Array.from({ length: DIRECTIONS }, (_, i) => (i * 2 * Math.PI) / DIRECTIONS)
+  .map((angle) => `${(Math.cos(angle) * WIDTH).toFixed(3)}em ${(Math.sin(angle) * WIDTH).toFixed(3)}em 0.02em #000`)
   .join(', ')
 
 const emit = (patch: Partial<PlayerState>) => window.__player(patch)
@@ -86,13 +88,13 @@ async function load({ url, start, volume }: LoadRequest) {
   el.volume = volume / 100
   document.body.prepend(stage) // below the interface, which is transparent during playback
 
-  const on = (names: string, patch: () => Partial<PlayerState>) =>
+  const report = (names: string, patch: () => Partial<PlayerState>) =>
     names.split(' ').forEach((n) => el.addEventListener(n, () => el === video && emit(patch())))
-  on('timeupdate', () => ({ pos: el.currentTime }))
-  on('durationchange', () => ({ dur: Number.isFinite(el.duration) ? el.duration : 0 }))
-  on('play pause', () => ({ paused: el.paused }))
-  on('waiting seeking seeked canplay playing', () => ({ buffering: el.seeking || el.readyState < 3 }))
-  on('ended seeking', () => ({ ended: el.ended }))
+  report('timeupdate', () => ({ pos: el.currentTime }))
+  report('durationchange', () => ({ dur: Number.isFinite(el.duration) ? el.duration : 0 }))
+  report('play pause', () => ({ paused: el.paused }))
+  report('waiting seeking seeked canplay playing', () => ({ buffering: el.seeking || el.readyState < HTMLMediaElement.HAVE_FUTURE_DATA }))
+  report('ended seeking', () => ({ ended: el.ended }))
   const failed = () => el === video && emit({ error: UNREADABLE })
   el.addEventListener('error', failed)
   el.addEventListener('loadedmetadata', () => el === video && tracks())
@@ -228,10 +230,12 @@ function dropSubtitle() {
   if (track) track.mode = 'disabled'
 }
 
+const LINES_ABOVE_CONTROLS = 4
+
 // One line of margin at the bottom, and above the controls while they are shown.
 // shortcut: HLS lines that arrive while the controls are open stay at the bottom, listen for them if it gets in the way
 function place() {
   for (const texts of video?.textTracks ?? [])
     if (texts.mode === 'showing')
-      for (const c of (texts.cues ?? []) as Iterable<VTTCue>) c.line = -(c.text.split('\n').length + (lifted ? 4 : 1))
+      for (const c of (texts.cues ?? []) as Iterable<VTTCue>) c.line = -(c.text.split('\n').length + (lifted ? LINES_ABOVE_CONTROLS : 1))
 }

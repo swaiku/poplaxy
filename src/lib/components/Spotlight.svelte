@@ -6,7 +6,7 @@
   import { push } from '$lib/state/navigation'
   import { watch } from '$lib/state/playback'
   import type { Snippet } from 'svelte'
-  import { usingMouse } from '$lib/utils/remote'
+  import { inUse } from '$lib/utils/remote'
   import Title from './Title.svelte'
   interface Props {
     meta: Meta
@@ -14,21 +14,23 @@
     next?: Meta
     gauge: Snippet
     onnext: () => void
-    /** The title must not change right now. */
-    held?: boolean
+    /** The title must not change while this is true. */
+    onhold: (held: boolean) => void
   }
-  let { meta, next, gauge, onnext, held = $bindable() }: Props = $props()
-  let chosen = $state(false) // the selection is on the buttons: the title does not change just before the press
+  let { meta, next, gauge, onnext, onhold }: Props = $props()
   let busy = $state(false)
-  $effect(() => void (held = chosen || busy))
+  let used = false // the selection is on the buttons
+  const hold = () => onhold(used || busy)
 
   const started = $derived(app.progress.some((e) => e.meta.id === meta.id && e.pos))
 
   async function start() {
     if (busy) return
     busy = true
+    hold()
     await watch($state.snapshot(meta))
     busy = false
+    hold()
   }
 </script>
 
@@ -40,15 +42,8 @@
 >
   <div class="flex min-w-0 flex-col gap-4">
     <Title {meta} />
-    <!-- With a mouse, the focus stays on the last hovered button: the pointer is what counts. -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-      class="flex gap-3 self-start"
-      onfocusin={() => (chosen ||= !usingMouse())}
-      onfocusout={() => (chosen = false)}
-      onpointerenter={(e) => (chosen = e.pointerType === 'mouse')}
-      onpointerleave={() => (chosen = false)}
-    >
+    <!-- The title does not change just before the press. -->
+    <div class="flex gap-3 self-start" {@attach inUse((now) => ((used = now), hold()))}>
       <button id="spot-play" class="btn" aria-busy={busy} onclick={start}>
         {#if busy}<span class="loading loading-spinner size-4"></span>{:else}<Play class="size-4 fill-current" />{/if}{started
           ? t('Resume')

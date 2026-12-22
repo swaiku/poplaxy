@@ -53,17 +53,17 @@ class PhoneServer(context: Context, private val settings: (String) -> String) {
 
     private fun answer(client: Socket) {
         try {
-            client.soTimeout = 5000
+            client.soTimeout = TIMEOUT
             val input = client.getInputStream().buffered()
             val (method, path) = line(input).split(' ')
-            val headers = generateSequence { line(input).ifEmpty { null } }.take(100)
+            val headers = generateSequence { line(input).ifEmpty { null } }.take(MAX_HEADERS)
                 .associate { it.substringBefore(':').trim().lowercase() to it.substringAfter(':').trim() }
             if (path == "/") Log.i("Seance", "Phone: ${headers["user-agent"]}")
             if (method == "GET") return file(client, path.substringBefore('?').trimStart('/').ifEmpty { "index.html" })
             if (method != "POST" || path != "/settings") return send(client, "404 Not Found")
             if (!MessageDigest.isEqual(headers["x-code"].orEmpty().toByteArray(), code.toByteArray())) return send(client, "403 Forbidden")
             val length = headers["content-length"]?.toIntOrNull() ?: 0
-            if (length !in 1..2_000_000) return send(client, "413 Content Too Large")
+            if (length !in 1..MAX_BODY) return send(client, "413 Content Too Large")
             val body = ByteArray(length)
             var read = 0
             while (read < length) read += input.read(body, read, length - read).also { check(it > 0) }
@@ -86,11 +86,18 @@ class PhoneServer(context: Context, private val settings: (String) -> String) {
         out.flush()
     }
 
+    private companion object {
+        const val TIMEOUT = 5000 // ms
+        const val MAX_HEADERS = 100
+        const val MAX_LINE = 8192
+        const val MAX_BODY = 2_000_000
+    }
+
     private fun line(input: InputStream): String {
         val text = StringBuilder()
         while (true) {
             val c = input.read()
-            check(c >= 0 && text.length < 8192)
+            check(c >= 0 && text.length < MAX_LINE)
             if (c == '\n'.code) return text.toString().trimEnd('\r')
             text.append(c.toChar())
         }

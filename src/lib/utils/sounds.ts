@@ -1,3 +1,5 @@
+import { timer } from './timer'
+
 // Interface sounds, computed here: no file, so no license to worry about. Muffled popcorn kernels popping.
 const RATE = 48000
 
@@ -31,7 +33,8 @@ export function render(kernels: Kernel[]) {
 }
 
 let audio: AudioContext | undefined
-let rest: ReturnType<typeof setTimeout> | undefined
+const rest = timer()
+const IDLE = 3000
 const buffers = new Map<SoundName, AudioBuffer>()
 
 export function sound(name: SoundName) {
@@ -48,6 +51,5 @@ export function sound(name: SoundName) {
   source.connect(context.destination)
   source.start()
   // Gives the audio output back to the player, and the processor back to the TV.
-  clearTimeout(rest)
-  rest = setTimeout(() => context.suspend(), 3000)
+  rest.start(() => context.suspend(), IDLE)
 }

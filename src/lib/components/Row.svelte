@@ -2,7 +2,10 @@
   // TV: rows get ready long before they are visible, but one at a time.
   let queue: Promise<unknown> = Promise.resolve()
   const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
-  const inTurn = (load: () => Promise<void>) => (queue = queue.then(() => Promise.race([load(), sleep(1500)])).then(() => sleep(250)))
+  const LONGEST_WAIT = 1500
+  const PAUSE = 250
+  const inTurn = (load: () => Promise<void>) =>
+    (queue = queue.then(() => Promise.race([load(), sleep(LONGEST_WAIT)])).then(() => sleep(PAUSE)))
 </script>
 
 <script lang="ts">
@@ -12,6 +15,7 @@
   import { tick, untrack, type Snippet } from 'svelte'
   import { fetchCatalog } from '$lib/state/catalog'
   import { focusIfLost, slide } from '$lib/utils/remote'
+  import { timer } from '$lib/utils/timer'
   import Shelf from './Shelf.svelte'
   import Poster from './Poster.svelte'
   interface Props {
@@ -31,19 +35,22 @@
   let shelf = $state<HTMLElement>()
   let metas = $state.raw<Meta[]>()
   let failed = $state(false)
+  const NEIGHBOURS = 2
+  const PLACEHOLDERS = 9
   // TV: every poster present slows navigation down, they arrive one by one ahead of the selection.
-  let limit = $state(platform.slow ? 12 : Infinity)
-  let at = $state(platform.slow ? 0 : -9) // the cards next to this one prepare their wide picture
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const AHEAD = 12
+  let limit = $state(platform.slow ? AHEAD : Infinity)
+  let at = $state(platform.slow ? 0 : -Infinity) // the cards next to this one prepare their wide picture
+  const settling = timer()
 
+  const SETTLED = 750
   function select(i: number) {
-    if (i > limit - 4) limit += 6 // key held down
-    clearTimeout(timer)
+    if (i > limit - AHEAD / 3) limit += AHEAD / 2 // key held down
     // Once the card has finished opening, not to slow it down.
-    timer = setTimeout(() => {
+    settling.start(() => {
       at = i
-      limit = Math.max(limit, i + 12)
-    }, 750)
+      limit = Math.max(limit, i + AHEAD)
+    }, SETTLED)
   }
 
   // The row follows the featured movie, and so does the focus if it was on a card.
@@ -99,14 +106,14 @@
             {meta}
             {i}
             uid="{uid}-{i}"
-            near={Math.abs(i - at) < 3}
+            near={Math.abs(i - at) <= NEIGHBOURS}
             onselect={() => select(i)}
             active={spot === undefined ? undefined : i === spot}
             gauge={i === spot ? gauge : undefined}
             onactive={() => spot !== undefined && (spot = i)}
           />{:else}<p class="text-white/60">{t('Nothing here.')}</p>{/each}
       {:else}
-        {#each { length: 9 }}<div class="skeleton aspect-2/3 w-36 shrink-0"></div>{/each}
+        {#each { length: PLACEHOLDERS }}<div class="skeleton aspect-2/3 w-36 shrink-0"></div>{/each}
       {/if}
     </Shelf>
   </section>

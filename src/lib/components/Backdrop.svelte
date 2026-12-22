@@ -7,6 +7,9 @@
   const initial = untrack(() => src)
   let shown = $state(initial)
 
+  const AFTER_CARD = 450 // ms: on the TV, after the card has opened and not during
+  const AFTER_SCROLL = 180
+  const LONGEST_LOAD = 400
   // The picture is only set once decoded, and not while scrolling fast.
   $effect(() => {
     const url = src
@@ -17,15 +20,15 @@
         const img = new Image()
         img.src = url
         // Slow network: an empty background is better than the picture of the previous title.
-        setTimeout(() => url === src && shown !== url && (shown = undefined), 400)
+        setTimeout(() => url === src && shown !== url && (shown = undefined), LONGEST_LOAD)
         const ok = await img.decode().then(
           () => true,
           () => false,
         )
         if (url === src) shown = ok ? url : undefined
       },
-      platform.slow ? 450 : 180,
-    ) // TV: after the card has opened, not during
+      platform.slow ? AFTER_CARD : AFTER_SCROLL,
+    )
     return () => clearTimeout(t)
   })
 </script>

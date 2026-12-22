@@ -34,7 +34,7 @@
       {#each result.streams as s, i (i)}
         <button
           id="source-{i}"
-          style="--i:{Math.min(i, 9)}"
+          style:--i={Math.min(i, 9)}
           class="tile enter relative shrink-0 overflow-hidden cursor-pointer rounded-box border border-white/10 bg-base-200 p-4 text-left"
           onclick={() => play($state.snapshot(meta), $state.snapshot(video), s)}
         >

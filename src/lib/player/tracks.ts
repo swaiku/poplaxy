@@ -30,18 +30,23 @@ export function groupByLanguage(tracks: Track[], externals: Subtitle[], { select
     ...tracks.filter((x) => !x.external).map((x) => ({ key: x.id, lang: x.lang, detail: x.title })),
     ...externals.map((s) => ({ key: s.url, lang: s.lang, detail: s.subtitleFileName ?? 'OpenSubtitles', subtitle: s })),
   ]
-  const groups = new Map<string, LanguageGroup>()
-  for (const version of versions) {
-    const code = codeOf(version.lang)
-    const group = groups.get(code) ?? { code, versions: [], index: -1 }
-    if (version.key === selected) group.index = group.versions.length
-    group.versions.push(version)
-    groups.set(code, group)
-  }
+  const codes = [...new Set(versions.map((v) => codeOf(v.lang)))]
+  const groups = codes.map((code): LanguageGroup => {
+    const own = versions.filter((v) => codeOf(v.lang) === code)
+    return { code, versions: own, index: own.findIndex((v) => v.key === selected) }
+  })
   const place = (g: LanguageGroup) => {
     if (g.versions.some((v) => !v.subtitle)) return -1
     const i = preferred.indexOf(g.code)
     return i < 0 ? preferred.length : i
   }
-  return [...groups.values()].sort((a, b) => place(a) - place(b) || nameOf(a.code).localeCompare(nameOf(b.code)))
+  return groups.sort((a, b) => place(a) - place(b) || nameOf(a.code).localeCompare(nameOf(b.code)))
+}
+
+/** Audio track to switch to: the first of these languages found in the file, unless it already plays. */
+export function audioToSelect(tracks: Track[], languages: string[], codeOf: (lang: string) => string) {
+  const audio = tracks.filter((x) => x.type === 'audio')
+  const language = languages.find((l) => audio.some((x) => codeOf(x.lang) === l))
+  const matching = audio.filter((x) => codeOf(x.lang) === language)
+  return matching.some((x) => x.selected) ? undefined : matching[0]
 }

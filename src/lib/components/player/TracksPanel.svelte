@@ -8,11 +8,11 @@
   // Audio tracks or subtitles: one line per language, whose versions are browsed with the arrows.
   import { ChevronLeft, ChevronRight } from '@lucide/svelte'
   import Slider from '$lib/components/Slider.svelte'
+  import SubtitleSize from '$lib/components/SubtitleSize.svelte'
   import { locale, t } from '$lib/i18n'
   import { platform } from '$lib/platform'
   import { langCode, langName, player, send } from '$lib/player/engine.svelte'
   import { groupByLanguage, type LanguageGroup } from '$lib/player/tracks'
-  import { app, setPref } from '$lib/state/app.svelte'
   import type { Subtitle } from '$lib/types'
   import Choice from './Choice.svelte'
   import Panel from './Panel.svelte'
@@ -55,19 +55,7 @@
 </script>
 
 {#snippet looks()}
-  <p class="flex justify-between"><span>{t('Size')}</span><span>{Math.round((app.prefs.subsize ?? 1) * 100)} %</span></p>
-  <Slider
-    id="subsize"
-    value={app.prefs.subsize ?? 1}
-    min={0.5}
-    max={2}
-    step={0.1}
-    label={t('Subtitle size')}
-    onchange={(v) => {
-      setPref('subsize', v)
-      send('subsize', v)
-    }}
-  />
+  <SubtitleSize id="subsize" />
   {#if platform.subtitleDelay}
     <p class="flex justify-between"><span>{t('Delay')}</span><span>{delay > 0 ? '+' : ''}{delay.toFixed(1)} s</span></p>
     <Slider

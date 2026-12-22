@@ -33,8 +33,15 @@ export interface Position {
   credits?: number
 }
 
+const WATCHED = 0.93 // share of a title after which it counts as watched, when the credits are unknown
+const KEPT = 50 // titles to resume
+
 // One entry per title. Once finished, a movie goes away and a series moves on to the next aired episode.
-export function updateProgress(list: ProgressEntry[], { meta, video, pos, dur, source, credits = dur * 0.93 }: Position, now = Date.now()) {
+export function updateProgress(
+  list: ProgressEntry[],
+  { meta, video, pos, dur, source, credits = dur * WATCHED }: Position,
+  now = Date.now(),
+) {
   const rest = list.filter((e) => e.meta.id !== meta.id)
   const entry = (v: Video, p: number, d: number): ProgressEntry => ({
     meta: {
@@ -53,7 +60,7 @@ export function updateProgress(list: ProgressEntry[], { meta, video, pos, dur, s
     at: now,
     source,
   })
-  if (!(dur > 0 && pos >= credits)) return [entry(video, pos, dur), ...rest].slice(0, 50)
+  if (!(dur > 0 && pos >= credits)) return [entry(video, pos, dur), ...rest].slice(0, KEPT)
   const next = nextEpisode(meta, video, now)
-  return next ? [entry(next, 0, 0), ...rest].slice(0, 50) : rest
+  return next ? [entry(next, 0, 0), ...rest].slice(0, KEPT) : rest
 }

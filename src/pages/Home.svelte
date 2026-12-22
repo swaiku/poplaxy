@@ -2,13 +2,15 @@
   import { t } from '$lib/i18n'
   import type { Meta, PageProps, ProgressEntry } from '$lib/types'
   import { tick, untrack } from 'svelte'
+  import { prefersReducedMotion } from 'svelte/motion'
+  import { innerWidth } from 'svelte/reactivity/window'
   import { app } from '$lib/state/app.svelte'
-  import { catalogs, fetchCatalog, genres } from '$lib/state/catalog'
-  import { push } from '$lib/state/navigation'
+  import { catalogs, fetchCatalog } from '$lib/state/catalog'
   import { episodeTag } from '$lib/i18n/format'
   import { mergeResults } from '$lib/utils/search'
-  import { focusFirst, leaving, usingMouse } from '$lib/utils/remote'
+  import { focusFirst, inUse, leaving } from '$lib/utils/remote'
   import ResumeMenu from '$lib/components/ResumeMenu.svelte'
+  import GenreShelf from '$lib/components/GenreShelf.svelte'
   import Shelf from '$lib/components/Shelf.svelte'
   import Backdrop from '$lib/components/Backdrop.svelte'
   import Spotlight from '$lib/components/Spotlight.svelte'
@@ -26,13 +28,14 @@
   let browsing = $state(false) // the row is being browsed: it stops moving by itself
   let menu = $state.raw<{ entry: ProgressEntry; from: HTMLElement }>() // card to resume whose options are open
   let below = $state(false) // scrolled below the first screen
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const still = $derived(prefersReducedMotion.current)
   const running = $derived(!still && !browsing && !held && !below && !menu && app.stack.length === 1)
   const advance = () => (at = (at + 1) % spots.length)
   // The next title is ready before its turn.
   $effect(() => {
     for (const src of [next?.background, next?.logo]) if (src) new Image().src = src
   })
+  const FEATURED = 8
   let mixed = false
   function feature(metas: Meta[], mix: boolean) {
     mixed = mix
@@ -46,19 +49,19 @@
         feature(
           mergeResults(lists, '')
             .filter((m) => m.background)
-            .slice(0, 8),
+            .slice(0, FEATURED),
           true,
         )
     })
   })
   if (untrack(() => resume.length)) app.started = true // the first card to resume (data-first) takes the focus without waiting for the catalogs
   let root: HTMLElement
-  let width = $state(0)
   let height = $state(0)
-  // Number of whole rows (17.5 rem at least) that fit on screen; the size of a rem follows the window.
+  const ROW = 17.5 // rem
+  // Number of whole rows that fit on screen; the size of a rem follows the window.
   const fit = $derived.by(() => {
-    void width
-    return Math.max(1, Math.floor(height / parseFloat(getComputedStyle(document.documentElement).fontSize) / 17.5))
+    void innerWidth.current
+    return Math.max(1, Math.floor(height / parseFloat(getComputedStyle(document.documentElement).fontSize) / ROW))
   })
 
   async function firstLoad(metas: Meta[]) {
@@ -70,8 +73,6 @@
     if (app.stack.length === 1) focusFirst(root)
   }
 </script>
-
-<svelte:window bind:innerWidth={width} />
 
 <!-- The gauge is also the timer: the end of its animation brings the next title. -->
 {#snippet gauge()}<i
@@ -96,7 +97,7 @@
           next={!linked && spots.length > 1 ? next : undefined}
           {gauge}
           onnext={advance}
-          bind:held
+          onhold={(v) => (held = v)}
         />{/if}
       {#if resume.length}
         <section class="shrink-0" data-snap="end" data-block-exit="left right">
@@ -106,7 +107,7 @@
               <button
                 id="resume-{e.meta.id}"
                 data-first={i === 0 || undefined}
-                style="--i:{Math.min(i, 9)}"
+                style:--i={Math.min(i, 9)}
                 class="tile enter relative aspect-video w-64 shrink-0 cursor-pointer overflow-hidden rounded-box bg-base-300"
                 aria-label={t('{name}, resume options', { name: e.meta.name })}
                 aria-haspopup="menu"
@@ -126,15 +127,7 @@
           </Shelf>
         </section>
       {:else if rows.length}
-        <!-- With a mouse, the focus stays on the last hovered card: the pointer is what counts. -->
-        <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div
-          class="shrink-0"
-          onfocusin={() => (browsing ||= !usingMouse())}
-          onfocusout={() => (browsing = false)}
-          onpointerenter={(e) => (browsing = e.pointerType === 'mouse')}
-          onpointerleave={() => (browsing = false)}
-        >
+        <div class="shrink-0" {@attach inUse((used) => (browsing = used))}>
           <Row catalog={rows[0]} snap="end" onload={firstLoad} bind:spot={at} {gauge} />
         </div>
       {:else if app.ready}
@@ -144,16 +137,7 @@
       {/if}
       {#if type && rows.length}
         <section class="shrink-0" data-snap="end" data-block-exit="left right">
-          <Shelf>
-            {#each genres(type) as g, i (g)}
-              <button
-                id="genre-{g}"
-                style="--i:{Math.min(i, 9)}"
-                class="tile enter relative shrink-0 cursor-pointer rounded-box border border-white/10 bg-base-200 px-5 py-2.5 font-display text-xl uppercase"
-                onclick={() => push('genre', { type, genre: g })}>{g}</button
-              >
-            {/each}
-          </Shelf>
+          <GenreShelf {type} />
         </section>
       {/if}
     </div>

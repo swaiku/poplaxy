@@ -34,7 +34,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private val tick = object : Runnable {
         override fun run() {
             player?.let { if (it.isPlaying) emit(JSONObject().put("pos", it.currentPosition / 1000.0)) }
-            clock.postDelayed(this, 250)
+            clock.postDelayed(this, POSITION_EVERY)
         }
     }
 
@@ -50,7 +50,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
             "addsub" -> addSubtitle(value as JSONObject)
             "subsize" -> view.subtitleView?.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * (value as Number).toFloat())
             "aspect" -> imageFormat(value as String)
-            "lift" -> view.subtitleView?.setBottomPaddingFraction(if (value == true) 0.24f else 0.08f)
+            "lift" -> view.subtitleView?.setBottomPaddingFraction(if (value == true) ABOVE_CONTROLS else SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION)
         }
     }
 
@@ -73,7 +73,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         stop()
         url = request.getString("url")
         // The addresses come from addons: never a local file.
-        if (Uri.parse(url).scheme?.lowercase() !in listOf("http", "https")) return fail("adresse invalide")
+        if (!isHttp(url)) return fail("invalid address")
         val headers = request.optJSONObject("headers") ?: JSONObject()
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
@@ -173,7 +173,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private fun addSubtitle(subtitle: JSONObject) {
         val player = player ?: return
         val address = subtitle.getString("url")
-        if (Uri.parse(address).scheme?.lowercase() !in listOf("http", "https")) return
+        if (!isHttp(address)) return
         val mime = when (address.substringBefore('?').substringAfterLast('.').lowercase()) {
             "vtt" -> MimeTypes.TEXT_VTT
             "ass", "ssa" -> MimeTypes.TEXT_SSA
@@ -188,5 +188,9 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
 
     private companion object {
         const val EXTERNAL = "seance-sub"
+        const val POSITION_EVERY = 250L // ms
+        const val ABOVE_CONTROLS = 0.24f // share of the height
+
+        fun isHttp(url: String) = Uri.parse(url).scheme?.lowercase() in listOf("http", "https")
     }
 }

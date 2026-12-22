@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Track } from '$lib/types'
-import { groupByLanguage } from './tracks'
+import { audioToSelect, groupByLanguage } from './tracks'
 
 test('tracks: one group per language, those of the file first', () => {
   const track = (id: number, lang: string, external = ''): Track => ({ id, type: 'sub', lang, title: '', selected: false, external })
@@ -20,4 +20,14 @@ test('tracks: one group per language, those of the file first', () => {
       ['ger', ['a'], -1],
     ],
   )
+})
+
+test('tracks: the preferred audio language, unless it already plays', () => {
+  const audio = (id: number, lang: string, selected = false): Track => ({ id, type: 'audio', lang, title: '', selected, external: '' })
+  const same = (lang: string) => lang
+  const tracks = [audio(1, 'en', true), audio(2, 'fr'), audio(3, 'fr')]
+  assert.equal(audioToSelect(tracks, ['ja', 'fr', 'en'], same)?.id, 2)
+  assert.equal(audioToSelect(tracks, ['en', 'fr'], same), undefined)
+  assert.equal(audioToSelect(tracks, ['ja'], same), undefined)
+  assert.equal(audioToSelect(tracks, [], same), undefined)
 })

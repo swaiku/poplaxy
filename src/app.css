@@ -147,9 +147,9 @@ input {
   transform-origin: left;
   animation: gauge 9s linear both;
 }
-/* 30 frames per second: at 60, the TV's chip spends three quarters of a core on it. */
+/* 15 frames per second: at 60, the TV's chip spends three quarters of a core on it. */
 .tv .gauge {
-  animation-timing-function: steps(270);
+  animation-timing-function: steps(135);
 }
 @keyframes gauge {
   from {

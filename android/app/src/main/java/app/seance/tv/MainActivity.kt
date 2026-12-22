@@ -100,7 +100,11 @@ class MainActivity : Activity() {
         val args = JSONArray(command) // parsed then written again: only valid JSON gets into the script
         val state = CompletableFuture<String>()
         runOnUiThread { web.evaluateJavascript("window.settings?.(...$args)", state::complete) }
-        return state.get(5, TimeUnit.SECONDS)
+        return state.get(PAGE_TIMEOUT, TimeUnit.SECONDS)
+    }
+
+    private companion object {
+        const val PAGE_TIMEOUT = 5L // seconds
     }
 
     // Home button: the movie pauses.

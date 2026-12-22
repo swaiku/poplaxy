@@ -1,5 +1,6 @@
 // State shared by the whole app, kept in localStorage.
 import { phone } from '$lib/platform'
+import { timer } from '$lib/utils/timer'
 import type { Addon, PageName, Prefs, ProgressEntry, StackEntry } from '$lib/types'
 
 function load<T>(key: string, fallback: T): T {
@@ -57,16 +58,18 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
   tell('setPref', key, value)
 }
 
-let timer: ReturnType<typeof setTimeout> | undefined
+const TOAST_SHOWN = 5000
+const hiding = timer()
 export function toast(message: string) {
   app.toast = message
-  clearTimeout(timer)
-  timer = setTimeout(() => (app.toast = ''), 5000)
+  hiding.start(() => (app.toast = ''), TOAST_SHOWN)
 }
 
 /* --- Settings from a phone --- */
 
 // One command at a time, in order; only the last answer counts, otherwise a slider would jump back under the finger.
+const TV_TIMEOUT = 8000
+const RETRY = 3000
 let queue = Promise.resolve()
 let sent = 0
 export function tell(...command: unknown[]) {
@@ -79,7 +82,7 @@ export function tell(...command: unknown[]) {
         method: 'POST',
         headers: { 'X-Code': code },
         body: JSON.stringify(command),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(TV_TIMEOUT),
       })
       const state = r.ok && (await r.json())
       app.linked = !!state
@@ -88,7 +91,7 @@ export function tell(...command: unknown[]) {
       app.linked = false
     }
     // Wi-Fi waking up, TV asleep: try again on our own.
-    if (!app.linked && n === sent) setTimeout(() => n === sent && tell('read'), 3000)
+    if (!app.linked && n === sent) setTimeout(() => n === sent && tell('read'), RETRY)
   })
 }
 

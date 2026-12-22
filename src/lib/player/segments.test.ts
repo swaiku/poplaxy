@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Segment } from '$lib/types'
-import { fromTheIntroDB, mergeSegments, splitTimeline } from './segments'
+import { fromTheIntroDB, mergeSegments, splitTimeline, withEndCredits } from './segments'
 
 test('segments: online database, chapters win', () => {
   const online = fromTheIntroDB({ intro: [{ start_ms: 5000, end_ms: 106000 }], credits: [{ start_ms: 3250000, end_ms: null }] })
@@ -58,4 +58,12 @@ test('timeline: the gaps between marks get a name', () => {
   assert.deepEqual(names([intro, { type: 'credits', start: 900, end: 950 }], 'Episode'), ['Start', 'intro', 'Episode', 'credits', 'End'])
   assert.deepEqual(names([{ type: 'credits', start: 900, end: null }]), ['Movie', 'credits'])
   assert.deepEqual(names([]), [''])
+})
+
+test('series without a mark for the credits: the end is offered', () => {
+  const intro: Segment = { type: 'intro', start: 5, end: 60 }
+  assert.deepEqual(withEndCredits([intro], 1000), [intro, { type: 'credits', start: 970, end: null }])
+  const credits: Segment = { type: 'credits', start: 900, end: null }
+  assert.deepEqual(withEndCredits([credits], 1000), [credits])
+  assert.deepEqual(withEndCredits([], 60), [])
 })

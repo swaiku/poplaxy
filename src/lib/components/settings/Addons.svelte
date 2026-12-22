@@ -7,6 +7,7 @@
   import { app, toast } from '$lib/state/app.svelte'
   import { closeFirst } from '$lib/state/navigation'
   import type { Addon } from '$lib/types'
+  import { keyboardOnDemand } from '$lib/utils/remote'
   import Knob from './Knob.svelte'
 
   let url = $state('')
@@ -119,6 +120,7 @@
 <form class="flex shrink-0 gap-3 phone:flex-col" onsubmit={submit}>
   <input
     id="addon-url"
+    {@attach keyboardOnDemand}
     class="input input-lg w-full flex-1 phone:flex-none"
     type="text"
     inputmode="url"

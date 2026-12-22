@@ -6,6 +6,7 @@
   import { openTab } from '$lib/state/navigation'
   import logo from '../../assets/logo.svg'
   import mark from '../../assets/mark.svg'
+  import { timer } from '$lib/utils/timer'
   import { focusFirst, usingMouse } from '$lib/utils/remote'
 
   interface Tab {
@@ -26,12 +27,13 @@
   const current = $derived(app.stack[0])
 
   // With the remote (or a keyboard), stopping on a tab opens it, except the settings. With a mouse, hovering is not enough.
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const DWELL = 250 // ms
+  const dwelling = timer()
   const open = (tab: Tab, stay?: boolean) => openTab(tab.page, tab.props as Record<string, never>, stay)
   function dwell(el: HTMLElement, tab: Tab, active: boolean) {
-    clearTimeout(timer)
+    dwelling.clear()
     if (active || tab === settings || usingMouse()) return
-    timer = setTimeout(() => document.activeElement === el && open(tab, true), 250)
+    dwelling.start(() => document.activeElement === el && open(tab, true), DWELL)
   }
 </script>
 
@@ -48,7 +50,7 @@
     aria-current={active ? 'page' : undefined}
     title={iconOnly && !side ? tab.label : undefined}
     onfocus={(e) => dwell(e.currentTarget, tab, active)}
-    onclick={() => (clearTimeout(timer), active ? focusFirst() : open(tab))}
+    onclick={() => (dwelling.clear(), active ? focusFirst() : open(tab))}
   >
     {#if active}<span class="{iconOnly && !side ? '' : 'vt-pill'} absolute inset-0 -z-1 bg-white/20 {side ? 'rounded-2xl' : 'rounded-full'}"
       ></span>{/if}

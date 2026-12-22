@@ -9,18 +9,14 @@ const noArticle = (s: string) => plain(s).replace(/^(the|an?|les?|la|une?) |^l['
 // the rest keeps the relevance order of the addon.
 export function mergeResults<M extends Pick<Meta, 'id' | 'name'>>(lists: M[][], query: string) {
   const q = noArticle(query)
-  const seen = new Set<string>()
-  const mixed: M[] = []
-  for (let i = 0; i < Math.max(0, ...lists.map((l) => l.length)); i++) {
-    for (const list of lists) {
-      const m = list[i]
-      if (!m?.name || seen.has(m.id)) continue
-      seen.add(m.id)
-      mixed.push(m)
-    }
-  }
+  const longest = Math.max(0, ...lists.map((l) => l.length))
+  const inTurn = Array.from({ length: longest }, (_, i) => lists.flatMap((list) => list[i] ?? [])).flat()
+  const named = inTurn.filter((m) => m.name)
+  const firstPlace = new Map(named.map((m, i) => [m.id, i] as const).toReversed()) // the first occurrence is written last, so it wins
+  const mixed = named.filter((m, i) => firstPlace.get(m.id) === i)
   const other = (m: M) => Number(noArticle(m.name) !== q)
-  return mixed.sort((a, b) => other(a) - other(b))
+  return mixed.toSorted((a, b) => other(a) - other(b))
 }
 
-export const addRecent = (list: string[], query: string) => [query, ...list.filter((x) => plain(x) !== plain(query))].slice(0, 8)
+const RECENT = 8
+export const addRecent = (list: string[], query: string) => [query, ...list.filter((x) => plain(x) !== plain(query))].slice(0, RECENT)

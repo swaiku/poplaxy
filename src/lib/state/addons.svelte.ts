@@ -64,7 +64,7 @@ export function removeAddon(base: string) {
 const commands = { read() {}, setPref, install, updateAddon, removeAddon } as unknown as Record<string, (...args: unknown[]) => void>
 if (platform.phoneSetup) {
   window.settings = (name, ...args) => {
-    commands[name](...args)
+    if (Object.hasOwn(commands, name)) commands[name](...args)
     return $state.snapshot({ addons: app.addons, prefs: app.prefs }) // a proxy would send its lists as objects
   }
 }

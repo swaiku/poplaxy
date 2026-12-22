@@ -1,5 +1,6 @@
 // Stremio addon protocol: https://github.com/Stremio/stremio-addon-sdk/blob/master/docs/protocol.md
 import type { Manifest, ManifestCatalog, Meta, Ratings } from '$lib/types'
+import { isHttp } from './http'
 
 export function addonBase(input: string) {
   const url = input.trim().replace(/^stremio:\/\//i, 'https://')
@@ -30,8 +31,7 @@ export function supports(manifest: Pick<Manifest, 'types' | 'idPrefixes' | 'reso
 export const extraNames = (c: ManifestCatalog) => c.extra?.map((e) => e.name) ?? c.extraSupported ?? []
 export const requiredExtras = (c: ManifestCatalog) => c.extra?.filter((e) => e.isRequired).map((e) => e.name) ?? c.extraRequired ?? []
 
-export const trailerLinks = (meta?: Pick<Meta, 'links'> | null) =>
-  (meta?.links ?? []).map((l) => l.trailers).filter((url): url is string => /^https?:\/\//i.test(url ?? ''))
+export const trailerLinks = (meta?: Pick<Meta, 'links'> | null) => (meta?.links ?? []).map((l) => l.trailers).filter(isHttp)
 
 /** YouTube id of the trailer, if there is one. */
 export const trailer = (meta: Pick<Meta, 'trailers' | 'trailerStreams'>) =>

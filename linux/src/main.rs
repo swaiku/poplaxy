@@ -30,6 +30,8 @@ struct App {
     view: webkit::WebView,
 }
 
+const POSITION_EVERY: Duration = Duration::from_millis(250);
+
 thread_local! {
     static APP: RefCell<Option<App>> = const { RefCell::new(None) };
     static LAST_POSITION: Cell<Option<Instant>> = const { Cell::new(None) };
@@ -43,7 +45,7 @@ unsafe extern "C" fn on_events(_: *mut c_void) {
             app.mpv.poll(|patch| {
                 if patch.get("pos").is_some() {
                     // mpv gives the position on every frame, the interface only needs 4 per second.
-                    if LAST_POSITION.get().is_some_and(|t| t.elapsed() < Duration::from_millis(250)) {
+                    if LAST_POSITION.get().is_some_and(|t| t.elapsed() < POSITION_EVERY) {
                         return;
                     }
                     LAST_POSITION.set(Some(Instant::now()));
@@ -128,8 +130,6 @@ fn window_action(window: &gtk::ApplicationWindow, action: &str) {
     match action {
         "fullscreen" => window.set_fullscreened(!window.is_fullscreen()),
         "maximize" => window.set_maximized(!window.is_maximized()),
-        "minimize" => window.minimize(),
-        "close" => window.close(),
         "idle" | "awake" => APP.with_borrow(|app| {
             for side in app.iter().flat_map(|a| &a.controls) {
                 side.set_opacity(if action == "awake" { 1.0 } else { 0.0 });
@@ -174,7 +174,7 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
                 let length = data.len() as i64;
                 request.finish(&gio::MemoryInputStream::from_bytes(&glib::Bytes::from_owned(data)), length, Some(mime));
             }
-            None => request.finish_error(&mut glib::Error::new(gio::IOErrorEnum::NotFound, "introuvable")),
+            None => request.finish_error(&mut glib::Error::new(gio::IOErrorEnum::NotFound, "not found")),
         }
     });
     if let Some(security) = context.security_manager() {
@@ -244,6 +244,7 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
 }
 
 fn build(app: &gtk::Application, tv: bool) {
+    const MARGIN: i32 = 12;
     let window = gtk::ApplicationWindow::builder().application(app).title("Séance").default_width(1600).default_height(900).build();
     // An empty title bar: the page draws its own, and the window can still be resized from its edges.
     let bar = gtk::Box::default();
@@ -293,7 +294,7 @@ fn build(app: &gtk::Application, tv: bool) {
     overlay.add_overlay(&view);
     // The real GNOME buttons: they follow the user's settings (which ones, and on which side).
     let controls = [(gtk::PackType::Start, gtk::Align::Start), (gtk::PackType::End, gtk::Align::End)].map(|(side, align)| {
-        let buttons = gtk::WindowControls::builder().side(side).halign(align).valign(gtk::Align::Start).margin_top(12).margin_start(12).margin_end(12).build();
+        let buttons = gtk::WindowControls::builder().side(side).halign(align).valign(gtk::Align::Start).margin_top(MARGIN).margin_start(MARGIN).margin_end(MARGIN).build();
         overlay.add_overlay(&buttons);
         window.bind_property("fullscreened", &buttons, "visible").invert_boolean().sync_create().build();
         buttons

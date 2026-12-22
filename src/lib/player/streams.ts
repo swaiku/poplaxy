@@ -1,4 +1,5 @@
 import type { SourceMemory, Stream } from '$lib/types'
+import { isHttp } from '$lib/utils/http'
 
 const RES: [RegExp, number][] = [
   [/\b(2160p?|4k|uhd)\b/i, 2160],
@@ -7,12 +8,13 @@ const RES: [RegExp, number][] = [
   [/\b720p?\b/i, 720],
   [/\b(576|480|360)p?\b/i, 480],
 ]
+const UNKNOWN_RES = 600 // between 480p and 720p
 const CAM = /\b(cam|camrip|hdcam|telesync|hdts|ts-?rip)\b/i
 
 const text = (s: Stream) => [s.name, s.title, s.description, s.behaviorHints?.filename].filter(Boolean).join('\n')
 
 // Only direct links can be played: no external page, no other kind of source.
-export const isPlayable = (s: Stream) => /^https?:\/\//i.test(s?.url ?? '')
+export const isPlayable = (s: Stream) => isHttp(s.url)
 
 export const isHls = (url: string) => /\.m3u8(\?|$)/i.test(url)
 
@@ -29,22 +31,25 @@ export const isWebReady = (s: Stream) =>
 export function score(stream: Stream, maxHeight: number) {
   const all = text(stream)
   if (CAM.test(all)) return -1
-  const res = RES.find(([re]) => re.test(all))?.[1] ?? 600
+  const res = RES.find(([re]) => re.test(all))?.[1] ?? UNKNOWN_RES
   return res > maxHeight ? 1 : res
 }
+
+const FLAG_LETTERS = 0x1f1a5 // distance between the letter A and its flag symbol
 
 // Languages a source announces: flags, otherwise the usual tags of French releases.
 // Upper case only, as in file names: "The French Lesson" is not a French version.
 // Nothing announced: original version, counted as English.
 export function languages(stream: Stream) {
   const all = text(stream)
-  const found = (all.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu) ?? []).map((flag) => {
-    const country = [...flag].map((c) => String.fromCharCode((c.codePointAt(0) ?? 0) - 0x1f1a5)).join('')
+  const flags = (all.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu) ?? []).map((flag) => {
+    const country = [...flag].map((c) => String.fromCharCode((c.codePointAt(0) ?? 0) - FLAG_LETTERS)).join('')
     return new Intl.Locale(`und-${country}`).maximize().language
   })
-  if (/\b(TRUEFRENCH|FRENCH|VFF|VFQ|VFI|VF2?)\b/.test(all)) found.push('fr')
+  const french = /\b(TRUEFRENCH|FRENCH|VFF|VFQ|VFI|VF2?)\b/.test(all)
   // VOSTFR alone: the French flag is only about the subtitles.
-  else if (/\bVOSTFR\b/i.test(all) && !/\bmulti\b/i.test(all)) return ['en']
+  if (!french && /\bVOSTFR\b/i.test(all) && !/\bmulti\b/i.test(all)) return ['en']
+  const found = french ? [...flags, 'fr'] : flags
   return found.length ? found : ['en']
 }
 
@@ -57,7 +62,8 @@ export function rank(streams: Stream[], maxHeight: number, preferred: string[] =
       const spoken = languages(stream)
       const place = preferred.findIndex((l) => spoken.includes(l))
       const quality = score(stream, maxHeight)
-      return { stream, tier: Number(quality < 0), place: place < 0 ? preferred.length : place, quality }
+      const tier = Number(quality < 0)
+      return { stream, tier, place: place < 0 ? preferred.length : place, quality }
     })
     .sort((a, b) => a.tier - b.tier || a.place - b.place || b.quality - a.quality)
     .map((x) => x.stream)

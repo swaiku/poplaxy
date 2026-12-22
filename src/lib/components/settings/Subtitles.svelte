@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Slider from '$lib/components/Slider.svelte'
+  import SubtitleSize from '$lib/components/SubtitleSize.svelte'
   import { t } from '$lib/i18n'
   import { phone } from '$lib/platform'
   import { langName } from '$lib/player/engine.svelte'
@@ -37,18 +37,7 @@
   </div>
 {/if}
 <div>
-  <h2 class="flex justify-between text-lg font-bold">
-    <span>{t('Size')}</span><span>{Math.round((app.prefs.subsize ?? 1) * 100)} %</span>
-  </h2>
-  <Slider
-    id="settings-subsize"
-    value={app.prefs.subsize ?? 1}
-    min={0.5}
-    max={2}
-    step={0.1}
-    label={t('Subtitle size')}
-    onchange={(v) => setPref('subsize', v)}
-  />
+  <SubtitleSize id="settings-subsize" class="text-lg font-bold" />
   <!-- 5.33% of the picture height: the normal size of Media3 and mpv. -->
   <p
     class="mt-3 grid h-[13vh] place-items-center overflow-hidden rounded-box bg-black leading-none whitespace-nowrap"

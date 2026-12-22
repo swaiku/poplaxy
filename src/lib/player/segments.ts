@@ -28,9 +28,21 @@ export function mergeSegments(chapters: Chapter[], online: Segment[]) {
   return [...own, ...online.filter((s) => !own.some((o) => o.type === s.type))]
 }
 
+const END_CREDITS = 30 // seconds
+const LONG_ENOUGH = 120
+
+// Series without a mark for the credits: they are assumed to fill the last seconds, so that the next episode is offered.
+export const withEndCredits = (segments: Segment[], dur: number): Segment[] =>
+  dur <= LONG_ENOUGH || segments.some((s) => s.type === 'credits')
+    ? segments
+    : [...segments, { type: 'credits', start: dur - END_CREDITS, end: null }]
+
+const MIN_GAP = 15 // shorter gaps stay without a name
+const SAME_CUT = 0.5 // cuts closer than this are the same one
+
 // Name of a gap between the marks: what comes before the intro, what follows the credits, otherwise the movie itself.
 function gapName(from: number, to: number, segments: Segment[], body: string) {
-  if (!segments.length || to - from < 15) return ''
+  if (!segments.length || to - from < MIN_GAP) return ''
   if (segments.some((s) => s.type === 'credits' && s.end != null && s.end <= from + 1)) return 'End'
   return segments.some((s) => s.type !== 'credits' && s.start >= to - 1) ? 'Start' : body
 }
@@ -41,9 +53,9 @@ export function splitTimeline(dur: number, chapters: Chapter[], segments: Segmen
   const cuts = [0, dur, ...chapters.map((c) => c.time), ...segments.flatMap((s) => [s.start, s.end ?? dur])]
     .filter((t) => t >= 0 && t <= dur)
     .sort((a, b) => a - b)
-    .filter((t, i, all) => i === 0 || t - all[i - 1] > 0.5)
-  if (cuts.at(-1) !== dur) cuts[cuts.length - 1] = dur
-  return cuts.slice(1).map((to, i) => {
+    .filter((t, i, all) => i === 0 || t - all[i - 1] > SAME_CUT)
+  const ends = [...cuts.slice(1, -1), dur]
+  return ends.map((to, i) => {
     const middle = (cuts[i] + to) / 2
     const type = segments.find((s) => middle >= s.start && middle < (s.end ?? dur))?.type ?? ''
     const title = chapters.findLast((c) => c.time <= middle)?.title ?? ''

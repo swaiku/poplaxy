@@ -4,11 +4,10 @@
   import { tick, untrack } from 'svelte'
   import { Search, X, History } from '@lucide/svelte'
   import { app, toast } from '$lib/state/app.svelte'
-  import { catalogs, genres, search, setRecent } from '$lib/state/catalog'
-  import { push } from '$lib/state/navigation'
+  import { catalogs, search, setRecent } from '$lib/state/catalog'
   import { years } from '$lib/utils/protocol'
-  import { focus } from '$lib/utils/remote'
-  import Shelf from '$lib/components/Shelf.svelte'
+  import { focus, keyboardOnDemand } from '$lib/utils/remote'
+  import GenreShelf from '$lib/components/GenreShelf.svelte'
   import Poster from '$lib/components/Poster.svelte'
   import Row from '$lib/components/Row.svelte'
 
@@ -29,7 +28,9 @@
   const query = $derived(text.trim())
   const active = $derived(query.length > 1)
   const busy = $derived(active && shownFor !== query)
-  const visible = $derived((results ?? []).filter((m) => !type || m.type === type).slice(0, 70))
+  const SHOWN = 70
+  const TYPING = 250 // ms without a keystroke before searching
+  const visible = $derived((results ?? []).filter((m) => !type || m.type === type).slice(0, SHOWN))
 
   async function run(q: string) {
     const found = await search(q).catch((e: Error) => (toast(t(e.message)), []))
@@ -45,11 +46,11 @@
       shownFor = ''
       return
     }
-    const t = setTimeout(() => run(q), 250)
+    const t = setTimeout(() => run(q), TYPING)
     return () => clearTimeout(t)
   })
 
-  // Enter after typing goes to the first result; after that, OK on the field opens the TV keyboard again.
+  // Enter after typing goes to the first result; after that, OK on the field stays there.
   let submitted = ''
   async function submit(e: SubmitEvent) {
     e.preventDefault()
@@ -90,6 +91,7 @@
         id="search"
         data-first
         bind:this={input}
+        {@attach keyboardOnDemand}
         bind:value={text}
         type="text"
         enterkeyhint="search"
@@ -158,16 +160,7 @@
     {/if}
     <section class="shrink-0" data-block-exit="left right">
       <h2 class="px-(--gutter) text-lg font-bold">{t('Browse by genre')}</h2>
-      <Shelf>
-        {#each genres('movie') as g, i (g)}
-          <button
-            id="sgenre-{g}"
-            style="--i:{Math.min(i, 9)}"
-            class="tile enter relative shrink-0 cursor-pointer rounded-box border border-white/10 bg-base-200 px-6 py-4 font-display text-2xl uppercase"
-            onclick={() => push('genre', { type: 'movie', genre: g })}>{g}</button
-          >
-        {/each}
-      </Shelf>
+      <GenreShelf type="movie" class="px-6 py-4 text-2xl" />
     </section>
     {#each catalogs().slice(0, 2) as catalog (catalog.key)}<Row {catalog} />{/each}
   {/if}

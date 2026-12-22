@@ -4,7 +4,7 @@ import { t } from '$lib/i18n'
 import { fromTheIntroDB } from '$lib/player/segments'
 import { isWebReady, rank } from '$lib/player/streams'
 import type { Catalog, Meta, Ratings, Segment, Stream, StreamResult, Subtitle, Video } from '$lib/types'
-import { getJson } from '$lib/utils/http'
+import { getJson, isHttp } from '$lib/utils/http'
 import { extraNames, pressRatings, requiredExtras, resourceUrl, supports, trailerLinks } from '$lib/utils/protocol'
 import { addRecent, mergeResults, plain } from '$lib/utils/search'
 import { active } from './addons.svelte'
@@ -121,16 +121,16 @@ export async function fetchStreams(type: string, id: string): Promise<StreamResu
 
 export async function fetchSubtitles(type: string, id: string, stream: Stream) {
   const found = await askAll('subtitles', type, id, (r: { subtitles?: Subtitle[] }) => r.subtitles ?? []).answers
-  return [...(stream.subtitles ?? []), ...found].filter((s) => /^https?:/i.test(s.url ?? ''))
+  return [...(stream.subtitles ?? []), ...found].filter((s) => isHttp(s.url))
 }
 
 // https://theintrodb.org: community database of intros, recaps and credits. 404 means unknown title.
-export async function fetchSegments(meta: Meta, video: Video): Promise<Segment[]> {
+// The duration, in seconds, picks the marks of the right cut (theatrical, extended…).
+export async function fetchSegments(meta: Meta, video: Video, duration: number): Promise<Segment[]> {
   const imdb = imdbId(meta)
   if (!app.prefs.skip || !imdb) return []
   const episode = video.episode ? `&season=${video.season}&episode=${video.episode}` : ''
-  return getJson<Parameters<typeof fromTheIntroDB>[0]>(`https://api.theintrodb.org/v4/media?imdb_id=${imdb}${episode}`).then(
-    fromTheIntroDB,
-    () => [],
-  )
+  return getJson<Parameters<typeof fromTheIntroDB>[0]>(
+    `https://api.theintrodb.org/v4/media?imdb_id=${imdb}${episode}&duration_ms=${Math.round(duration * 1000)}`,
+  ).then(fromTheIntroDB, () => [])
 }

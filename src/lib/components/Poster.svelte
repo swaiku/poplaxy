@@ -4,6 +4,7 @@
   import type { Snippet } from 'svelte'
   import { years } from '$lib/utils/protocol'
   import Score from './Score.svelte'
+  import { timer } from '$lib/utils/timer'
   import { push } from '$lib/state/navigation'
   interface Props {
     meta: Meta
@@ -27,9 +28,14 @@
   let noWide = $state(false)
   let noLogo = $state(false)
   let focused = $state(false)
-  const open = $derived(active ?? focused)
+  const opened = $derived(active ?? focused)
+  function open() {
+    focused = true
+    onactive?.()
+  }
   let ready = $state(false)
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const OPENING = 700 // ms: a card that is only crossed does not open
+  const opening = timer()
   // The TV takes too long to decode the 1080p picture for a card.
   const background = $derived(
     noWide
@@ -43,17 +49,17 @@
 <!-- wide: see .card in app.css. The poster keeps its size, the wide picture appears on top of it. -->
 <button
   id={uid}
-  style="--i:{Math.min(i, 9)}"
-  class="tile enter relative shrink-0 cursor-pointer overflow-hidden rounded-box bg-base-300 {wide ? 'card' : ''} {open ? 'open' : ''} {wide
-    ? ''
-    : 'aspect-2/3 w-36'}"
+  style:--i={Math.min(i, 9)}
+  class="tile enter relative shrink-0 cursor-pointer overflow-hidden rounded-box bg-base-300 {wide ? 'card' : ''} {opened
+    ? 'open'
+    : ''} {wide ? '' : 'aspect-2/3 w-36'}"
   aria-label={meta.name}
   onfocus={() => {
-    if (wide) timer = setTimeout(() => ((focused = true), onactive?.()), 300) // a card that is only crossed does not open
+    if (wide) opening.start(open, OPENING)
     onselect?.()
   }}
   onblur={() => {
-    clearTimeout(timer)
+    opening.clear()
     focused = false
   }}
   onclick={() => {
@@ -73,8 +79,8 @@
   {:else}
     <span class="grid size-full place-items-center p-2 text-center font-semibold">{meta.name}</span>
   {/if}
-  {#if wide && (near || open)}
-    <span class="wide absolute inset-y-0 left-1/2 w-96 -translate-x-1/2 {open && (ready || !background) ? '' : 'opacity-0'}">
+  {#if wide && (near || opened)}
+    <span class="wide absolute inset-y-0 left-1/2 w-96 -translate-x-1/2 {opened && (ready || !background) ? '' : 'opacity-0'}">
       {#if background}<img
           src={background}
           alt=""

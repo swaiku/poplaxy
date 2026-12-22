@@ -19,7 +19,6 @@ export const fr: Record<string, string> = {
   Sources: 'Sources',
   Movie: 'Film',
   Episode: 'Épisode',
-  Episodes: 'Épisodes',
   'TV series': 'Série',
   'S{season} E{episode}': 'S{season} É{episode}',
   'Unknown language': 'Langue inconnue',
@@ -148,6 +147,7 @@ export const fr: Record<string, string> = {
   'Playback failed: {reason}': 'Lecture impossible : {reason}',
   'the source is unreachable or in a format the browser cannot read, try another one':
     'source injoignable ou format que le navigateur ne sait pas lire, essaies-en une autre',
+  'invalid address': 'adresse invalide',
   'the source does not answer, try another one': 'la source ne répond pas, essaies-en une autre',
   'the source does not answer or is not supported': "la source ne répond pas ou n'est pas prise en charge",
 

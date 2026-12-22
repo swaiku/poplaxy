@@ -1,6 +1,8 @@
 // Moves the selection with the arrows of a remote or a keyboard, and with the mouse.
+import { clamp } from '$lib/utils/math'
 import { platform, windowAction } from '$lib/platform'
 import { getNextFocus } from '@bbc/tv-lrud-spatial'
+import { on } from 'svelte/events'
 import { back, chime } from '$lib/state/navigation'
 
 // Its types ask for a key code, but it takes key names, which is what modern browsers give.
@@ -34,8 +36,7 @@ export function focus(el?: HTMLElement | null, instant = false) {
 export function slide(el: HTMLElement, instant = false, nearest = false) {
   const shelf = el.closest<HTMLElement>('.shelf')
   if (!shelf) return
-  let item = el
-  while (item.parentElement && item.parentElement !== shelf) item = item.parentElement
+  const item = [...shelf.children].find((child) => child.contains(el)) as HTMLElement
   const card = item.matches('.card')
   const h = item.offsetHeight
   const css = getComputedStyle(shelf)
@@ -45,12 +46,15 @@ export function slide(el: HTMLElement, instant = false, nearest = false) {
     : item.offsetLeft
   const room = shelf.clientWidth - width
   const target = nearest ? Math.min(Math.max(shelf.scrollLeft, left - room), left) : left - room / 2
-  glide(shelf, Math.min(Math.max(0, target), shelf.scrollWidth - shelf.clientWidth), instant)
+  glide(shelf, clamp(target, 0, shelf.scrollWidth - shelf.clientWidth), instant)
   return shelf
 }
 
 // Damped spring: each press moves the target without breaking the momentum, while the browser's own scrolling starts over.
 const STIFF = 13 // gets there in about 0.4 s
+const LONGEST_FRAME = 34 // ms: a slower frame does not make the spring jump
+const CLOSE = 0.5 // px
+const SLOW = 10 // px per second
 const glides = new WeakMap<HTMLElement, { x: number; speed: number; target: number; last: number; frame: number }>()
 function glide(shelf: HTMLElement, target: number, instant: boolean) {
   const running = glides.get(shelf)
@@ -68,12 +72,15 @@ function glide(shelf: HTMLElement, target: number, instant: boolean) {
   glides.set(shelf, g)
   const step = (now: number) => {
     // The wheel or a finger took over; there is none on the TV, and this read costs a layout.
-    if (platform.pointer && Math.abs(shelf.scrollLeft - g.x) > 2) return void glides.delete(shelf)
-    const dt = Math.min(Math.max(now - g.last, 0), 34) / 1000
+    if (platform.pointer && Math.abs(shelf.scrollLeft - g.x) > 2) {
+      glides.delete(shelf)
+      return
+    }
+    const dt = clamp(now - g.last, 0, LONGEST_FRAME) / 1000
     g.last = now
     g.speed += (STIFF * STIFF * (g.target - g.x) - 2 * STIFF * g.speed) * dt
     g.x += g.speed * dt
-    const done = Math.abs(g.target - g.x) < 0.5 && Math.abs(g.speed) < 10
+    const done = Math.abs(g.target - g.x) < CLOSE && Math.abs(g.speed) < SLOW
     shelf.scrollLeft = done ? g.target : g.x
     if (done) glides.delete(shelf)
     else g.frame = requestAnimationFrame(step)
@@ -81,9 +88,14 @@ function glide(shelf: HTMLElement, target: number, instant: boolean) {
   g.frame = requestAnimationFrame(step)
 }
 
+const STILL_THERE = 0.75 // share of the first screen in view
+
 // Tells when the first screen of a page has been left. A scroll listener would force a layout on every frame.
 export const leaving = (change: (left: boolean) => void) => (node: HTMLElement) => {
-  const io = new IntersectionObserver(([e]) => change(e.intersectionRatio < 0.75), { root: node.parentElement, threshold: 0.75 })
+  const io = new IntersectionObserver(([e]) => change(e.intersectionRatio < STILL_THERE), {
+    root: node.parentElement,
+    threshold: STILL_THERE,
+  })
   io.observe(node)
   return () => io.disconnect()
 }
@@ -110,6 +122,33 @@ export const focusFirst = (root = scope()) =>
 // The page was opened before its content arrived: the focus joins it once loaded.
 export function focusIfLost() {
   if (!scope()?.contains(document.activeElement)) focusFirst()
+}
+
+// Tells while an element is in use: focused with the remote, or under the mouse, whose focus stays on the last thing it hovered.
+export const inUse = (change: (used: boolean) => void) => (node: HTMLElement) => {
+  const stops = [
+    on(node, 'focusin', () => !usingMouse() && change(true)),
+    on(node, 'focusout', () => change(false)),
+    on(node, 'pointerenter', (e) => change(e.pointerType === 'mouse')),
+    on(node, 'pointerleave', () => change(false)),
+  ]
+  return () => stops.forEach((stop) => stop())
+}
+
+// On the TV, moving onto a field must not open the on-screen keyboard: only OK does. A read-only field never opens it.
+export function keyboardOnDemand(input: HTMLInputElement) {
+  if (platform.pointer) return
+  const lock = () => (input.readOnly = true)
+  const open = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' || !input.readOnly) return
+    e.preventDefault()
+    input.blur()
+    input.readOnly = false
+    input.focus({ preventScroll: true })
+  }
+  lock()
+  const stops = [on(input, 'blur', lock), on(input, 'keydown', open)]
+  return () => stops.forEach((stop) => stop())
 }
 
 // A real mouse movement, not a page scrolling under a pointer that stays still.
@@ -166,7 +205,8 @@ export function startRemote() {
   const moved = mouseTracker()
   const using = (mouse: boolean) => html.classList.toggle('mouse', mouse) // the focus is quieter with a mouse
   // A sound when the selection really moved, not on mouse hover nor at the end of a list.
-  addEventListener(
+  on(
+    window,
     'keydown',
     (e) => {
       const from = document.activeElement
@@ -175,12 +215,12 @@ export function startRemote() {
           if (document.activeElement !== from) chime('move')
         })
     },
-    true,
+    { capture: true },
   )
-  addEventListener('click', (e) => {
+  on(window, 'click', (e) => {
     if ((e.target as Element).closest('button:not(.chrome), a')) chime('select') // .chrome: going back has its own sound
   })
-  addEventListener('keydown', (e) => {
+  on(window, 'keydown', (e) => {
     using(false)
     const input = e.target instanceof HTMLInputElement ? e.target : null
     if (e.key === 'Escape' || (e.key === 'Backspace' && !input)) {
@@ -200,7 +240,7 @@ export function startRemote() {
     move(e)
   })
   // With a mouse, hovering is selecting.
-  addEventListener('pointermove', (e) => {
+  on(window, 'pointermove', (e) => {
     if (!moved(e)) return
     using(true)
     const el = (e.target as Element).closest?.<HTMLElement>('button:not([tabindex="-1"])')
@@ -210,13 +250,13 @@ export function startRemote() {
     }
   })
   // Fast scrolling: the row was too short to reach the card during the animations, adjust once it is open.
-  addEventListener('transitionend', (e) => {
+  on(window, 'transitionend', (e) => {
     const el = e.target as HTMLElement
     if (e.propertyName === 'width' && !e.pseudoElement && el === document.activeElement && el.matches('.card'))
       slide(el, false, usingMouse())
   })
   // "Back" button of the mouse.
-  addEventListener('mouseup', (e) => {
+  on(window, 'mouseup', (e) => {
     if (e.button === 3) back()
   })
   window.back = back

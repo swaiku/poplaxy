@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { TimelinePart } from '$lib/types'
+  import { clamp } from '$lib/utils/math'
   // The only slider of the app: playback, volume, settings.
   interface Props {
     value: number
@@ -42,12 +43,11 @@
 
   const span = $derived(max - min || 1)
   const pieces = $derived<TimelinePart[]>(parts ?? [{ from: min, to: max, type: '', title: '' }])
-  const clamp = (v: number) => Math.min(max, Math.max(min, v))
   const at = (e: PointerEvent) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-    return clamp(min + Math.round((((e.clientX - r.left) / r.width) * span) / step) * step)
+    return clamp(min + Math.round((((e.clientX - r.left) / r.width) * span) / step) * step, min, max)
   }
-  const fill = (p: TimelinePart) => Math.min(100, Math.max(0, ((value - p.from) / (p.to - p.from || 1)) * 100))
+  const fill = (p: TimelinePart) => clamp((value - p.from) / (p.to - p.from || 1), 0, 1)
 
   function down(e: PointerEvent & { currentTarget: HTMLElement }) {
     if (e.button) return
@@ -65,7 +65,7 @@
       oncancel?.()
       from = null
     } else if (skip) return
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') onchange(clamp(value + (e.key === 'ArrowLeft' ? -step : step)))
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') onchange(clamp(value + (e.key === 'ArrowLeft' ? -step : step), min, max))
     else return
     e.preventDefault()
     e.stopPropagation()
@@ -92,7 +92,7 @@
 >
   <div class="slider-track">
     {#each pieces as p (p.from)}
-      <span class="slider-part {p.type}" style="flex-grow:{p.to - p.from}"><i style="transform:scaleX({fill(p) / 100})"></i></span>
+      <span class="slider-part {p.type}" style="flex-grow:{p.to - p.from}"><i style="transform:scaleX({fill(p)})"></i></span>
     {/each}
   </div>
   <span class="slider-knob" style="left:{((value - min) / span) * 100}%"></span>

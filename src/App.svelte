@@ -32,11 +32,7 @@
 
   if (phone) {
     document.documentElement.classList.add('phone', 'mouse')
-    // A failure on a phone only shows there: at least say it.
-    addEventListener('error', (e) => toast(t('Error: {message}', { message: e.message })))
     tell('read')
-    // Back on the page: the TV may have changed in the meantime.
-    document.addEventListener('visibilitychange', () => document.hidden || tell('read'))
   } else {
     startRemote()
     refreshAddons()
@@ -56,7 +52,15 @@
         else focusFirst()
       })
   })
+
+  // A failure on a phone only shows there: at least say it.
+  const onerror = (e: Event) => phone && toast(t('Error: {message}', { message: (e as ErrorEvent).message }))
+  // Back on the page: the TV may have changed in the meantime.
+  const onvisibilitychange = () => phone && !document.hidden && tell('read')
 </script>
+
+<svelte:window {onerror} />
+<svelte:document {onvisibilitychange} />
 
 {#each app.stack as entry, i (entry)}
   {const Page = $derived(pages[entry.page])}
