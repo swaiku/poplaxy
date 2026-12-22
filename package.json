@@ -1,0 +1,26 @@
+{
+  "name": "seance",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@bbc/tv-lrud-spatial": "^0.0.18",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/anton": "^5.3.1",
+    "@lucide/svelte": "^1.94.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "svelte": "^5.63.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test src/lib/",
+    "linux": "vite build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/app.seance.Seance.yml --install && flatpak run app.seance.Seance",
+    "linux:package": "vite build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/app.seance.Seance.yml && mkdir -p release && flatpak build-bundle linux/repo release/Seance.flatpak app.seance.Seance --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo",
+    "android": "vite build && cd android && ./gradlew assembleRelease"
+  }
+}

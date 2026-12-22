@@ -1,0 +1,17 @@
+[package]
+name = "seance"
+version = "0.2.0"
+edition = "2024"
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+webkit = { package = "webkit6", version = "0.6", features = ["v2_50"] }
+libmpv2-sys = "4"
+gdk4-wayland-sys = "0.11"
+libc = "0.2"
+serde_json = "1"
+glow = "0.18.0"
+
+[profile.release]
+lto = true
+strip = true

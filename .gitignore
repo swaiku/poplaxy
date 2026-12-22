@@ -1,0 +1,10 @@
+node_modules
+dist
+release
+.gradle
+build
+local.properties
+linux/target
+linux/build-dir
+linux/repo
+.flatpak-builder

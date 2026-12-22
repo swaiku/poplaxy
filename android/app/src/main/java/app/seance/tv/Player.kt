@@ -1,0 +1,192 @@
+package app.seance.tv
+
+import android.content.Context
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import androidx.media3.ui.SubtitleView
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Media3 derrière le même contrat que mpv sur Linux : des commandes entrent, des morceaux d'état sortent. */
+@OptIn(UnstableApi::class)
+class NativePlayer(private val context: Context, private val view: PlayerView, private val emit: (JSONObject) -> Unit) {
+    private var player: ExoPlayer? = null
+    private var url = ""
+    private var external: String? = null
+    private val clock = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            player?.let { if (it.isPlaying) emit(JSONObject().put("pos", it.currentPosition / 1000.0)) }
+            clock.postDelayed(this, 250)
+        }
+    }
+
+    fun handle(command: String, value: Any?) {
+        if (command == "load") return load(value as JSONObject)
+        val player = player ?: return
+        when (command) {
+            "stop" -> stop()
+            "pause" -> player.playWhenReady = value != true
+            "seek" -> player.seekTo(((value as Number).toDouble() * 1000).toLong())
+            "sub" -> select(C.TRACK_TYPE_TEXT, value as? String)
+            "audio" -> select(C.TRACK_TYPE_AUDIO, value as? String)
+            "addsub" -> addSubtitle(value as JSONObject)
+            "subsize" -> view.subtitleView?.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * (value as Number).toFloat())
+            "aspect" -> imageFormat(value as String)
+            "lift" -> view.subtitleView?.setBottomPaddingFraction(if (value == true) 0.24f else 0.08f)
+        }
+    }
+
+    private fun imageFormat(format: String) {
+        view.resizeMode = when (format) {
+            "fill" -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            "stretch" -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+            else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+        }
+        val video = player?.videoSize ?: return
+        val ratio = format.split(":").mapNotNull(String::toFloatOrNull)
+        val natural = if (video.height > 0) video.width * video.pixelWidthHeightRatio / video.height else 0f
+        view.findViewById<AspectRatioFrameLayout>(androidx.media3.ui.R.id.exo_content_frame)
+            .setAspectRatio(if (ratio.size == 2) ratio[0] / ratio[1] else natural)
+    }
+
+    fun pause() = player?.pause()
+
+    private fun load(request: JSONObject) {
+        stop()
+        url = request.getString("url")
+        // Les adresses viennent des extensions : jamais de fichier local.
+        if (Uri.parse(url).scheme?.lowercase() !in listOf("http", "https")) return fail("adresse invalide")
+        val headers = request.optJSONObject("headers") ?: JSONObject()
+        val http = DefaultHttpDataSource.Factory()
+            .setAllowCrossProtocolRedirects(true)
+            .setDefaultRequestProperties(headers.keys().asSequence().associateWith { headers.getString(it) })
+        player = ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+            .build().apply {
+                addListener(listener)
+                setMediaItem(MediaItem.fromUri(url), (request.optDouble("start", 0.0) * 1000).toLong())
+                prepare()
+                play()
+            }
+        view.player = player
+        view.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+        view.visibility = PlayerView.VISIBLE
+        view.keepScreenOn = true
+        clock.post(tick)
+    }
+
+    private fun stop() {
+        clock.removeCallbacks(tick)
+        view.player = null
+        view.visibility = PlayerView.GONE
+        view.keepScreenOn = false
+        player?.release()
+        player = null
+        external = null
+    }
+
+    private fun fail(message: String) = emit(JSONObject().put("error", message))
+
+    private val listener = object : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) = fail("la source ne répond pas ou n'est pas prise en charge (${error.errorCodeName})")
+
+        override fun onPlaybackStateChanged(state: Int) {
+            val player = player ?: return
+            emit(
+                JSONObject().put("buffering", state == Player.STATE_BUFFERING).put("ended", state == Player.STATE_ENDED)
+                    .put("dur", if (player.duration == C.TIME_UNSET) 0 else player.duration / 1000.0),
+            )
+        }
+
+        // Aussi quand une autre app prend le son.
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = emit(JSONObject().put("paused", !playWhenReady))
+
+        override fun onTracksChanged(tracks: Tracks) {
+            // Le sous-titre ajouté apparaît ici : on le sélectionne une fois.
+            val added = tracks.groups.find { it.type == C.TRACK_TYPE_TEXT && isExternal(it) }
+            if (added != null && !added.isSelected && pendingExternal) {
+                pendingExternal = false
+                return override(added, 0)
+            }
+            val list = JSONArray()
+            tracks.groups.forEachIndexed { g, group ->
+                val type = when (group.type) {
+                    C.TRACK_TYPE_AUDIO -> "audio"
+                    C.TRACK_TYPE_TEXT -> "sub"
+                    else -> return@forEachIndexed
+                }
+                for (t in 0 until group.length) {
+                    val format = group.getTrackFormat(t)
+                    if (!group.isTrackSupported(t)) continue
+                    list.put(
+                        JSONObject().put("id", "$g:$t").put("type", type).put("lang", format.language ?: "").put("title", format.label ?: "")
+                            .put("selected", group.isTrackSelected(t)).put("external", if (isExternal(group)) external else ""),
+                    )
+                }
+            }
+            emit(JSONObject().put("tracks", list))
+        }
+    }
+
+    private var pendingExternal = false
+
+    private fun isExternal(group: Tracks.Group) = group.getTrackFormat(0).id?.endsWith(EXTERNAL) == true
+
+    private fun override(group: Tracks.Group, track: Int) {
+        val player = player ?: return
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(group.type, false)
+            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, track))
+            .build()
+    }
+
+    private fun select(type: Int, id: String?) {
+        val player = player ?: return
+        if (id == null) {
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(type, true).build()
+            return
+        }
+        val (group, track) = id.split(":").map(String::toInt)
+        player.currentTracks.groups.getOrNull(group)?.let { override(it, track) }
+    }
+
+    /** Media3 veut les sous-titres externes dès l'ouverture : on rouvre la vidéo à la même position. */
+    private fun addSubtitle(subtitle: JSONObject) {
+        val player = player ?: return
+        val address = subtitle.getString("url")
+        if (Uri.parse(address).scheme?.lowercase() !in listOf("http", "https")) return
+        val mime = when (address.substringBefore('?').substringAfterLast('.').lowercase()) {
+            "vtt" -> MimeTypes.TEXT_VTT
+            "ass", "ssa" -> MimeTypes.TEXT_SSA
+            else -> MimeTypes.APPLICATION_SUBRIP
+        }
+        external = address
+        pendingExternal = true
+        val track = MediaItem.SubtitleConfiguration.Builder(Uri.parse(address)).setId(EXTERNAL).setMimeType(mime).setLanguage(subtitle.optString("lang")).build()
+        player.setMediaItem(MediaItem.Builder().setUri(url).setSubtitleConfigurations(listOf(track)).build(), player.currentPosition)
+        player.prepare()
+    }
+
+    private companion object {
+        const val EXTERNAL = "seance-sub"
+    }
+}

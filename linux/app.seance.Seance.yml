@@ -1,0 +1,53 @@
+id: app.seance.Seance
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions: [org.freedesktop.Sdk.Extension.rust-stable]
+command: seance
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  # Le moteur Vulkan de GTK recopie chaque image de mpv par le processeur : 62 % d'un cœur au lieu de 6 %.
+  - --env=GSK_RENDERER=gl
+cleanup: [/include, /lib/pkgconfig, '*.a', '*.la', /share/man, /share/doc]
+modules:
+  # Versions reprises de la recette Flathub de mpv, réduite à ce que la lecture en streaming utilise.
+  - name: libass
+    config-opts: [--disable-static, --enable-harfbuzz, --enable-fontconfig]
+    sources:
+      - { type: git, url: 'https://github.com/libass/libass.git', tag: 0.17.5, commit: 4a05d8127f525943ebf45fdc6497c9e665947f0d }
+  - name: uchardet
+    buildsystem: cmake-ninja
+    config-opts: [-DCMAKE_BUILD_TYPE=Release, -DBUILD_STATIC=0, -DBUILD_BINARY=0, -DCMAKE_POLICY_VERSION_MINIMUM=3.5]
+    sources:
+      - { type: archive, url: 'https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.8.tar.xz', sha256: e97a60cfc00a1c147a674b097bb1422abd9fa78a2d9ce3f3fdcc2e78a34ac5f0 }
+  - name: libplacebo
+    buildsystem: meson
+    config-opts: [-Dvulkan=disabled, -Ddemos=false]
+    sources:
+      - { type: git, url: 'https://code.videolan.org/videolan/libplacebo.git', tag: v7.387.0, commit: 275f7dea27924cdd34ab2e6c20e448b6bc4fab65 }
+  - name: mpv
+    buildsystem: meson
+    config-opts: [-Dlibmpv=true, -Dcplayer=false, -Dlua=disabled, -Djavascript=disabled, -Dvulkan=disabled, -Dbuild-date=false, -Dgl=enabled, -Dplain-gl=enabled, -Dvaapi=enabled, -Duchardet=enabled, -Dpulse=enabled]
+    sources:
+      - { type: git, url: 'https://github.com/mpv-player/mpv.git', tag: v0.42.0, commit: b0841e8c4d156b8403dc1876c4cbd9011eb583f3 }
+  - name: seance
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      build-args: [--share=network] # shortcut: cargo télécharge pendant la construction, générer cargo-sources.json pour publier sur Flathub
+      env: { RUSTFLAGS: -L/app/lib, CARGO_HOME: /run/build/seance/cargo }
+    build-commands:
+      - cargo test --locked --release
+      - cargo build --locked --release
+      - install -Dm755 target/release/seance -t /app/bin
+      - install -Dm644 app.seance.Seance.desktop -t /app/share/applications
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/app.seance.Seance.png
+      - mkdir -p /app/share/seance && cp -r dist/. /app/share/seance
+    sources:
+      - { type: dir, path: ., skip: [target, .flatpak-builder, build-dir, repo] }
+      - { type: dir, path: ../dist, dest: dist }

@@ -1,0 +1,14 @@
+{
+ "streams": [
+  {
+   "name": "1080p MP4",
+   "title": "Film libre",
+   "url": "https://archive.org/download/Tears-of-Steel/tears_of_steel_1080p.mp4"
+  },
+  {
+   "name": "720p HLS",
+   "title": "Film libre",
+   "url": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
+  }
+ ]
+}
