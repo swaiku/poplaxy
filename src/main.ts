@@ -9,5 +9,6 @@ import App from './App.svelte'
 document.documentElement.lang = locale
 // Set before the first paint: it drives the text size (app.css).
 document.documentElement.classList.toggle('tv', platform.slow)
+document.documentElement.classList.toggle('couch', platform.couch)
 
 mount(App, { target: document.getElementById('app')! })

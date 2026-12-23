@@ -1,16 +1,44 @@
 import { t } from '$lib/i18n'
 import { pick } from '$lib/player/streams'
 import type { Meta, ProgressEntry, Stream, Video } from '$lib/types'
-import { firstVideo, updateProgress, type Position } from '$lib/utils/progress'
-import { app, save, toast } from './app.svelte'
+import { alongside, firstVideo, isOver, isWatched, markTitle, toggled, updateProgress, withTitle, type Position } from '$lib/utils/progress'
+import { app, personal, save, toast, write } from './app.svelte'
+import { keyOf } from '$lib/utils/profiles'
 import { fetchMeta, fetchStreams } from './catalog'
 import { push } from './navigation'
 
 export const play = (meta: Meta, video: Video, stream: Stream, start?: number) => push('player', { meta, video, stream, start })
 
 export function saveProgress(position: Position) {
+  for (const id of app.together) {
+    const next = alongside(personal(id), position)
+    if (!next) continue
+    write(keyOf('progress', id), next.progress)
+    write(keyOf('seen', id), next.seen)
+  }
   app.progress = updateProgress(app.progress, position)
   save('progress', app.progress)
+  if (!isOver(position) || app.seen.includes(position.video.id)) return
+  setSeen(withTitle([...app.seen, position.video.id], position.meta))
+}
+
+function setSeen(seen: string[]) {
+  app.seen = seen
+  save('seen', seen)
+}
+/** With all its episodes known: some may have come out since it was watched. */
+export const refreshSeen = (meta: Meta) => setSeen(withTitle(app.seen, meta))
+
+export function toggleSeen(meta: Meta) {
+  const on = !isWatched(meta, app.seen)
+  setSeen(markTitle(app.seen, meta, on))
+  if (on) forget(meta.id)
+}
+
+/** Adds the title to one of the user's own lists, or takes it away. */
+export function toggle(list: 'watchlist' | 'liked', meta: Meta) {
+  app[list] = toggled(app[list], meta)
+  save(list, app[list])
 }
 
 export function forget(id: string) {

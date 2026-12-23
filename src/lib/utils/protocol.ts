@@ -1,5 +1,6 @@
 // Stremio addon protocol: https://github.com/Stremio/stremio-addon-sdk/blob/master/docs/protocol.md
-import type { Manifest, ManifestCatalog, Meta, Ratings } from '$lib/types'
+import { t } from '$lib/i18n'
+import type { Manifest, ManifestCatalog, Meta, Person, Ratings } from '$lib/types'
 import { isHttp } from './http'
 
 export function addonBase(input: string) {
@@ -28,10 +29,33 @@ export function supports(manifest: Pick<Manifest, 'types' | 'idPrefixes' | 'reso
   return types.includes(type) && (!prefixes?.length || prefixes.some((p) => id.startsWith(p)))
 }
 
+/** What the app shows. The titles of an anime catalog are themselves movies or series. */
+export const CATALOG_TYPES = ['movie', 'series', 'anime']
+
+/** Ids of the anime databases, where each season is a title of its own: what IMDb or TMDB say is about the whole series. */
+export const isAnimeId = (id: string) => /^(kitsu|mal|anilist|anidb):/.test(id)
+
 export const extraNames = (c: ManifestCatalog) => c.extra?.map((e) => e.name) ?? c.extraSupported ?? []
 export const requiredExtras = (c: ManifestCatalog) => c.extra?.filter((e) => e.isRequired).map((e) => e.name) ?? c.extraRequired ?? []
 
+/** What an addon brings to the app, in words. */
+export function brings({ resources, catalogs = [] }: Pick<Manifest, 'resources' | 'catalogs'>) {
+  const has = (name: string) => resources.some((x) => (typeof x === 'string' ? x : x.name) === name)
+  const used = catalogs.filter((c) => CATALOG_TYPES.includes(c.type))
+  return [
+    used.some((c) => !requiredExtras(c).length) && t('Catalogs'),
+    used.some((c) => extraNames(c).includes('search')) && t('Search'),
+    has('stream') && t('Sources'),
+    has('meta') && t('Title details'),
+    has('subtitles') && t('Subtitles'),
+  ].filter((x) => x !== false)
+}
+
 export const trailerLinks = (meta?: Pick<Meta, 'links'> | null) => (meta?.links ?? []).map((l) => l.trailers).filter(isHttp)
+
+/** The actors with their photo, from the addons that give them. */
+export const faces = (meta: Pick<Meta, 'app_extras'>): Person[] =>
+  (meta.app_extras?.cast ?? []).map(({ name, character, photo }) => ({ name, role: character || undefined, photo: photo || undefined }))
 
 /** YouTube id of the trailer, if there is one. */
 export const trailer = (meta: Pick<Meta, 'trailers' | 'trailerStreams'>) =>
@@ -50,6 +74,9 @@ export function pressRatings(result: SparqlResult | null): Ratings {
       .find(Boolean)
   return { tomatoes: find('Q105584', /^(\d{1,3})\s?%$/), metacritic: find('Q150248', /^(\d{1,3})\/100$/) }
 }
+
+/** The pictures are those of Cinemeta. */
+export const picture = (kind: string, id: string) => `https://images.metahub.space/${kind}/${id}/img`
 
 // Ongoing series: Cinemeta gives "2025–", without an end year.
 export const years = (meta: Pick<Meta, 'releaseInfo'>) => String(meta.releaseInfo ?? '').replace(/\s*[-–—]\s*$/, '')

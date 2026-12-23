@@ -15,7 +15,7 @@ declare global {
     /** Bridge of the Linux app (main.rs). Only used by $lib/platform. */
     linux?: {
       player: Send
-      window(action: 'drag' | 'maximize' | 'fullscreen' | 'idle' | 'awake'): void
+      window(action: 'drag' | 'titlebar' | 'fullscreen' | 'idle' | 'awake'): void
       trailer(id: string): void
       open(url: string): void
     }

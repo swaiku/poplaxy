@@ -24,9 +24,10 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | `audio` | track id | |
 | `sub` | track id, or `null` for none | |
 | `addsub` | `{ url, lang }` | Loads a subtitle file and selects it |
-| `subdelay` | seconds | Not available with Media3 (`platform.subtitleDelay`) |
-| `subsize` | 1 is the normal size | May be sent before the video is ready |
+| `subdelay` | seconds | Not available with Media3. No control uses it for now |
+| `substyle` | `SubtitleStyle` | Size, position, colors, edge. Sent after each `load` |
 | `aspect` | `fit`, `fill`, `stretch`, `16:9`, `4:3` or `2.39:1` | |
+| `surround`, `hwdec` | `boolean` | Only mpv (`platform.engineOptions`). Sent before each `load` |
 | `lift` | `boolean` | Moves the subtitles above the controls |
 
 ## State: engine to interface
@@ -37,7 +38,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | --- | --- | --- |
 | `pos`, `dur` | seconds | About 4 times per second is enough. `dur` is 0 while unknown |
 | `paused`, `buffering`, `ended` | `boolean` | |
-| `tracks` | `{ id, type, lang, title, selected, external }[]` | `external` is the address of an added subtitle file, otherwise empty |
+| `tracks` | `{ id, type, lang, title, selected, forced, codec, external }[]` | `forced`: only the lines a dub needs. `external` is the address of an added subtitle file, otherwise empty |
 | `chapters` | `{ title, time }[]` | |
 | `error` | English sentence | Ends playback. Add its translation to `src/lib/i18n/fr.ts` |
 

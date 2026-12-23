@@ -1,6 +1,8 @@
 package app.seance.tv
 
 import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -19,6 +21,7 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
 import org.json.JSONArray
@@ -48,10 +51,43 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
             "sub" -> select(C.TRACK_TYPE_TEXT, value as? String)
             "audio" -> select(C.TRACK_TYPE_AUDIO, value as? String)
             "addsub" -> addSubtitle(value as JSONObject)
-            "subsize" -> view.subtitleView?.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * (value as Number).toFloat())
+            "substyle" -> subtitleStyle(value as JSONObject)
             "aspect" -> imageFormat(value as String)
-            "lift" -> view.subtitleView?.setBottomPaddingFraction(if (value == true) ABOVE_CONTROLS else SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION)
+            "lift" -> {
+                lifted = value == true
+                placeSubtitles()
+            }
         }
+    }
+
+    private var lifted = false
+    private var subtitlePosition = SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION
+
+    private fun placeSubtitles() = view.subtitleView?.setBottomPaddingFraction(if (lifted) maxOf(ABOVE_CONTROLS, subtitlePosition) else subtitlePosition)
+
+    private fun subtitleStyle(style: JSONObject) {
+        val subtitles = view.subtitleView ?: return
+        val color = { key: String -> Color.parseColor(style.getString(key)) }
+        val background = color("background")
+        val edge = when (style.getString("edge")) {
+            "outline" -> CaptionStyleCompat.EDGE_TYPE_OUTLINE
+            "shadow" -> CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW
+            else -> CaptionStyleCompat.EDGE_TYPE_NONE
+        }
+        subtitles.setStyle(
+            CaptionStyleCompat(
+                color("color"),
+                Color.argb(style.getInt("opacity") * 255 / 100, Color.red(background), Color.green(background), Color.blue(background)),
+                Color.TRANSPARENT,
+                edge,
+                color("edgeColor"),
+                if (style.getBoolean("bold")) Typeface.DEFAULT_BOLD else Typeface.DEFAULT,
+            ),
+        )
+        subtitles.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * style.getDouble("size").toFloat())
+        subtitles.setApplyEmbeddedStyles(style.getBoolean("original"))
+        subtitlePosition = style.getInt("position") / 100f
+        placeSubtitles()
     }
 
     private fun imageFormat(format: String) {
@@ -139,7 +175,9 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
                     if (!group.isTrackSupported(t)) continue
                     list.put(
                         JSONObject().put("id", "$g:$t").put("type", type).put("lang", format.language ?: "").put("title", format.label ?: "")
-                            .put("selected", group.isTrackSelected(t)).put("external", if (isExternal(group)) external else ""),
+                            .put("selected", group.isTrackSelected(t)).put("forced", format.selectionFlags and C.SELECTION_FLAG_FORCED != 0)
+                            .put("codec", format.codecs ?: format.sampleMimeType ?: "") // converted subtitles keep their format in codecs
+                            .put("external", if (isExternal(group)) external else ""),
                     )
                 }
             }

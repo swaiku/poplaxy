@@ -51,6 +51,9 @@ export interface Episode {
   thumbnail?: string
   overview?: string
   description?: string
+  /** Its numbers on IMDb, given by Anime Kitsu, where each season is a title of its own. */
+  imdbSeason?: number
+  imdbEpisode?: number
 }
 
 export interface Meta {
@@ -80,6 +83,9 @@ export interface Meta {
   trailerStreams?: { ytId: string }[]
   videos?: Episode[]
   behaviorHints?: { defaultVideoId?: string | null }
+  tagline?: string
+  /** Outside of the protocol: given by AIOMetadata. */
+  app_extras?: { cast?: { name: string; character?: string; photo?: string | null }[] }
 }
 
 export interface Stream {
@@ -102,6 +108,8 @@ export interface Subtitle {
   url: string
   lang: string
   subtitleFileName?: string
+  /** Name of the addon it comes from. */
+  addon?: string
 }
 
 /* --- App --- */
@@ -118,6 +126,8 @@ export interface Video {
   season?: number
   episode?: number
   name?: string
+  /** Its numbers on IMDb, when they are different. */
+  imdb?: { season: number; episode: number }
 }
 
 /** What is kept about a source, to find it again next time. */
@@ -137,16 +147,99 @@ export interface ProgressEntry {
   source?: SourceMemory
 }
 
+/** `foreign`: only when the audio is not in the viewer's language. */
+export type SubtitleMode = 'never' | 'foreign' | 'always'
+
+/** Colors are written `#rrggbb`. */
+export interface SubtitleStyle {
+  /** 1 is the normal size. */
+  size: number
+  /** Distance from the bottom, in % of the height. */
+  position: number
+  color: string
+  edge: 'outline' | 'shadow' | 'none'
+  edgeColor: string
+  background: string
+  /** Of the background, 0 to 100. */
+  opacity: number
+  bold: boolean
+  /** Subtitles that come with their own style (ASS) keep it. */
+  original: boolean
+}
+
+/** What a source is chosen on. */
+export type Criterion = 'language' | 'quality' | 'addon'
+
+/** What can be written on a poster. */
+export type CardInfo = 'rank' | 'release' | 'rating' | 'genre' | 'year' | 'runtime'
+
+/** Someone who shares the device. */
+export interface Profile {
+  /** Empty for the first one. */
+  id: string
+  name: string
+  color: string
+  /** Drawing of the avatar (Avatar.svelte), the first letter of the name without one. */
+  icon?: string
+}
+
+/** The home page, and the tabs of each type. */
+export type Screen = 'home' | 'movie' | 'series' | 'anime'
+
+/** What was changed from the default catalogs, by key. */
+export interface ScreenCatalogs {
+  order?: string[]
+  added?: string[]
+  hidden?: string[]
+  /** Those whose titles are featured, chosen by the app when empty. */
+  spotlight?: string[]
+}
+
 export interface Prefs {
   skip: boolean
   sounds: boolean
   volume: number
-  /** Subtitle language, `no` for none, `null` for automatic. */
-  sub: string | null
+  /** Best quality to look for, by height; 0 for that of the screen. */
+  maxQuality: number
+  version: 'dub' | 'sub' | 'any'
+  /** What matters most in a source first. */
+  criteria: Criterion[]
+  /** Names of the addons whose sources go first. */
+  sources?: string[]
+  subMode: SubtitleMode
+  /** Subtitle languages, preferred first. */
+  subs: string[]
+  subStyle: SubtitleStyle
   /** Audio languages, preferred first. */
   audio: string[]
-  subsize?: number
+  /** Seconds the arrows move by, and with Shift. */
+  step: number
+  fineStep: number
+  autoNext: boolean
+  /** Seconds the next episode is offered before it starts by itself. */
+  nextWait: number
+  pauseHidden: boolean
+  surround: boolean
+  /** Hardware decoding. */
+  hwdec: boolean
   menu?: 'top' | 'side'
+  /** Tabs removed from the menu; the home page always stays. */
+  hiddenTabs?: Screen[]
+  /** Asks who is watching at startup; by default, only on a TV. */
+  askProfile?: boolean
+  /** Language of the interface, that of the system when missing. */
+  lang?: 'fr' | 'en'
+  /** 1 is the normal size. */
+  zoom: number
+  /** Catalogs of each screen, the default ones when missing. */
+  screens?: Partial<Record<Screen, ScreenCatalogs>>
+  blurUnseen: boolean
+  card: CardInfo[]
+  /** API key of The Movie Database. */
+  tmdb?: string
+  /** API key of MDBList, and the lists of that account. */
+  mdblist?: string
+  mdblistOwn?: { id: number; name: string; media?: string }[]
   subtitlesAdded?: boolean
   trailersAdded?: boolean
 }
@@ -154,9 +247,22 @@ export interface Prefs {
 export interface Catalog {
   key: string
   title: string
+  /** Name of the addon. */
+  addon: string
   url: string
   searchable: boolean
+  /** Missing for a list that mixes them. */
+  type?: string
+  /** Sorted by popularity. */
+  ranked?: boolean
+  /** Id of the MDBList list it is, instead of the catalog of an addon. */
+  list?: string
+  /** Address of what comes after the first `skip` titles, when the addon can give it. `pages`: how many were received. */
+  page?: (skip: number, pages: number) => string
 }
+
+/** What is needed to show a catalog. */
+export type CatalogView = Pick<Catalog, 'title' | 'url' | 'ranked' | 'page'>
 
 export interface StreamResult {
   streams: Stream[]
@@ -169,13 +275,73 @@ export interface StreamResult {
 export interface Ratings {
   tomatoes?: string
   metacritic?: string
+  /** Audience of Rotten Tomatoes. */
+  audience?: string
+  letterboxd?: string
+  /** Average of all of them by MDBList, out of 100. */
+  score?: string
+  trakt?: string
+  tmdb?: string
+  rogerebert?: string
+  /** They come from MDBList, which asks to be named. */
+  mdblist?: boolean
+}
+
+export interface Person {
+  name: string
+  /** Character played. */
+  role?: string
+  photo?: string
+  /** Movies and series this person played in, when they are known. */
+  titles?: CatalogView
+}
+
+/** What a service with a key adds to the page of a title. Each part may be missing. */
+export interface TitleInfo {
+  name?: string
+  genres?: string[]
+  /** Only when it is in the language of the interface. */
+  description?: string
+  tagline?: string
+  runtime?: string
+  country?: string
+  awards?: string
+  /** Advised from this age. */
+  age?: number
+  ratings?: Ratings
+  /** Its series, then the universe it belongs to. */
+  sagas?: CatalogView[]
+  recommended?: Meta[]
+  cast?: Person[]
+}
+
+/** One title of the story of an anime. */
+export interface AnimeEntry {
+  /** On AniList. */
+  id: number
+  meta: Meta
+  /** When it is a season of the page itself. */
+  season?: number
+  /** "Season 2 · 2019 · 13 ep." */
+  line: string
+}
+
+export interface AnimeInfo {
+  genres: string[]
+  state?: string
+  order: AnimeEntry[]
+  /** Id of the page on AniList. */
+  current: number
 }
 
 export interface PageProps {
   home: { type?: string }
   search: { query?: string }
   settings: Record<string, never>
+  profiles: Record<string, never>
+  welcome: Record<string, never>
   genre: { type: string; genre: string }
+  catalog: { catalog: CatalogView }
   detail: { preview: Meta }
   sources: { meta: Meta; video: Video; request: Promise<StreamResult> }
   player: { meta: Meta; video: Video; stream: Stream; start?: number; trailers?: string[] }
@@ -204,6 +370,10 @@ export interface Track {
   lang: string
   title: string
   selected: boolean
+  /** Only holds the lines a dub needs: signs, dialogue in another language. */
+  forced?: boolean
+  /** As the engine names it. */
+  codec?: string
   /** Address of a subtitle that comes from an addon. */
   external: string
 }
@@ -243,7 +413,9 @@ export interface Commands {
   sub: TrackId | null
   addsub: { url: string; lang: string }
   subdelay: number
-  subsize: number
+  substyle: SubtitleStyle
+  surround: boolean
+  hwdec: boolean
   /** Subtitles move above the controls. */
   lift: boolean
 }

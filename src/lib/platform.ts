@@ -11,12 +11,15 @@ const linux = window.linux
 export const platform = {
   /** TV chip: fewer animations, lighter pictures, rows loaded one at a time. */
   slow: !!android,
+  /** Watched from a couch: everything grows with the screen, and the rows snap into place. On Linux, with `--tv`. */
+  couch: !!android || new URLSearchParams(location.search).has('couch'),
   /** There is a mouse or a keyboard, not just a remote. */
   pointer: !android,
   /** The app sets the volume; otherwise the remote does it on the TV itself. */
   volume: !android,
   fullscreen: !android,
-  subtitleDelay: !android,
+  /** The engine lets the surround sound and the hardware decoding be turned off. */
+  engineOptions: !!linux,
   /** A native engine plays every format; otherwise the browser does what it can. */
   nativePlayer: !!(android ?? linux),
   /** The settings can be edited from a phone, and web pages cannot be opened here. */
@@ -32,7 +35,8 @@ export function sendNative<C extends keyof Commands>(command: C, value: Commands
   return platform.nativePlayer
 }
 
-type WindowAction = 'drag' | 'maximize' | 'fullscreen' | 'idle' | 'awake'
+/** `titlebar`: what a double click on a title bar does on this desktop. */
+type WindowAction = 'drag' | 'titlebar' | 'fullscreen' | 'idle' | 'awake'
 /** Acts on the window of the desktop app; does nothing elsewhere. */
 export const windowAction = (action: WindowAction) => linux?.window(action)
 

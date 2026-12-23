@@ -67,7 +67,7 @@
   class="surface fixed z-30 w-76 rounded-3xl p-2"
   style="left:clamp(0.75rem, {card.left}px, 100vw - 19.75rem);{above
     ? `bottom:${innerHeight - card.top + 12}px`
-    : `top:${Math.min(card.bottom + 12, innerHeight - 340)}px`}"
+    : `top:min(${card.bottom + 12}px, 100vh - 21.25rem)`}"
   transition:fade={{ duration: 150 }}
 >
   {@render item(

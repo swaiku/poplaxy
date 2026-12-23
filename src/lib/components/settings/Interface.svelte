@@ -1,22 +1,59 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
+  import { phone } from '$lib/platform'
   import { app, setPref } from '$lib/state/app.svelte'
-  import Option from './Option.svelte'
+  import { push } from '$lib/state/navigation'
+  import Group from './Group.svelte'
+  import Language from './Language.svelte'
+  import Select from './Select.svelte'
+  import Steps from './Steps.svelte'
+  import Tabs from './Tabs.svelte'
   import Toggle from './Toggle.svelte'
+
+  // Applied on release, otherwise the slider would move away from the pointer.
+  let zoom = $derived(Math.round(app.prefs.zoom * 100))
 </script>
 
-<div>
-  <h2 class="text-lg font-bold">{t('Menu position')}</h2>
-  <p class="text-sm text-white/60">{t('At the top of the screen, or in a column on the left.')}</p>
-</div>
-<div class="flex flex-wrap gap-2">
-  <Option id="menu-top" label={t('Top')} on={app.prefs.menu !== 'side'} onclick={() => setPref('menu', 'top')} />
-  <Option id="menu-side" label={t('Side')} on={app.prefs.menu === 'side'} onclick={() => setPref('menu', 'side')} />
-</div>
-<Toggle
-  id="sounds-toggle"
-  on={app.prefs.sounds}
-  label={t('Navigation sounds')}
-  hint={t('Never during playback.')}
-  onclick={() => setPref('sounds', !app.prefs.sounds)}
-/>
+<Group title={t('Display')}>
+  <Language />
+  <Select
+    id="menu"
+    label={t('Menu position')}
+    options={[
+      ['top', t('Top')],
+      ['side', t('Side')],
+    ]}
+    value={app.prefs.menu ?? 'top'}
+    onchange={(v) => setPref('menu', v)}
+  />
+  <Steps
+    id="zoom"
+    label={t('Interface size')}
+    value={zoom}
+    min={80}
+    max={140}
+    step={10}
+    text={(v) => `${v} %`}
+    onchange={(v) => (zoom = v)}
+    onrelease={() => setPref('zoom', zoom / 100)}
+  />
+</Group>
+<Tabs />
+<Group title={t('Behavior')}>
+  <Toggle
+    id="blur-toggle"
+    on={app.prefs.blurUnseen}
+    label={t('Blur the pictures of unwatched episodes')}
+    hint={t('To avoid spoilers.')}
+    onclick={() => setPref('blurUnseen', !app.prefs.blurUnseen)}
+  />
+  <Toggle
+    id="sounds-toggle"
+    on={app.prefs.sounds}
+    label={t('Navigation sounds')}
+    hint={t('Never during playback.')}
+    onclick={() => setPref('sounds', !app.prefs.sounds)}
+  />
+</Group>
+{#if !phone}<button id="welcome-again" class="btn self-start" onclick={() => push('welcome', {})}>{t('See the welcome guide again')}</button
+  >{/if}

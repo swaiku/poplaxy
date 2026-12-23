@@ -17,6 +17,8 @@
     /** Mouse only: the arrows pass over it instead of getting stuck. */
     skip?: boolean
     onchange: (value: number) => void
+    /** The value is settled: pointer released, or key pressed. */
+    onrelease?: () => void
     oncancel?: () => void
     el?: HTMLElement
     id: string
@@ -32,6 +34,7 @@
     text,
     skip = false,
     onchange,
+    onrelease,
     oncancel,
     tip,
     el = $bindable(),
@@ -65,8 +68,10 @@
       oncancel?.()
       from = null
     } else if (skip) return
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') onchange(clamp(value + (e.key === 'ArrowLeft' ? -step : step), min, max))
-    else return
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      onchange(clamp(value + (e.key === 'ArrowLeft' ? -step : step), min, max))
+      onrelease?.()
+    } else return
     e.preventDefault()
     e.stopPropagation()
   }
@@ -85,7 +90,10 @@
   class="slider {extra}"
   onpointerdown={down}
   onpointermove={move}
-  onpointerup={() => (from = null)}
+  onpointerup={() => {
+    if (from !== null) onrelease?.()
+    from = null
+  }}
   onpointercancel={() => (from = null)}
   onpointerleave={() => (hover = null)}
   onkeydown={key}

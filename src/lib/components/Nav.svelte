@@ -3,7 +3,10 @@
   import { t } from '$lib/i18n'
   import { House, Film, Tv, Search, Settings } from '@lucide/svelte'
   import { app } from '$lib/state/app.svelte'
-  import { openTab } from '$lib/state/navigation'
+  import Avatar from './Avatar.svelte'
+  import Torii from './Torii.svelte'
+  import { guest, watching } from '$lib/state/profiles.svelte'
+  import { openTab, push } from '$lib/state/navigation'
   import logo from '../../assets/logo.svg'
   import mark from '../../assets/mark.svg'
   import { timer } from '$lib/utils/timer'
@@ -12,17 +15,21 @@
   interface Tab {
     id: string
     label: string
-    icon: typeof House
+    icon: typeof House | typeof Torii
     page: 'home' | 'search' | 'settings'
     props: { type?: string }
   }
-  const search: Tab = { id: 'search', label: t('Search'), icon: Search, page: 'search', props: {} }
+  const search: Tab = { id: 'search', label: t('Explore'), icon: Search, page: 'search', props: {} }
   const settings: Tab = { id: 'settings', label: t('Settings'), icon: Settings, page: 'settings', props: {} }
-  const tabs: Tab[] = [
+  const all: Tab[] = [
     { id: 'home', label: t('Home'), icon: House, page: 'home', props: {} },
     { id: 'movies', label: t('Movies'), icon: Film, page: 'home', props: { type: 'movie' } },
     { id: 'series', label: t('Series'), icon: Tv, page: 'home', props: { type: 'series' } },
+    { id: 'anime', label: t('Anime'), icon: Torii, page: 'home', props: { type: 'anime' } },
   ]
+  const tabs = $derived(all.filter(({ props }) => !app.prefs.hiddenTabs?.some((x) => x === props.type)))
+  const people = $derived(app.profiles.length > 1 || app.profile === guest.id ? watching() : [])
+  const names = $derived(people.map((p) => p.name).join(', '))
   const side = $derived(app.prefs.menu === 'side')
   const current = $derived(app.stack[0])
 
@@ -60,6 +67,21 @@
   </button>
 {/snippet}
 
+{#snippet who()}
+  {#if people.length}
+    <button
+      id="nav-profile"
+      class="pill justify-center px-0! {side ? 'h-14! w-18 rounded-2xl!' : 'h-10! min-w-10'}"
+      aria-label={t('Change profile, {name}', { name: names })}
+      title={names}
+      onclick={() => push('profiles', {})}
+      ><span class="flex -space-x-2 px-1.5"
+        >{#each people.slice(0, 3) as profile (profile.id)}<Avatar {profile} />{/each}</span
+      ></button
+    >
+  {/if}
+{/snippet}
+
 {#if side}
   <nav
     class="vt-nav absolute inset-y-0 -left-(--side) isolate z-10 flex w-(--side) flex-col items-center justify-between py-6"
@@ -69,7 +91,7 @@
     <div class="flex flex-col gap-2 short:gap-0">
       {#each [search, ...tabs] as tab (tab.id)}{@render button(tab)}{/each}
     </div>
-    {@render button(settings)}
+    <div class="flex flex-col gap-2 short:gap-0">{@render who()}{@render button(settings)}</div>
   </nav>
 {:else}
   <!-- Full width, but clicks go through: the top of the window also moves it (Chrome.svelte). -->
@@ -82,9 +104,9 @@
     <div class="surface isolate flex rounded-full p-1">
       {#each tabs as tab (tab.id)}{@render button(tab)}{/each}
     </div>
-    <!-- On Linux the corner is taken by the window buttons. -->
-    <div class="surface absolute isolate rounded-full p-1 {platform.titleBar ? 'right-32' : 'right-6 narrow:right-3'}">
-      {@render button(settings, true)}
+    <!-- On Linux the corner is taken by the window buttons, whose size is in px. -->
+    <div class="surface absolute isolate flex rounded-full p-1 {platform.titleBar ? 'right-[128px]' : 'right-6 narrow:right-3'}">
+      {@render who()}{@render button(settings, true)}
     </div>
   </nav>
 {/if}

@@ -3,6 +3,7 @@
   import type { Meta } from '$lib/types'
   import { Play, Info } from '@lucide/svelte'
   import { app } from '$lib/state/app.svelte'
+  import { fetchCredits, fetchMeta } from '$lib/state/catalog'
   import { push } from '$lib/state/navigation'
   import { watch } from '$lib/state/playback'
   import type { Snippet } from 'svelte'
@@ -24,6 +25,17 @@
 
   const started = $derived(app.progress.some((e) => e.meta.id === meta.id && e.pos))
 
+  // The addons mostly answer in English: with a TMDB key, the text is in the language of the app.
+  let description = $state<string>()
+  let details = $state.raw<Meta | null>(null) // TMDB does not have the IMDb rating
+  $effect(() => {
+    const { id } = meta
+    description = undefined
+    details = null
+    fetchCredits(meta).then((found) => meta.id === id && (description = found.description))
+    if (!meta.imdbRating) fetchMeta(meta.type, id).then((found) => meta.id === id && (details = found))
+  })
+
   async function start() {
     if (busy) return
     busy = true
@@ -41,7 +53,13 @@
   data-block-exit="left right"
 >
   <div class="flex min-w-0 flex-col gap-4">
-    <Title {meta} />
+    <Title
+      meta={{
+        ...meta,
+        description: description ?? meta.description ?? details?.description,
+        imdbRating: meta.imdbRating ?? details?.imdbRating,
+      }}
+    />
     <!-- The title does not change just before the press. -->
     <div class="flex gap-3 self-start" {@attach inUse((now) => ((used = now), hold()))}>
       <button id="spot-play" class="btn" aria-busy={busy} onclick={start}>

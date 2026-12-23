@@ -2,22 +2,22 @@
   import { t } from '$lib/i18n'
   import type { Meta, PageProps } from '$lib/types'
   import { tick, untrack } from 'svelte'
-  import { Search, X, History } from '@lucide/svelte'
+  import { Search, X, History, ChevronDown } from '@lucide/svelte'
   import { app, toast } from '$lib/state/app.svelte'
-  import { catalogs, search, setRecent } from '$lib/state/catalog'
-  import { years } from '$lib/utils/protocol'
+  import { browse, genres, search, setRecent, sorts, type Sort } from '$lib/state/catalog'
   import { focus, keyboardOnDemand } from '$lib/utils/remote'
-  import GenreShelf from '$lib/components/GenreShelf.svelte'
-  import Poster from '$lib/components/Poster.svelte'
-  import Row from '$lib/components/Row.svelte'
+  import Grid from '$lib/components/Grid.svelte'
+  import Endless from '$lib/components/Endless.svelte'
+  import Picker from '$lib/components/Picker.svelte'
 
   const props: PageProps['search'] = $props() // query: search already made, from the name of an actor
-  const uid = $props.id()
-  const TYPES = [
+  const TYPES = $derived([
     { label: t('All'), value: undefined },
     { label: t('Movies'), value: 'movie' },
     { label: t('Series'), value: 'series' },
-  ]
+    ...(app.prefs.hiddenTabs?.includes('anime') ? [] : [{ label: t('Anime'), value: 'anime' }]),
+  ])
+  const SORTS: Record<Sort, string> = { popular: t('Popular'), rated: t('Top rated'), new: t('Newest') }
   let text = $state(untrack(() => props.query ?? ''))
   let type = $state<string>()
   let results = $state.raw<Meta[]>() // undefined: no search yet
@@ -27,26 +27,44 @@
 
   const query = $derived(text.trim())
   const active = $derived(query.length > 1)
-  const busy = $derived(active && shownFor !== query)
+  // The catalogs of anime are asked alone.
+  const scope = $derived(type === 'anime' ? type : undefined)
+  const asked = $derived(`${scope}|${query}`)
+  const busy = $derived(active && shownFor !== asked)
   const SHOWN = 70
   const TYPING = 250 // ms without a keystroke before searching
-  const visible = $derived((results ?? []).filter((m) => !type || m.type === type).slice(0, SHOWN))
+  const visible = $derived((results ?? []).filter((m) => !type || type === 'anime' || m.type === type).slice(0, SHOWN))
 
-  async function run(q: string) {
-    const found = await search(q).catch((e: Error) => (toast(t(e.message)), []))
-    if (q !== query) return // a more recent keystroke took over
+  // Without a search: the filters, which only offer what the catalogs can answer.
+  let genre = $state<string>()
+  let sort = $state<Sort>('popular')
+  const genreList = $derived([...new Set((type ? [type] : ['movie', 'series']).flatMap(genres))])
+  const chosenGenre = $derived(genre && genreList.includes(genre) ? genre : undefined)
+  const sortList = $derived(sorts.filter((s) => s === 'popular' || browse(type, chosenGenre, s).length))
+  const chosenSort = $derived(sortList.includes(sort) ? sort : 'popular')
+  const shelf = $derived(app.ready ? browse(type, chosenGenre, chosenSort) : [])
+  let picking = $state<'genre' | 'sort'>()
+  function stopPicking() {
+    const id = `filter-${picking}`
+    picking = undefined
+    tick().then(() => focus(document.getElementById(id)))
+  }
+
+  async function run(q: string, key: string, only?: string) {
+    const found = await search(q, only).catch((e: Error) => (toast(t(e.message)), []))
+    if (key !== asked) return // a more recent keystroke took over
     results = found
-    shownFor = q
+    shownFor = key
   }
   // The previous results stay on screen while typing, without flickering.
   $effect(() => {
-    const q = query
+    const [q, key, only] = [query, asked, scope]
     if (!active) {
       results = undefined
       shownFor = ''
       return
     }
-    const t = setTimeout(() => run(q), TYPING)
+    const t = setTimeout(() => run(q, key, only), TYPING)
     return () => clearTimeout(t)
   })
 
@@ -56,7 +74,7 @@
     e.preventDefault()
     if (!active || submitted === query) return
     submitted = query
-    if (busy) await run(query)
+    if (busy) await run(query, asked, scope)
     await tick()
     focus(grid?.querySelector('button'))
   }
@@ -75,6 +93,7 @@
       !e.altKey &&
       !e.metaKey &&
       document.activeElement !== input &&
+      !picking &&
       !input.closest('main')?.inert
     )
       input.focus()
@@ -82,6 +101,17 @@
 </script>
 
 <svelte:window onkeydown={typeAhead} />
+
+{#snippet filter(id: 'genre' | 'sort', label: string, on: boolean)}
+  <button
+    id="filter-{id}"
+    class="btn btn-sm {on ? 'btn-primary' : ''}"
+    aria-haspopup="listbox"
+    aria-expanded={picking === id}
+    aria-label="{id === 'genre' ? t('Genre') : t('Sort by')}, {label}"
+    onclick={() => (picking = id)}>{label}<ChevronDown class="size-4 opacity-60" /></button
+  >
+{/snippet}
 
 <div class="vt-content scroller flex h-full flex-col gap-6 pt-26 side:pt-10 pb-8">
   <form class="mx-auto flex w-full max-w-3xl shrink-0 narrow:px-(--gutter) items-center gap-3 p-1" role="search" onsubmit={submit}>
@@ -107,61 +137,72 @@
       >{/if}
   </form>
 
-  {#if active}
-    <section class="flex shrink-0 items-center justify-center gap-2" data-block-exit="left right">
-      {#each TYPES as { label, value } (label)}
+  {#if !active && app.searches.length}
+    <section class="shrink-0 px-(--gutter)" data-block-exit="left right">
+      <h2 class="mb-3 text-lg font-bold">{t('Recent searches')}</h2>
+      <div class="flex flex-wrap gap-2">
+        {#each app.searches as s, i (s)}<button id="recent-{i}" class="btn enter" style="--i:{i}" onclick={() => fill(s)}
+            ><History class="size-4 opacity-60" />{s}</button
+          >{/each}
         <button
-          id="filter-{value ?? 'all'}"
-          class="btn btn-sm {type === value ? 'btn-primary' : ''}"
-          aria-pressed={type === value}
-          onclick={() => (type = value)}>{label}</button
+          id="recent-clear"
+          class="btn btn-ghost"
+          onclick={() => {
+            setRecent()
+            focus(input)
+          }}>{t('Clear all')}</button
         >
-      {/each}
+      </div>
     </section>
-    {#if visible.length}
-      <section
-        bind:this={grid}
-        class="flex shrink-0 flex-wrap gap-x-4 gap-y-6 px-20 narrow:justify-center narrow:px-(--gutter) transition-opacity {busy
-          ? 'opacity-50'
-          : ''}"
-        data-block-exit="left right"
+  {/if}
+
+  <section class="flex shrink-0 flex-wrap items-center justify-center gap-2 px-(--gutter)" data-block-exit="left right">
+    {#each TYPES as { label, value } (label)}
+      <button
+        id="filter-{value ?? 'all'}"
+        class="btn btn-sm {type === value ? 'btn-primary' : ''}"
+        aria-pressed={type === value}
+        onclick={() => (type = value)}>{label}</button
       >
-        {#each visible as meta, i (meta.id)}
-          <div class="w-36">
-            <Poster {meta} {i} uid="{uid}-{meta.id}" onopen={() => setRecent(query)} />
-            <p class="mt-3 truncate text-sm font-semibold">{meta.name}</p>
-            <p class="text-xs text-white/60">
-              {meta.type === 'series' ? t('TV series') : t('Movie')}{years(meta) ? ` · ${years(meta)}` : ''}
-            </p>
-          </div>
-        {/each}
-      </section>
+    {/each}
+    {#if !active}
+      <!-- The search of the addons cannot be combined with these. -->
+      <span class="mx-2 h-6 w-px bg-white/20 narrow:hidden"></span>
+      {#if genreList.length}{@render filter('genre', chosenGenre ?? t('All genres'), !!chosenGenre)}{/if}
+      {#if sortList.length > 1}{@render filter('sort', SORTS[chosenSort], chosenSort !== 'popular')}{/if}
+    {/if}
+  </section>
+
+  {#if active}
+    {#if visible.length}
+      <Grid
+        bind:el={grid}
+        metas={visible}
+        onopen={() => setRecent(query)}
+        class="px-20 narrow:px-(--gutter) transition-opacity {busy ? 'opacity-50' : ''}"
+      />
     {:else if !busy}
       <p class="enter text-center text-lg text-white/60" role="status">{t('No result for “{query}”.', { query })}</p>
     {/if}
-  {:else}
-    {#if app.searches.length}
-      <section class="shrink-0 px-(--gutter)" data-block-exit="left right">
-        <h2 class="mb-3 text-lg font-bold">{t('Recent searches')}</h2>
-        <div class="flex flex-wrap gap-2">
-          {#each app.searches as s, i (s)}<button id="recent-{i}" class="btn enter" style="--i:{i}" onclick={() => fill(s)}
-              ><History class="size-4 opacity-60" />{s}</button
-            >{/each}
-          <button
-            id="recent-clear"
-            class="btn btn-ghost"
-            onclick={() => {
-              setRecent()
-              focus(input)
-            }}>{t('Clear all')}</button
-          >
-        </div>
-      </section>
-    {/if}
-    <section class="shrink-0" data-block-exit="left right">
-      <h2 class="px-(--gutter) text-lg font-bold">{t('Browse by genre')}</h2>
-      <GenreShelf type="movie" class="px-6 py-4 text-2xl" />
-    </section>
-    {#each catalogs().slice(0, 2) as catalog (catalog.key)}<Row {catalog} />{/each}
+  {:else if app.ready}
+    {#key shelf.map((c) => c.url).join()}<Endless catalogs={shelf} />{/key}
   {/if}
 </div>
+
+{#if picking === 'genre'}
+  <Picker
+    label={t('Genre')}
+    options={[[undefined, t('All genres')], ...genreList.map((g) => [g, g] as const)]}
+    value={chosenGenre}
+    onpick={(g) => (genre = g)}
+    onclose={stopPicking}
+  />
+{:else if picking === 'sort'}
+  <Picker
+    label={t('Sort by')}
+    options={sortList.map((s) => [s, SORTS[s]] as const)}
+    value={chosenSort}
+    onpick={(s) => (sort = s)}
+    onclose={stopPicking}
+  />
+{/if}

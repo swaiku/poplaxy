@@ -190,10 +190,13 @@ fn translate(name: &str, value: Value) -> Option<Value> {
         "pause" => json!({ "paused": value }),
         "paused-for-cache" | "seeking" => json!({ "buffering": value.as_bool()? }),
         "eof-reached" => json!({ "ended": value == true }),
-        "chapter-list" => json!({ "chapters": value.as_array().cloned().unwrap_or_default() }),
+        "chapter-list" => json!({ "chapters": value.as_array().into_iter().flatten().map(|c| json!({
+            // What mpv calls a chapter without a title.
+            "title": c["title"].as_str().filter(|t| *t != "(unnamed)").unwrap_or_default(), "time": c["time"],
+        })).collect::<Vec<_>>() }),
         "track-list" => json!({ "tracks": value.as_array().into_iter().flatten().filter(|t| t["type"] != "video").map(|t| json!({
             "id": t["id"], "type": t["type"], "lang": t["lang"].as_str().unwrap_or_default(), "title": t["title"].as_str().unwrap_or_default(),
-            "selected": t["selected"], "external": t["external-filename"].as_str().unwrap_or_default(),
+            "selected": t["selected"], "forced": t["forced"] == true, "codec": t["codec"].as_str().unwrap_or_default(), "external": t["external-filename"].as_str().unwrap_or_default(),
         })).collect::<Vec<_>>() }),
         _ => return None,
     })
@@ -208,10 +211,15 @@ mod tests {
         assert_eq!(translate("time-pos", json!(1.5)), Some(json!({ "pos": 1.5 })));
         assert_eq!(translate("time-pos", Value::Null), None);
         assert_eq!(translate("eof-reached", Value::Null), Some(json!({ "ended": false })));
-        let tracks = json!([{ "id": 1, "type": "video" }, { "id": 2, "type": "sub", "lang": "fre", "selected": true }]);
+        let chapters = json!([{ "title": "(unnamed)", "time": 0.0 }, { "title": "Intro", "time": 5.0 }]);
+        assert_eq!(
+            translate("chapter-list", chapters),
+            Some(json!({ "chapters": [{ "title": "", "time": 0.0 }, { "title": "Intro", "time": 5.0 }] }))
+        );
+        let tracks = json!([{ "id": 1, "type": "video" }, { "id": 2, "type": "sub", "lang": "fre", "codec": "ass", "selected": true }]);
         assert_eq!(
             translate("track-list", tracks),
-            Some(json!({ "tracks": [{ "id": 2, "type": "sub", "lang": "fre", "title": "", "selected": true, "external": "" }] }))
+            Some(json!({ "tracks": [{ "id": 2, "type": "sub", "lang": "fre", "title": "", "selected": true, "forced": false, "codec": "ass", "external": "" }] }))
         );
     }
 }

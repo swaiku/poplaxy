@@ -1,6 +1,6 @@
 import { platform } from '$lib/platform'
 import { tick } from 'svelte'
-import type { PageName, PageProps } from '$lib/types'
+import type { PageName, PageProps, StackEntry } from '$lib/types'
 import { sound, type SoundName } from '$lib/utils/sounds'
 import { app } from './app.svelte'
 
@@ -36,13 +36,15 @@ export function chime(name: SoundName) {
   if (app.prefs.sounds && app.stack.at(-1)?.page !== 'player') sound(name)
 }
 
-/** Going back first calls `close`, which tells whether it had something to close. Returns a function that stops it. */
+const closers = new WeakMap<StackEntry, (() => boolean)[]>()
+/** Going back first calls `close`, which tells whether it had something to close; the last one added goes first. Returns a function that stops it. */
 export function closeFirst(close: () => boolean) {
   const page = app.stack.at(-1)!
-  page.onback = close
-  return () => {
-    if (page.onback === close) page.onback = undefined
-  }
+  const list = closers.get(page) ?? []
+  closers.set(page, list)
+  list.push(close)
+  page.onback = () => list.toReversed().some((c) => c())
+  return () => void list.splice(list.indexOf(close), 1)
 }
 
 /** False when there is nothing left to go back to. */
@@ -56,6 +58,7 @@ export function back() {
     })
     return true
   }
+  if (top.page === 'welcome' || top.page === 'profiles') return false
   if (app.stack[0].page === 'home' && !app.stack[0].props.type) return false
   openTab('home', {})
   return true

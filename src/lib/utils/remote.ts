@@ -31,7 +31,7 @@ export function focus(el?: HTMLElement | null, instant = false) {
   })
 }
 
-// Scrolls the row to the element: centered, or just enough to show it entirely.
+// Scrolls the row to the element: centered, or just enough to show it entirely with a bit of its neighbours on both sides.
 // One card is opening while its neighbour closes: this works on the final widths (.card in app.css).
 export function slide(el: HTMLElement, instant = false, nearest = false) {
   const shelf = el.closest<HTMLElement>('.shelf')
@@ -45,7 +45,8 @@ export function slide(el: HTMLElement, instant = false, nearest = false) {
     ? parseFloat(css.paddingLeft) + [...shelf.children].indexOf(item) * ((h * 2) / 3 + parseFloat(css.columnGap))
     : item.offsetLeft
   const room = shelf.clientWidth - width
-  const target = nearest ? Math.min(Math.max(shelf.scrollLeft, left - room), left) : left - room / 2
+  const peek = parseFloat(css.paddingLeft)
+  const target = nearest ? clamp(shelf.scrollLeft, left - room + peek, left - peek) : left - room / 2
   glide(shelf, clamp(target, 0, shelf.scrollWidth - shelf.clientWidth), instant)
   return shelf
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Manifest } from '$lib/types'
-import { addonBase, pressRatings, resourceUrl, supports, trailer, trailerLinks, years } from './protocol'
+import { addonBase, brings, faces, pressRatings, resourceUrl, supports, trailer, trailerLinks, years } from './protocol'
 
 test('addon addresses', () => {
   assert.equal(addonBase('stremio://a.b/cfg/manifest.json'), 'https://a.b/cfg')
@@ -23,6 +23,31 @@ test('what an addon supports', () => {
   assert.equal(supports(m, 'meta', 'movie', 'x1'), false)
   assert.equal(supports(m, 'stream', 'series', 'kitsu:1'), true)
   assert.equal(supports(m, 'stream', 'movie', 'tt1'), false)
+})
+
+test('what an addon brings: a catalog that only searches is not a catalog to browse', () => {
+  const search = { type: 'movie', id: 's', extra: [{ name: 'search', isRequired: true }] }
+  assert.equal(brings({ resources: ['catalog'], catalogs: [search] }).length, 1)
+  assert.equal(brings({ resources: ['catalog', 'meta'], catalogs: [search, { type: 'series', id: 'top' }] }).length, 3)
+  assert.equal(brings({ resources: [{ name: 'stream' }, 'subtitles'], catalogs: [{ type: 'tv', id: 'x' }] }).length, 2)
+})
+
+test('actors of an addon: what is empty stays out', () => {
+  assert.deepEqual(faces({}), [])
+  assert.deepEqual(
+    faces({
+      app_extras: {
+        cast: [
+          { name: 'A', character: 'B', photo: 'https://a.b/c.jpg' },
+          { name: 'D', character: '', photo: null },
+        ],
+      },
+    }),
+    [
+      { name: 'A', role: 'B', photo: 'https://a.b/c.jpg' },
+      { name: 'D', role: undefined, photo: undefined },
+    ],
+  )
 })
 
 test('years: no dash without an end year', () => {

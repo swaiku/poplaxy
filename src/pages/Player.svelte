@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
-  import type { PageProps, Segment, Stream, Subtitle, TimelinePart, Video } from '$lib/types'
+  import type { PageProps, Segment, Stream, Subtitle, TimelinePart, TrackId, Video } from '$lib/types'
   import { onMount, tick, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { app, setPref, toast } from '$lib/state/app.svelte'
@@ -10,18 +10,20 @@
   import { player, send, langCode } from '$lib/player/engine.svelte'
   import { episodeTag } from '$lib/i18n/format'
   import { nextEpisode } from '$lib/utils/progress'
-  import { createCountdown } from '$lib/player/countdown.svelte'
   import { createSeeker } from '$lib/player/seeker.svelte'
+  import { subtitleToShow } from '$lib/player/subtitles'
   import { audioToSelect } from '$lib/player/tracks'
   import { clamp } from '$lib/utils/math'
   import { timer } from '$lib/utils/timer'
   import { mergeSegments, splitTimeline, withEndCredits } from '$lib/player/segments'
   import { pick, remember } from '$lib/player/streams'
+  import AudioPanel from '$lib/components/player/AudioPanel.svelte'
   import Choice from '$lib/components/player/Choice.svelte'
   import Controls, { namedParts, partAt, type PanelName } from '$lib/components/player/Controls.svelte'
+  import NextCard from '$lib/components/player/NextCard.svelte'
   import Offers from '$lib/components/player/Offers.svelte'
   import Panel from '$lib/components/player/Panel.svelte'
-  import TracksPanel, { type Chosen } from '$lib/components/player/TracksPanel.svelte'
+  import SubtitlesPanel from '$lib/components/player/SubtitlesPanel.svelte'
   import { platform, toggleFullscreen, windowAction } from '$lib/platform'
   import { clock } from '$lib/utils/time'
   import { focus, mouseTracker } from '$lib/utils/remote'
@@ -30,8 +32,6 @@
   const CONTROLS_SHOWN = 3500
   const NOTICE_SHOWN = 1200
   const SAVE_EVERY = 15000
-  const BEFORE_NEXT = 8 // s
-  const STEP = 10 // s
   const BIG_STEP = 30 // s, key held down
   const VOLUME_STEP = 5
   const props: PageProps['player'] = $props()
@@ -45,45 +45,63 @@
   let online = $state.raw<Segment[]>([])
   let externals = $state.raw<Subtitle[]>([])
   let panel = $state<PanelName | ''>('')
-  let chosen = $state<Chosen>({})
+  let chosen = $state<{ sub?: TrackId; audio?: TrackId }>({}) // tracks picked in the panels
   let aspect = $state('fit')
-  let delay = $state(0)
   let notice = $state('') // feedback of the keyboard shortcuts
   let ownFullscreen = $state(false)
   let awake = $state(true)
   let muted = $state(false)
+  let staying = $state(false) // the next episode was turned down
   let playButton = $state<HTMLElement>()
   let timeline = $state<HTMLElement>()
   let skipButton = $state<HTMLElement>()
 
   const seeker = createSeeker()
-  const countdown = createCountdown(BEFORE_NEXT, () => playNext())
   const pos = $derived(seeker.pos)
   const shown = $derived(awake || player.paused || player.ended || !!panel)
   const next = $derived(others ? undefined : nextEpisode(meta, video))
   const known = $derived(mergeSegments(player.chapters, online))
-  const segments = $derived(next ? withEndCredits(known, player.dur) : known)
+  const segments = $derived(next ? withEndCredits(known, player.dur, app.prefs.nextWait) : known)
   const credits = $derived(segments.find((s) => s.type === 'credits' && s.start > player.dur / 2)?.start)
   const segment = $derived(player.dur > 0 ? segments.find((s) => pos >= s.start && pos < (s.end ?? player.dur) - 1) : undefined)
   const SKIP = { intro: t('Skip the intro'), recap: t('Skip the recap'), credits: t('Skip the credits') }
-  const skipLabel = $derived(segment?.type === 'credits' && next ? t('Next episode') : segment && SKIP[segment.type])
+  // The next episode is offered from the credits, or in the last seconds when they are unknown. The card then counts down
+  // the time chosen in the settings, over again after a jump.
+  const offerFrom = $derived(credits ?? player.dur - Math.min(app.prefs.nextWait, player.dur / 4))
+  const offering = $derived(!!next && player.dur > 0 && pos >= offerFrom)
+  let countFrom = $state<number | null>(null)
+  $effect(() => {
+    countFrom = offering ? untrack(() => pos) : null
+  })
+  const left = $derived(countFrom === null ? null : Math.max(0, Math.ceil(Math.min(countFrom + app.prefs.nextWait, player.dur) - pos)))
+  $effect(() => {
+    if (left !== 0 || staying || player.ended) return
+    if (app.prefs.autoNext) untrack(playNext)
+    else staying = true
+  })
+  const skipLabel = $derived(!offering && segment && app.prefs.skip ? SKIP[segment.type] : undefined)
   const parts = $derived(splitTimeline(player.dur, player.chapters, segments, video.episode ? 'Episode' : 'Movie'))
   const NAMES = { intro: 'Intro', recap: 'Recap', credits: 'Credits', '': '' }
   const partName = (p?: TimelinePart) => (p ? t(p.title || NAMES[p.type]) : '')
 
   /* --- Loading --- */
 
-  let tracksDone = false
+  let byHand = false // subtitles chosen in the panel for this video
+  let asked: TrackId | null | undefined // last subtitles asked to the engine
   function start(from?: number) {
     const v = video
-    tracksDone = false
+    byHand = false
+    asked = undefined
     chosen = {}
     aspect = 'fit'
-    delay = 0
     seeker.reset()
-    countdown.stop()
+    staying = false
     online = []
     externals = []
+    if (platform.engineOptions) {
+      send('surround', app.prefs.surround)
+      send('hwdec', app.prefs.hwdec)
+    }
     send('load', {
       url: stream.url ?? '',
       title: meta.name,
@@ -91,7 +109,7 @@
       headers: stream.behaviorHints?.proxyHeaders?.request ?? {},
       volume: app.prefs.volume,
     })
-    send('subsize', app.prefs.subsize ?? 1)
+    send('substyle', $state.snapshot(app.prefs.subStyle))
     if (others) return
     fetchSubtitles(meta.type, v.id, stream).then((s) => v === video && (externals = s))
   }
@@ -112,14 +130,18 @@
 
   let changing = $state(false)
   async function playNext() {
-    countdown.stop()
     if (!next || changing) return
     changing = true
     const target = next
     const { streams } = await fetchStreams(meta.type, target.id)
     changing = false
     const following = pick(streams, remember(stream))
-    if (!following) return toast(t('No source for the next episode'))
+    if (!following) {
+      staying = true
+      toast(t('No source for the next episode'))
+      if (player.ended) leave()
+      return
+    }
     store()
     stream = following
     video = target
@@ -130,22 +152,30 @@
   // because Media3 forgets its choice when subtitles from an addon make it open the video again.
   const spoken = (lang: string) => langCode(lang) || lang
   let picked: string | null = null // language chosen during this playback: goes before the list, without changing it
+  const audioLanguages = () => (picked ? [picked, ...app.prefs.audio] : app.prefs.audio)
   $effect(() => {
-    const track = audioToSelect(player.tracks, picked ? [picked, ...app.prefs.audio] : app.prefs.audio, spoken)
+    const track = audioToSelect(player.tracks, audioLanguages(), spoken)
     if (track) send('audio', track.id)
   })
 
-  // Subtitles: remembered language, track of the file first, then the one of an addon.
+  // Subtitles: follow the settings and the audio, until a choice is made in the panel. What was asked last is kept,
+  // because the engine only confirms it later. `pickedSub` stays for the next episodes, like `picked`.
+  let pickedSub: string | null = null
   $effect(() => {
-    if (tracksDone || !player.tracks.length) return
-    const { sub } = app.prefs
-    const s = player.tracks.find((x) => x.type === 'sub' && langCode(x.lang) === sub)
-    const ext = s ? undefined : externals.find((x) => langCode(x.lang) === sub)
-    if (sub && sub !== 'no' && !s && !ext) return // the addons have not answered yet
-    tracksDone = true
-    if (sub === 'no') send('sub', null)
-    else if (s && !s.selected) send('sub', s.id)
-    else if (ext) send('addsub', { url: ext.url, lang: ext.lang })
+    if (byHand || !player.tracks.length) return
+    const audio = audioToSelect(player.tracks, audioLanguages(), spoken) ?? player.tracks.find((x) => x.type === 'audio' && x.selected)
+    const { subMode, subs } = app.prefs
+    const found = subtitleToShow(player.tracks, externals, {
+      mode: pickedSub === 'no' ? 'never' : pickedSub ? 'always' : subMode,
+      languages: pickedSub ? [pickedSub, ...subs] : subs,
+      spoken: spoken(audio?.lang ?? ''),
+      codeOf: spoken,
+    })
+    const key = found && ('id' in found ? found.id : found.url)
+    if (key === asked) return
+    asked = key
+    if (found && 'url' in found) send('addsub', { url: found.url, lang: found.lang })
+    else send('sub', key)
   })
 
   $effect(() => {
@@ -160,7 +190,7 @@
     untrack(leave)
   })
   $effect(() => {
-    if (player.ended) untrack(() => (next ? countdown.start() : leave()))
+    if (player.ended) untrack(() => (next && app.prefs.autoNext && !staying ? playNext() : leave()))
   })
   const leave = () => {
     panel = ''
@@ -182,13 +212,12 @@
   }
   function seekTo(to: number) {
     if (!player.dur) return
+    if (countFrom !== null) countFrom = to
     wake()
-    countdown.stop()
     seeker.seekTo(to)
   }
   function skip() {
     if (!segment) return
-    if (segment.type === 'credits' && next) return playNext()
     if (segment.end == null) {
       player.pos = segment.start + 1
       return leave()
@@ -237,10 +266,13 @@
     wake()
     tick().then(() => from?.focus())
   }
+  function ignore() {
+    staying = true
+    wake()
+  }
   // Going back first undoes the last thing opened, and only leaves the movie in the end.
   entry.onback = () => {
-    if (countdown.left !== null) countdown.stop()
-    else if (panel) closePanel()
+    if (panel) closePanel()
     else if (ownFullscreen) fullscreen()
     else return false
     return true
@@ -257,7 +289,10 @@
 
   function rememberLanguage(code: string) {
     if (panel === 'audio') picked = code
-    else setPref('sub', code || null)
+    else {
+      pickedSub = code || null
+      byHand = true
+    }
   }
 
   function key(e: KeyboardEvent) {
@@ -291,12 +326,17 @@
     if (panel || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'].includes(e.key)) return
     const side = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
     const hidden = !shown
+    // The remote moves between the buttons on offer without the controls.
+    const onOffer = !!document.activeElement?.closest('[data-offer]')
+    if (hidden && onOffer && (side || e.key === 'Enter')) return
     wake()
     if (side && (hidden || document.activeElement === timeline)) {
       stop()
       timeline?.focus()
-      seekTo(pos + side * (e.repeat ? BIG_STEP : STEP))
-      if (hidden) tell(side > 0 ? '+10 s · →' : '−10 s · ←')
+      const { step, fineStep } = app.prefs
+      const jump = e.shiftKey ? fineStep : e.repeat ? BIG_STEP : step
+      seekTo(pos + side * jump)
+      if (hidden) tell(side > 0 ? `+${jump} s · →` : `−${jump} s · ←`)
     } else if (hidden && e.key === 'Enter' && document.activeElement !== skipButton) {
       stop()
       playButton?.focus()
@@ -324,7 +364,6 @@
     const saver = setInterval(store, SAVE_EVERY)
     return () => {
       clearInterval(saver)
-      countdown.stop()
       seeker.reset()
       sleeping.clear()
       if (!player.error) store()
@@ -337,7 +376,10 @@
 </script>
 
 <!-- Browser: Escape leaves full screen without telling the page any other way. -->
-<svelte:document onfullscreenchange={() => (ownFullscreen = !!document.fullscreenElement)} />
+<svelte:document
+  onfullscreenchange={() => (ownFullscreen = !!document.fullscreenElement)}
+  onvisibilitychange={() => app.prefs.pauseHidden && platform.pointer && document.hidden && !player.paused && toggle()}
+/>
 <svelte:window onkeydowncapture={key} onpagehide={store} onpointermove={(e) => moved(e) && wake()} />
 
 <!-- The video is behind this transparent page. A click next to an open panel closes it, without touching playback. -->
@@ -397,20 +439,17 @@
 {/if}
 
 {#if !panel}
-  <Offers
-    countdown={countdown.left}
-    {skipLabel}
-    undo={seeker.undo}
-    bind:skipButton
-    oncancel={countdown.stop}
-    onnext={playNext}
-    onskip={skip}
-    onundo={seekTo}
-  />
+  {#if next && left !== null && !staying && !changing && !player.ended}
+    <NextCard {meta} {next} left={app.prefs.autoNext ? left : null} bind:watchButton={skipButton} onignore={ignore} onwatch={playNext} />
+  {:else}
+    <Offers {skipLabel} undo={seeker.undo} bind:skipButton onskip={skip} onundo={seekTo} />
+  {/if}
 {/if}
 
-{#if panel === 'sub' || panel === 'audio'}
-  <TracksPanel kind={panel} {externals} bind:chosen bind:delay onlanguage={rememberLanguage} />
+{#if panel === 'sub'}
+  <SubtitlesPanel {externals} bind:chosen={chosen.sub} onlanguage={rememberLanguage} />
+{:else if panel === 'audio'}
+  <AudioPanel bind:chosen={chosen.audio} onlanguage={rememberLanguage} />
 {:else if panel === 'image'}
   <Panel label={t('Picture format')}>
     {#each IMAGE as [value, label] (value)}<Choice

@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { platform } from '$lib/platform'
   import { t } from '$lib/i18n'
-  import type { Meta, PageProps, ProgressEntry } from '$lib/types'
+  import type { Catalog, Meta, PageProps, ProgressEntry, Screen } from '$lib/types'
   import { tick, untrack } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import { innerWidth } from 'svelte/reactivity/window'
   import { app } from '$lib/state/app.svelte'
-  import { catalogs, fetchCatalog } from '$lib/state/catalog'
+  import { fetchCatalog, fetchCredits, isOwn, rowsOf } from '$lib/state/catalog'
   import { episodeTag } from '$lib/i18n/format'
   import { mergeResults } from '$lib/utils/search'
   import { focusFirst, inUse, leaving } from '$lib/utils/remote'
@@ -17,10 +18,14 @@
   import Row from '$lib/components/Row.svelte'
   let { type }: PageProps['home'] = $props()
 
-  const rows = $derived(app.ready ? catalogs(type) : [])
+  const keyOf = (c: Catalog) => (isOwn(c) ? c.url : c.key) // a row only loads once
+  const screen = $derived((type ?? 'home') as Screen)
+  const rows = $derived(app.ready ? rowsOf(screen).filter((c) => !isOwn(c) || !c.url.endsWith('|')) : []) // an empty list has no row
   const resume = $derived(type ? [] : app.progress)
-  // Featured movies: those of the first row, right below. On the home page, when "Continue watching" took its place, the top of the first two catalogs.
-  const linked = $derived(!resume.length && rows.length > 0)
+  const chosen = $derived(rows.filter((c) => app.prefs.screens?.[screen]?.spotlight?.includes(c.key)))
+  // Featured movies: those of the first row, right below. Otherwise the top of the catalogs chosen for this screen,
+  // or of the first two when "Continue watching" took the place of the first row.
+  const linked = $derived(!resume.length && !chosen.length && rows.length > 0)
   let spots = $state.raw<Meta[]>([])
   let at = $state(0)
   const next = $derived<Meta | undefined>(spots[(at + 1) % spots.length])
@@ -34,6 +39,7 @@
   // The next title is ready before its turn.
   $effect(() => {
     for (const src of [next?.background, next?.logo]) if (src) new Image().src = src
+    if (next) fetchCredits(next)
   })
   const FEATURED = 8
   let mixed = false
@@ -43,8 +49,9 @@
     spots = metas
   }
   $effect(() => {
-    if (linked || !rows.length || mixed) return
-    Promise.all(rows.slice(0, 2).map((c) => fetchCatalog(c.url).catch(() => []))).then((lists) => {
+    const sources = chosen.length ? chosen : rows.filter((c) => !isOwn(c)).slice(0, 2)
+    if (linked || !sources.length || mixed) return
+    Promise.all(sources.map((c) => fetchCatalog(c.url).catch(() => []))).then((lists) => {
       if (!linked && !mixed)
         feature(
           mergeResults(lists, '')
@@ -52,6 +59,7 @@
             .slice(0, FEATURED),
           true,
         )
+      begin()
     })
   })
   if (untrack(() => resume.length)) app.started = true // the first card to resume (data-first) takes the focus without waiting for the catalogs
@@ -64,10 +72,13 @@
     return Math.max(1, Math.floor(height / parseFloat(getComputedStyle(document.documentElement).fontSize) / ROW))
   })
 
-  async function firstLoad(metas: Meta[]) {
+  function firstLoad(metas: Meta[]) {
     feature(metas, false)
-    // Only at startup does the focus go to "Play"; after that it stays on the chosen tab.
-    if (app.started || !metas[0]) return
+    if (metas[0]) begin()
+  }
+  // Only at startup does the focus go to "Play"; after that it stays on the chosen tab.
+  async function begin() {
+    if (app.started) return
     app.started = true
     await tick()
     if (app.stack.length === 1) focusFirst(root)
@@ -84,10 +95,12 @@
 <div bind:this={root} class="h-full">
   <Backdrop src={spots[at]?.background} hidden={below} />
 
-  <!-- First screen: the featured titles and a single row. Further down, only whole rows. -->
+  <!-- First screen: the featured titles and a single row. Further down, only whole rows; they only snap on a TV, a wheel scrolls freely. -->
   <div
     bind:clientHeight={height}
-    class="vt-rows scroller @container-size absolute inset-x-0 top-20 side:top-4 bottom-0 snap-y snap-mandatory short:top-18"
+    class="vt-rows scroller @container-size absolute inset-x-0 top-20 side:top-4 bottom-0 short:top-18 {platform.couch
+      ? 'snap-y snap-mandatory'
+      : ''}"
     style="--row:calc(100cqh / {fit})"
   >
     <div {@attach leaving((v) => (below = v))} class="flex min-h-full snap-start flex-col pb-4 {type ? 'gap-2' : 'gap-4'}">
@@ -128,10 +141,12 @@
         </section>
       {:else if rows.length}
         <div class="shrink-0" {@attach inUse((used) => (browsing = used))}>
-          <Row catalog={rows[0]} snap="end" onload={firstLoad} bind:spot={at} {gauge} />
+          {#key keyOf(rows[0])}
+            {#if linked}<Row catalog={rows[0]} snap="end" onload={firstLoad} bind:spot={at} {gauge} />
+            {:else}<Row catalog={rows[0]} snap="end" />{/if}{/key}
         </div>
       {:else if app.ready}
-        <p class="px-(--gutter) text-white/60">{t('No catalog. Add an addon in the settings.')}</p>
+        <p class="px-(--gutter) text-white/60">{t('No catalog here. Choose some in the settings.')}</p>
       {:else}
         <span class="loading loading-spinner loading-xl mx-(--gutter)"></span>
       {/if}
@@ -142,8 +157,8 @@
       {/if}
     </div>
 
-    {#each resume.length ? rows : rows.slice(1) as catalog (catalog.key)}
-      <Row {catalog} class="h-(--row) snap-start" snap="start" />
+    {#each resume.length ? rows : rows.slice(1) as catalog (keyOf(catalog))}
+      <Row {catalog} class={platform.couch ? 'h-(--row) snap-start' : 'h-74'} snap="start" />
     {/each}
   </div>
 </div>

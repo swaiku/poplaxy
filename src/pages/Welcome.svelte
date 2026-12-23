@@ -1,0 +1,106 @@
+<script lang="ts">
+  // First start, step by step. Every choice is one of the settings, and each step can be passed.
+  import { ArrowLeft } from '@lucide/svelte'
+  import { onMount, tick } from 'svelte'
+  import logo from '../assets/logo.svg'
+  import { t } from '$lib/i18n'
+  import { platform } from '$lib/platform'
+  import Addons from '$lib/components/settings/Addons.svelte'
+  import Group from '$lib/components/settings/Group.svelte'
+  import Integrations from '$lib/components/settings/Integrations.svelte'
+  import Language from '$lib/components/settings/Language.svelte'
+  import Languages from '$lib/components/settings/Languages.svelte'
+  import Phone from '$lib/components/settings/Phone.svelte'
+  import Profiles from '$lib/components/settings/Profiles.svelte'
+  import Tabs from '$lib/components/settings/Tabs.svelte'
+  import Version from '$lib/components/settings/Version.svelte'
+  import { app, save, setPref } from '$lib/state/app.svelte'
+  import { closeFirst, openTab } from '$lib/state/navigation'
+  import { focusFirst } from '$lib/utils/remote'
+
+  const STEPS = [
+    {
+      id: 'hello',
+      title: t('Welcome to Séance'),
+      text: t('A few choices to make it yours. Everything can be passed, and changed later in the settings.'),
+    },
+    { id: 'tastes', title: t('What do you watch?'), text: t('Turn off what does not interest you: it leaves the menu.') },
+    {
+      id: 'languages',
+      title: t('In which language?'),
+      text: t('Séance picks the source, the audio and the subtitles from this.'),
+    },
+    {
+      id: 'addons',
+      title: t('Your addons'),
+      text: t(
+        'Those below are included: catalogs, subtitles and trailers. Séance does not provide any video, apart from a few free movies: to watch the rest, add an addon that gives sources.',
+      ),
+    },
+    {
+      id: 'integrations',
+      title: t('To go further'),
+      text: t('Two free services. TMDB is recommended if you do not read English: it translates the titles and descriptions.'),
+    },
+    ...(platform.couch ? [{ id: 'profiles', title: t('Are there several of you?'), text: t('Skip this step if you watch alone.') }] : []),
+  ]
+  let at = $state(0)
+  const step = $derived(STEPS[at])
+  const last = $derived(at === STEPS.length - 1)
+  let content: HTMLElement
+
+  async function go(to: number) {
+    at = to
+    await tick()
+    content.scrollTo({ top: 0 })
+    focusFirst()
+  }
+  function finish() {
+    save('welcome', 'done')
+    openTab('home', {})
+  }
+  onMount(() =>
+    closeFirst(() => {
+      if (!at) return false
+      go(at - 1)
+      return true
+    }),
+  )
+</script>
+
+<div class="vt-content flex h-full flex-col">
+  <div bind:this={content} class="scroller min-h-0 flex-1">
+    <div class="mx-auto flex max-w-3xl flex-col gap-6 px-(--gutter) pt-16 pb-10">
+      <img src={logo} alt="Séance" class="h-10 self-start" />
+      <div>
+        <p class="text-sm font-semibold text-white/50">{t('Step {step} of {count}', { step: at + 1, count: STEPS.length })}</p>
+        <h1 class="mt-1 text-4xl font-extrabold tracking-tight">{step.title}</h1>
+        <p class="mt-3 text-white/70">{step.text}</p>
+      </div>
+      {#if step.id === 'hello'}
+        <Group title={t('Display')}><Language /></Group>
+        {#if platform.phoneSetup}<Phone />{/if}
+      {:else if step.id === 'tastes'}<Tabs />
+      {:else if step.id === 'languages'}
+        <Group title={t('Playback')}><Version /></Group>
+        <h2 class="text-lg font-bold">{t('Audio languages, by priority')}</h2>
+        <Languages id="audio" value={app.prefs.audio} onchange={(v) => setPref('audio', v)} />
+        <h2 class="text-lg font-bold">{t('Subtitle languages, by priority')}</h2>
+        <Languages id="sub" value={app.prefs.subs} onchange={(v) => setPref('subs', v)} />
+      {:else if step.id === 'addons'}<Addons />
+      {:else if step.id === 'integrations'}<Integrations />
+      {:else}<Profiles />{/if}
+    </div>
+  </div>
+  <!-- Outside of what scrolls: always one press away. -->
+  <div class="flex shrink-0 justify-between gap-3 border-t border-white/10 px-(--gutter) py-4" data-block-exit="left right down">
+    <div class="flex gap-3">
+      {#if at}<button id="welcome-back" class="btn btn-lg" onclick={() => go(at - 1)}><ArrowLeft class="size-5" />{t('Previous')}</button
+        >{/if}
+      {#if !last}<button id="welcome-skip" class="btn btn-lg btn-ghost" onclick={finish}>{t('Skip everything')}</button>{/if}
+    </div>
+    <button id="welcome-next" data-first class="btn btn-lg btn-primary" onclick={() => (last ? finish() : go(at + 1))}
+      >{last ? t("Let's go") : t('Continue')}</button
+    >
+  </div>
+</div>

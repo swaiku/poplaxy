@@ -54,18 +54,21 @@
   --font-display: 'Anton', sans-serif;
 }
 
-/* Everything is in rem: same layout on a 1080p or 4K TV. In a small window the text
-   stops at a readable size and the layout adapts instead. */
+/* On a computer things keep their size up to a 1080p window and the layout adapts; beyond that they grow, or they would be tiny on a large screen. */
 html {
   --gutter: clamp(1.25rem, 5vw, 4rem);
   --side: 5.5rem;
-  font-size: max(14px, min(calc(100vw / 80), calc(100vh / 45)));
+  font-size: calc(max(16px, min(100vw / 90, 100vh / 60)) * var(--zoom, 1)); /* --zoom: App.svelte */
+}
+/* From a couch everything grows with the screen: same layout on a 1080p or 4K TV. */
+html.couch {
+  font-size: calc(max(14px, min(100vw / 80, 100vh / 45)) * var(--zoom, 1));
 }
 html.side main:first-of-type {
   --gutter: clamp(1rem, 3vw, 2rem);
 }
 html.tv {
-  font-size: calc(100vw / 80);
+  font-size: calc(100vw / 80 * var(--zoom, 1));
 }
 html.phone {
   font-size: 17px; /* below 16 px, iOS zooms on the fields */
@@ -255,6 +258,15 @@ input {
 }
 
 @layer components {
+  /* Popups of the player: right above its bar and aligned with its end. The bar stops at 80rem (Controls.svelte). */
+  .above-bar {
+    position: absolute;
+    right: max(1.5rem, 50% - 40rem);
+    bottom: 8.5rem;
+    @variant narrow {
+      right: 0.75rem;
+    }
+  }
   /* Round button, icon only. */
   .icon {
     display: grid;
@@ -277,6 +289,16 @@ input {
   .icon:active {
     scale: 0.92;
   }
+}
+
+/* Settings: lines of a block. The whole line lights up when something in it is selected, its buttons (.plain) have no look of their own. */
+.rows > :is(.plain:focus, :has(.plain:focus, .slider:focus)) {
+  background: rgb(255 255 255 / 0.13);
+}
+.plain {
+  cursor: pointer;
+  text-align: left;
+  outline: none;
 }
 
 .pill {

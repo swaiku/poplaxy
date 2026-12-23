@@ -93,7 +93,7 @@ fn player_command(mpv: &Mpv, command: &str, value: &Value) {
                 }
             }
             mpv.set("volume", &value["volume"].as_f64().unwrap_or(100.0).to_string());
-            mpv.set("sid", "auto");
+            mpv.set("sid", "no"); // the interface chooses once it knows the tracks
             mpv.set("aid", "auto");
             mpv.set("pause", "no");
             mpv.set("sub-delay", "0");
@@ -106,8 +106,10 @@ fn player_command(mpv: &Mpv, command: &str, value: &Value) {
         "sub" => mpv.set("sid", &track()),
         "audio" => mpv.set("aid", &track()),
         "lift" => mpv.set("sub-pos", if value == true { "82" } else { "100" }),
-        "subsize" => mpv.set("sub-scale", &number()),
+        "substyle" => subtitle_style(mpv, value),
         "subdelay" => mpv.set("sub-delay", &number()),
+        "surround" => mpv.set("audio-channels", if value == false { "stereo" } else { "auto-safe" }),
+        "hwdec" => mpv.set("hwdec", if value == false { "no" } else { "auto-safe" }),
         "aspect" => image_format(mpv, value.as_str().unwrap_or("fit")),
         "volume" => mpv.set("volume", &number()),
         "addsub" => {
@@ -116,6 +118,35 @@ fn player_command(mpv: &Mpv, command: &str, value: &Value) {
             }
         }
         _ => {}
+    }
+}
+
+fn subtitle_style(mpv: &Mpv, style: &Value) {
+    let number = |key: &str| style[key].as_f64().unwrap_or(0.0);
+    let color = |key: &str| style[key].as_str().unwrap_or("#000000");
+    let edge = style["edge"].as_str().unwrap_or_default();
+    // mpv has a single color for the box and the shadow: with a box, the shadow is left out.
+    let boxed = number("opacity") > 0.0;
+    let behind = if boxed {
+        format!("#{:02X}{}", (number("opacity") * 2.55).round() as u8, color("background").trim_start_matches('#'))
+    } else {
+        color("edgeColor").to_owned()
+    };
+    let shadow = if boxed { "4" } else if edge == "shadow" { "2" } else { "0" }; // the margin of the box
+    for (name, value) in [
+        ("sub-scale", number("size").to_string()),
+        // In 720ths of the height. Unlike sub-pos, it leaves the signs of ASS subtitles where they are.
+        ("sub-margin-y", (number("position") * 7.2).round().to_string()),
+        ("sub-color", color("color").to_owned()),
+        ("sub-outline-color", color("edgeColor").to_owned()),
+        ("sub-outline-size", if edge == "outline" { "1.65" } else { "0" }.to_owned()),
+        ("sub-border-style", if boxed { "background-box" } else { "outline-and-shadow" }.to_owned()),
+        ("sub-back-color", behind),
+        ("sub-shadow-offset", shadow.to_owned()),
+        ("sub-bold", if style["bold"] == true { "yes" } else { "no" }.to_owned()),
+        ("sub-ass-override", if style["original"] == false { "force" } else { "scale" }.to_owned()),
+    ] {
+        mpv.set(name, &value);
     }
 }
 
@@ -129,7 +160,12 @@ fn image_format(mpv: &Mpv, format: &str) {
 fn window_action(window: &gtk::ApplicationWindow, action: &str) {
     match action {
         "fullscreen" => window.set_fullscreened(!window.is_fullscreen()),
-        "maximize" => window.set_maximized(!window.is_maximized()),
+        // Follows the choice made in the desktop settings, like any title bar.
+        "titlebar" => match window.settings().gtk_titlebar_double_click().as_deref() {
+            Some("minimize") => window.minimize(),
+            Some("none" | "menu" | "lower") => {}
+            _ => window.set_maximized(!window.is_maximized()),
+        },
         "idle" | "awake" => APP.with_borrow(|app| {
             for side in app.iter().flat_map(|a| &a.controls) {
                 side.set_opacity(if action == "awake" { 1.0 } else { 0.0 });
@@ -158,6 +194,7 @@ fn asset(root: &Path, path: &str) -> Option<(Vec<u8>, &'static str)> {
         "js" => "text/javascript",
         "css" => "text/css",
         "json" => "application/json",
+        "jpg" => "image/jpeg",
         "woff2" => "font/woff2",
         "woff" => "font/woff",
         _ => "application/octet-stream",
@@ -315,7 +352,7 @@ fn build(app: &gtk::Application, tv: bool) {
     unsafe { libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr()) };
     APP.set(Some(App { mpv: Mpv::new(on_events), controls, area, view: view.clone() }));
 
-    view.load_uri("app://seance/index.html");
+    view.load_uri(if tv { "app://seance/index.html?couch" } else { "app://seance/index.html" });
     window.set_fullscreened(tv);
     window.present();
     view.grab_focus();

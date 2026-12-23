@@ -7,5 +7,6 @@ export default defineConfig({
   base: './',
   plugins: [tailwindcss(), svelte()],
   resolve: { alias: { $lib: fileURLToPath(new URL('./src/lib', import.meta.url)) } },
-  build: { target: 'chrome111' }, // lowest version Tailwind 4 accepts
+  // Lowest versions Tailwind 4 accepts. Safari stands for WebKitGTK, which still needs some prefixes (user-select).
+  build: { target: ['chrome111', 'safari16.4'] },
 })

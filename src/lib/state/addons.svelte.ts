@@ -4,6 +4,7 @@ import type { Addon, Manifest } from '$lib/types'
 import { getJson } from '$lib/utils/http'
 import { addonBase } from '$lib/utils/protocol'
 import { app, save, setPref, tell, toast } from './app.svelte'
+import { addProfile, removeProfile, updateProfile } from './profiles.svelte'
 
 type Active = Addon & { manifest: Manifest }
 
@@ -61,10 +62,13 @@ export function removeAddon(base: string) {
 }
 
 // TV side of the phone settings: called by MainActivity.kt.
-const commands = { read() {}, setPref, install, updateAddon, removeAddon } as unknown as Record<string, (...args: unknown[]) => void>
+const commands = { read() {}, setPref, addProfile, updateProfile, removeProfile, install, updateAddon, removeAddon } as unknown as Record<
+  string,
+  (...args: unknown[]) => void
+>
 if (platform.phoneSetup) {
   window.settings = (name, ...args) => {
     if (Object.hasOwn(commands, name)) commands[name](...args)
-    return $state.snapshot({ addons: app.addons, prefs: app.prefs }) // a proxy would send its lists as objects
+    return $state.snapshot({ addons: app.addons, prefs: app.prefs, profiles: app.profiles, profile: app.profile, together: app.together }) // a proxy would send its lists as objects
   }
 }

@@ -1,7 +1,8 @@
 // Browser engine, used outside the apps: the same commands and pieces of state as mpv and Media3, on a <video> element.
 import type Hls from 'hls.js'
-import type { Commands, LoadRequest, PlayerState, Track, TrackId } from '$lib/types'
+import type { Commands, LoadRequest, PlayerState, SubtitleStyle, Track, TrackId } from '$lib/types'
 import { isHls } from './streams'
+import { DEFAULT_STYLE, NORMAL_SIZE, toCss } from './subtitles'
 
 interface Line {
   from: number
@@ -19,14 +20,8 @@ let track: TextTrack | undefined
 let cues: Cue[] = []
 let external = ''
 let lifted = false
+let looks: SubtitleStyle = DEFAULT_STYLE
 let style: HTMLStyleElement | undefined
-
-// Black outline as in mpv, without a box: browsers only offer shadows for that, one in each of 8 directions.
-const DIRECTIONS = 8
-const WIDTH = 0.05 // em
-const OUTLINE = Array.from({ length: DIRECTIONS }, (_, i) => (i * 2 * Math.PI) / DIRECTIONS)
-  .map((angle) => `${(Math.cos(angle) * WIDTH).toFixed(3)}em ${(Math.sin(angle) * WIDTH).toFixed(3)}em 0.02em #000`)
-  .join(', ')
 
 const emit = (patch: Partial<PlayerState>) => window.__player(patch)
 const UNREADABLE = 'the source is unreachable or in a format the browser cannot read, try another one'
@@ -55,15 +50,14 @@ const commands: { [C in keyof Commands]: (value: Commands[C]) => unknown } = {
     delay = value
     for (const c of cues) [c.startTime, c.endTime] = [c.from + delay, c.to + delay]
   },
-  subsize(value) {
+  substyle(value) {
+    looks = value
     style ??= document.head.appendChild(document.createElement('style'))
-    style.textContent = `video::cue {
-      font: 600 ${value * 100}% 'Inter Variable', sans-serif;
-      color: #fff;
-      background: transparent;
-      text-shadow: ${OUTLINE}, 0 0.08em 0.3em rgb(0 0 0 / 0.7);
-    }`
+    style.textContent = `video::cue { font: ${value.size * 100}% 'Inter Variable', sans-serif; ${toCss(value)} }`
+    place()
   },
+  surround() {}, // platform.engineOptions
+  hwdec() {},
   lift(value) {
     lifted = value
     place()
@@ -71,7 +65,7 @@ const commands: { [C in keyof Commands]: (value: Commands[C]) => unknown } = {
 }
 
 // These also make sense before a video is open.
-const ALWAYS: (keyof Commands)[] = ['load', 'subsize', 'lift']
+const ALWAYS: (keyof Commands)[] = ['load', 'substyle', 'lift']
 
 export function handle<C extends keyof Commands>(command: C, value: Commands[C]) {
   if (video || ALWAYS.includes(command)) commands[command](value)
@@ -232,10 +226,10 @@ function dropSubtitle() {
 
 const LINES_ABOVE_CONTROLS = 4
 
-// One line of margin at the bottom, and above the controls while they are shown.
+// Browsers place subtitles by whole lines, from the bottom, and above the controls while they are shown.
 // shortcut: HLS lines that arrive while the controls are open stay at the bottom, listen for them if it gets in the way
 function place() {
+  const margin = Math.max(Math.round(looks.position / (NORMAL_SIZE * looks.size)), lifted ? LINES_ABOVE_CONTROLS : 0)
   for (const texts of video?.textTracks ?? [])
-    if (texts.mode === 'showing')
-      for (const c of (texts.cues ?? []) as Iterable<VTTCue>) c.line = -(c.text.split('\n').length + (lifted ? LINES_ABOVE_CONTROLS : 1))
+    if (texts.mode === 'showing') for (const c of (texts.cues ?? []) as Iterable<VTTCue>) c.line = -(c.text.split('\n').length + margin)
 }

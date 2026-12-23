@@ -11,15 +11,18 @@
 <script lang="ts">
   import { platform } from '$lib/platform'
   import { t } from '$lib/i18n'
-  import type { Catalog, Meta } from '$lib/types'
+  import type { CatalogView, Meta } from '$lib/types'
   import { tick, untrack, type Snippet } from 'svelte'
   import { fetchCatalog } from '$lib/state/catalog'
   import { focusIfLost, slide } from '$lib/utils/remote'
+  import { push } from '$lib/state/navigation'
+  import { rankAt } from '$lib/utils/card'
   import { timer } from '$lib/utils/timer'
+  import { ChevronRight, LayoutGrid } from '@lucide/svelte'
   import Shelf from './Shelf.svelte'
   import Poster from './Poster.svelte'
   interface Props {
-    catalog: Pick<Catalog, 'title' | 'url'>
+    catalog: CatalogView
     /** Id of a title to leave out. */
     without?: string
     onload?: (metas: Meta[]) => void
@@ -34,8 +37,10 @@
   const uid = $props.id()
   let shelf = $state<HTMLElement>()
   let metas = $state.raw<Meta[]>()
+  let more = $state(false) // the grid has titles the row does not
   let failed = $state(false)
   const NEIGHBOURS = 2
+  const SHOWN = 15 // the rest is in the grid
   const PLACEHOLDERS = 9
   // TV: every poster present slows navigation down, they arrive one by one ahead of the selection.
   const AHEAD = 12
@@ -66,10 +71,14 @@
     })
   })
 
+  const open = () => push('catalog', { catalog })
+
   async function load() {
     failed = false
     try {
-      metas = (await fetchCatalog(catalog.url)).filter((m) => m.id !== without)
+      const all = (await fetchCatalog(catalog.url)).filter((m) => m.id !== without)
+      metas = all.slice(0, SHOWN)
+      more = all.length > SHOWN || (!!catalog.page && all.length > 0)
       await tick()
       focusIfLost()
       onload?.(metas)
@@ -96,7 +105,12 @@
 
 {#if !(hideEmpty && metas?.length === 0)}
   <section {@attach near} class={size} data-snap={snap} data-block-exit="left right">
-    <h2 class="px-(--gutter) text-lg font-bold">{catalog.title}</h2>
+    <!-- For the mouse and the fingers: the remote would stop on it between two rows (tabindex -1), it has the last card instead. -->
+    <h2 class="px-(--gutter) text-lg font-bold">
+      <button tabindex="-1" class="group/title flex cursor-pointer items-center gap-1 outline-none" title={t('See all')} onclick={open}
+        >{catalog.title}<ChevronRight class="size-5 opacity-50 transition-transform group-hover/title:translate-x-1" /></button
+      >
+    </h2>
     <Shelf bind:el={shelf}>
       {#if failed}
         <button id="{uid}-retry" class="btn mt-20" onclick={load}>{t('Loading failed, try again')}</button>
@@ -106,12 +120,19 @@
             {meta}
             {i}
             uid="{uid}-{i}"
+            rank={rankAt(i, catalog.ranked)}
             near={Math.abs(i - at) <= NEIGHBOURS}
             onselect={() => select(i)}
             active={spot === undefined ? undefined : i === spot}
             gauge={i === spot ? gauge : undefined}
             onactive={() => spot !== undefined && (spot = i)}
           />{:else}<p class="text-white/60">{t('Nothing here.')}</p>{/each}
+        {#if more && limit >= metas.length}<button
+            id="{uid}-all"
+            class="tile card flex shrink-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-box border border-white/10 bg-base-200 font-semibold"
+            aria-label="{t('See all')}, {catalog.title}"
+            onclick={open}><LayoutGrid class="size-8 opacity-70" />{t('See all')}</button
+          >{/if}
       {:else}
         {#each { length: PLACEHOLDERS }}<div class="skeleton aspect-2/3 w-36 shrink-0"></div>{/each}
       {/if}

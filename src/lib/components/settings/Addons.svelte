@@ -7,6 +7,7 @@
   import { app, toast } from '$lib/state/app.svelte'
   import { closeFirst } from '$lib/state/navigation'
   import type { Addon } from '$lib/types'
+  import { brings } from '$lib/utils/protocol'
   import { keyboardOnDemand } from '$lib/utils/remote'
   import Knob from './Knob.svelte'
 
@@ -41,7 +42,7 @@
   )
 </script>
 
-<ul class="shrink-0 overflow-hidden rounded-box border border-white/10 bg-base-200">
+<ul class="rows shrink-0 overflow-hidden rounded-box border border-white/10 bg-base-200">
   {#each app.addons as a, i (a.base)}
     {const name = $derived(a.manifest?.name ?? a.base)}
     {const open = $derived(opened === a.base)}
@@ -49,7 +50,7 @@
       <div class="flex items-center gap-2">
         <button
           id="addon-{i}"
-          class="btn btn-ghost h-auto min-w-0 flex-1 flex-nowrap justify-between gap-3 rounded-box px-3 py-2 text-left"
+          class="plain flex min-w-0 flex-1 items-center justify-between gap-3 px-3 py-2"
           aria-expanded={open}
           onclick={() => {
             opened = open ? null : a.base
@@ -59,7 +60,9 @@
           <span class="min-w-0 {a.off ? 'opacity-50' : ''}">
             <span class="block truncate font-semibold">{name}</span>
             <span class="block truncate text-sm font-normal opacity-60"
-              >{a.off ? t('Disabled') : (a.manifest?.description ?? t('Unreachable for now'))}</span
+              >{[a.off && t('Disabled'), ...(a.manifest ? brings(a.manifest) : [!a.off && t('Unreachable for now')])]
+                .filter(Boolean)
+                .join(' · ')}</span
             >
           </span>
           <ChevronDown class="size-5 shrink-0 opacity-60 {open ? 'rotate-180' : ''}" />
@@ -69,7 +72,7 @@
           role="switch"
           aria-checked={!a.off}
           aria-label={t('Enable {name}', { name })}
-          class="btn btn-ghost h-12 px-3"
+          class="plain flex h-12 items-center rounded-xl px-3 focus:bg-white/20"
           onclick={() => updateAddon(a.base, { off: !a.off })}><Knob on={!a.off} /></button
         >
       </div>
@@ -78,7 +81,7 @@
           {#if a.manifest?.description}<p class="line-clamp-4 text-sm text-white/60">{a.manifest.description}</p>{/if}
           {#if a.manifest?.behaviorHints?.configurable}
             {#if platform.phoneSetup}
-              <p class="text-sm">{t('To change its settings, use your phone: Phone section, on the left.')}</p>
+              <p class="text-sm">{t('To change its settings, use your phone: Settings, Phone.')}</p>
             {:else}
               <a
                 id="addon-configure"

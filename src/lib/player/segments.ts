@@ -28,14 +28,13 @@ export function mergeSegments(chapters: Chapter[], online: Segment[]) {
   return [...own, ...online.filter((s) => !own.some((o) => o.type === s.type))]
 }
 
-const END_CREDITS = 30 // seconds
 const LONG_ENOUGH = 120
 
-// Series without a mark for the credits: they are assumed to fill the last seconds, so that the next episode is offered.
-export const withEndCredits = (segments: Segment[], dur: number): Segment[] =>
+// Series without a mark for the credits: they are assumed to fill the last `length` seconds, so that the next episode is offered.
+export const withEndCredits = (segments: Segment[], dur: number, length: number): Segment[] =>
   dur <= LONG_ENOUGH || segments.some((s) => s.type === 'credits')
     ? segments
-    : [...segments, { type: 'credits', start: dur - END_CREDITS, end: null }]
+    : [...segments, { type: 'credits', start: dur - length, end: null }]
 
 const MIN_GAP = 15 // shorter gaps stay without a name
 const SAME_CUT = 0.5 // cuts closer than this are the same one

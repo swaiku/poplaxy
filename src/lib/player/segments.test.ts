@@ -62,8 +62,8 @@ test('timeline: the gaps between marks get a name', () => {
 
 test('series without a mark for the credits: the end is offered', () => {
   const intro: Segment = { type: 'intro', start: 5, end: 60 }
-  assert.deepEqual(withEndCredits([intro], 1000), [intro, { type: 'credits', start: 970, end: null }])
+  assert.deepEqual(withEndCredits([intro], 1000, 30), [intro, { type: 'credits', start: 970, end: null }])
   const credits: Segment = { type: 'credits', start: 900, end: null }
-  assert.deepEqual(withEndCredits([credits], 1000), [credits])
-  assert.deepEqual(withEndCredits([], 60), [])
+  assert.deepEqual(withEndCredits([credits], 1000, 30), [credits])
+  assert.deepEqual(withEndCredits([], 60, 30), [])
 })

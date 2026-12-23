@@ -2,6 +2,7 @@
   import { t } from '$lib/i18n'
   import type { PageProps, StreamResult } from '$lib/types'
   import { tick, untrack } from 'svelte'
+  import VoiceBadges from '$lib/components/VoiceBadges.svelte'
   import Backdrop from '$lib/components/Backdrop.svelte'
   import { app } from '$lib/state/app.svelte'
   import { play } from '$lib/state/playback'
@@ -38,12 +39,13 @@
           class="tile enter relative shrink-0 overflow-hidden cursor-pointer rounded-box border border-white/10 bg-base-200 p-4 text-left"
           onclick={() => play($state.snapshot(meta), $state.snapshot(video), s)}
         >
-          <span class="flex items-center gap-2 font-semibold"
+          <span class="flex flex-wrap items-center gap-2 font-semibold"
             >{s.name ?? 'Source'}<span class="badge badge-sm">{s.addon}</span>{#each describe(s).tags as tag (tag)}<span
                 class="badge badge-sm border-white/20 bg-white/10 text-white">{tag}</span
-              >{/each}{#if s === chosen}<span class="badge badge-sm badge-accent">{t('Chosen by “Play”')}</span>{/if}</span
+              >{/each}<VoiceBadges stream={s} />{#if s === chosen}<span class="badge badge-sm badge-accent">{t('Chosen by “Play”')}</span
+              >{/if}</span
           >
-          <span class="line-clamp-3 text-sm whitespace-pre-line text-white/60">{s.title ?? s.description ?? ''}</span>
+          <span class="block text-sm wrap-anywhere whitespace-pre-line text-white/60">{s.title ?? s.description ?? ''}</span>
         </button>
       {:else}
         <p>

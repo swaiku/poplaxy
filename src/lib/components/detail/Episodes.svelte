@@ -1,32 +1,37 @@
 <script lang="ts">
-  import { Play } from '@lucide/svelte'
+  import { Check, Play } from '@lucide/svelte'
   import { tick, untrack } from 'svelte'
   import Shelf from '$lib/components/Shelf.svelte'
   import { t } from '$lib/i18n'
   import type { Episode, Video } from '$lib/types'
-  import { episodeNumber, toVideo } from '$lib/utils/progress'
+  import { app } from '$lib/state/app.svelte'
+  import { episodeNumber, isSeen, toVideo } from '$lib/utils/progress'
 
   interface Props {
     /** In order. */
     episodes: Episode[]
+    /** Id of the episode to resume. */
+    current?: string
     /** What "Play" starts. */
     target?: Video
     /** Season to open first. */
     first?: number
     onselect: (video: Video) => void
+    /** Season shown. */
+    season?: number
   }
-  let { episodes, target, first, onselect }: Props = $props()
+  let { episodes, current, target, first, onselect, season = $bindable() }: Props = $props()
   const uid = $props.id()
 
   const seasons = $derived([...new Set(episodes.map((v) => v.season))])
-  let season = $state(untrack(() => first ?? seasons[0]))
+  untrack(() => (season ??= first ?? seasons[0]))
   let episodesEl = $state<HTMLElement>()
 
-  async function show(s: number) {
-    season = s
-    await tick()
-    episodesEl?.scrollTo({ left: 0 })
-  }
+  // It may also change from the watch order.
+  $effect(() => {
+    void season
+    tick().then(() => episodesEl?.scrollTo({ left: 0 }))
+  })
 </script>
 
 <section class="shrink-0" data-block-exit="left right">
@@ -36,7 +41,7 @@
         id="{uid}-season-{s}"
         class="btn btn-sm {s === season ? 'btn-primary' : ''}"
         aria-pressed={s === season}
-        onclick={() => show(s)}>{t('Season {season}', { season: s })}</button
+        onclick={() => (season = s)}>{t('Season {season}', { season: s })}</button
       >
     {/each}
   </Shelf>
@@ -44,11 +49,13 @@
 <section class="shrink-0" data-block-exit="left right">
   <Shelf bind:el={episodesEl}>
     {#each episodes.filter((v) => v.season === season) as v, i (v.id)}
+      {const seen = $derived(isSeen(v.id, episodes, app.seen, current))}
       <div class="enter w-64 shrink-0" style:--i={Math.min(i, 9)}>
         <button
           id="ep-{v.id}"
           class="tile relative block aspect-video w-full cursor-pointer overflow-hidden rounded-box bg-base-300"
-          aria-label={t('Episode {episode}, {name}', { episode: episodeNumber(v), name: v.name ?? v.title ?? '' })}
+          aria-label={t('Episode {episode}, {name}', { episode: episodeNumber(v), name: v.name ?? v.title ?? '' }) +
+            (seen ? `, ${t('Watched')}` : '')}
           aria-pressed={v.id === target?.id}
           onclick={() => onselect(toVideo(v))}
         >
@@ -57,9 +64,12 @@
               alt=""
               loading="lazy"
               decoding="async"
-              class="size-full object-cover"
+              class="size-full object-cover {app.prefs.blurUnseen && !seen ? 'scale-110 blur-lg' : ''}"
               onerror={(e) => e.currentTarget.remove()}
             />{/if}
+          {#if seen}<span class="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-black/80"
+              ><Check class="size-4" /></span
+            >{/if}
           {#if v.id === target?.id}<span class="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-accent"
               ><Play class="size-3 fill-current" /></span
             >{/if}

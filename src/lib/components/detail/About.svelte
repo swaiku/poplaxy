@@ -2,10 +2,18 @@
   // People and facts, below the first screen of a details page.
   import { locale, t } from '$lib/i18n'
   import { push } from '$lib/state/navigation'
-  import type { Meta } from '$lib/types'
+  import type { Meta, Ratings } from '$lib/types'
   import { seasonOrder } from '$lib/utils/progress'
+  import Score from '../Score.svelte'
 
-  let { meta }: { meta: Meta } = $props()
+  interface Props {
+    meta: Meta
+    ratings?: Ratings
+    tagline?: string
+    /** The actors are shown with their photo, below. */
+    faces?: boolean
+  }
+  let { meta, ratings = {}, tagline, faces }: Props = $props()
   const isSeries = $derived(meta.type === 'series')
   const episodes = $derived(seasonOrder(meta.videos ?? []))
   const seasons = $derived(new Set(episodes.map((v) => v.season)).size)
@@ -16,7 +24,7 @@
     [
       { role: 'director', label: t('Directed by'), names: list(meta.director) },
       { role: 'writer', label: t('Written by'), names: list(meta.writer) },
-      { role: 'cast', label: t('Cast'), names: list(meta.cast) },
+      { role: 'cast', label: t('Cast'), names: faces ? [] : list(meta.cast) },
     ].filter((x) => x.names.length),
   )
   const facts = $derived(
@@ -37,8 +45,16 @@
 <section class="flex gap-12 px-(--gutter) pt-20 narrow:flex-col narrow:gap-6" aria-labelledby="about-{meta.id}">
   <div class="flex min-w-0 flex-1 flex-col gap-5">
     <h2 id="about-{meta.id}" class="text-lg font-bold">{t('About')}</h2>
+    {#if tagline}<p class="max-w-3xl text-lg text-white/60 italic">{tagline}</p>{/if}
     <!-- At the top of the page, the description is cut to three lines. -->
     {#if (meta.description?.length ?? 0) > CUT}<p class="max-w-3xl text-white/80">{meta.description}</p>{/if}
+    {#if ratings.trakt || ratings.tmdb || ratings.rogerebert}
+      <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {#if ratings.trakt}<Score name="Trakt" value="{ratings.trakt} %" />{/if}
+        {#if ratings.tmdb}<Score name="TMDB" value="{ratings.tmdb} %" />{/if}
+        {#if ratings.rogerebert}<Score name="RogerEbert" value="{ratings.rogerebert}/4" />{/if}
+      </p>
+    {/if}
     {#each people as { role, label, names } (role)}
       <div>
         <h3 class="mb-2 text-sm text-white/60">{label}</h3>

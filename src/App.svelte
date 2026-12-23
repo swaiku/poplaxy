@@ -16,6 +16,9 @@
   import Home from './pages/Home.svelte'
   import Search from './pages/Search.svelte'
   import Settings from './pages/Settings.svelte'
+  import Profiles from './pages/Profiles.svelte'
+  import Welcome from './pages/Welcome.svelte'
+  import Catalog from './pages/Catalog.svelte'
   import Genre from './pages/Genre.svelte'
   import Detail from './pages/Detail.svelte'
   import Sources from './pages/Sources.svelte'
@@ -24,7 +27,10 @@
     home: Home,
     search: Search,
     settings: Settings,
+    profiles: Profiles,
+    welcome: Welcome,
     genre: Genre,
+    catalog: Catalog,
     detail: Detail,
     sources: Sources,
     player: Player,
@@ -40,6 +46,7 @@
 
   // Before painting: the menu changes side without a jump.
   $effect.pre(() => void document.documentElement.classList.toggle('side', !phone && app.prefs.menu === 'side'))
+  $effect.pre(() => document.documentElement.style.setProperty('--zoom', String(app.prefs.zoom)))
 
   // The pages below stay mounted: going back is instant and finds its place again.
   const top = $derived(app.stack.at(-1)!)
@@ -64,8 +71,9 @@
 
 {#each app.stack as entry, i (entry)}
   {const Page = $derived(pages[entry.page])}
+  {const menu = $derived(i === 0 && entry.page !== 'welcome' && entry.page !== 'profiles')}
   <main
-    class="absolute inset-0 overflow-clip phone:static phone:overflow-visible {i === 0 ? 'side:left-(--side) side:overflow-visible' : ''}"
+    class="absolute inset-0 overflow-clip phone:static phone:overflow-visible {menu ? 'side:left-(--side) side:overflow-visible' : ''}"
     inert={i !== app.stack.length - 1}
   >
     {#if phone && !app.known}
@@ -82,7 +90,7 @@
             {t('TV unreachable, trying again… Your last change may not have gone through.')}
           </p>{/if}
       </header>
-    {:else if i === 0}<Nav />{:else}
+    {:else if menu}<Nav />{:else if i}
       <button
         id="back-{i}"
         class="chrome icon surface vt-chrome fixed top-3 left-3 z-40"
