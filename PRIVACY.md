@@ -1,0 +1,24 @@
+# Privacy
+
+Poplaxy has no account, no server of its own, no ads and no telemetry. Settings, keys, progress and lists are stored on your device, and the Android app is left out of the system backups.
+
+To show and play something, the app contacts the services below. Like any website, each one sees your IP address, and its own privacy policy applies.
+
+| Service | When | What it receives |
+| --- | --- | --- |
+| Cinemeta and its pictures (metahub.space) | On, can be turned off | Titles opened, searches |
+| WatchHub | On, can be turned off | Title whose page is open |
+| Anime Kitsu | On, goes with the Anime tab | Anime opened, searches |
+| OpenSubtitles, Trailers | **Off** until you turn them on. Contacted once for their name | Title played, or whose page is open |
+| Free movies (archive.org, mux.dev, unified-streaming.com) | **Off** until you turn it on | Movie played |
+| Addons you install | Until you turn them off | Titles opened, searches. The address of an addon may hold your personal settings |
+| Wikidata | Page of a title, without an MDBList key | IMDb id of the title |
+| AniList, ARM | Anime tab, page of an anime | Id of the anime |
+| TheIntroDB | During playback, when "skip" is on in the settings | IMDb id, episode and duration |
+| TMDB | Only with your key | Your key, titles opened, genres browsed |
+| MDBList | Only with your key | Your key, titles opened |
+| YouTube and streaming platforms | When you open a trailer or a title there | Handled by their own app or website |
+
+**Settings from a phone (Android TV).** Opening Settings, Phone starts a small server on the TV, for the local network only, until the app is closed. It is protected by the code of the QR shown on screen, but it uses plain http: do this on a network you trust.
+
+**Remove everything.** Uninstall the app, with its data. For the AppImage, also delete `~/.local/share/poplaxy` and `~/.cache/poplaxy`.

@@ -4,8 +4,8 @@ The interface never plays a video itself. It sends commands to an engine and sho
 
 | Engine | Used by | Code |
 | --- | --- | --- |
-| mpv | Linux app | `linux/src/main.rs` (`player` commands), `linux/src/mpv.rs` (state) |
-| Media3 | Android TV app | `android/app/src/main/java/app/poplaxy/tv/Player.kt` |
+| mpv | Linux app | `linux/src/player.rs` (commands), `linux/src/mpv.rs` (state) |
+| Media3 | Android TV app | `android/app/src/main/java/ch/jrmy/poplaxy/NativePlayer.kt` |
 | `<video>` and hls.js | Browser | `src/lib/player/web.ts` |
 
 The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/lib/player/engine.svelte.ts` picks the engine.
@@ -45,7 +45,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 ## Adding a command
 
 1. Add it to `Commands` in `src/lib/types.ts`. The type checker then points at `web.ts`.
-2. Handle it in `src/lib/player/web.ts`, in `player_command` of `linux/src/main.rs` and in `Player.kt`. The native engines ignore commands they do not know, and nothing checks them for you.
+2. Handle it in `src/lib/player/web.ts`, in `command` of `linux/src/player.rs` and in `NativePlayer.kt`. The native engines ignore commands they do not know, and nothing checks them for you.
 3. If an engine cannot do it, add a capability to `src/lib/platform.ts` and hide the control where it is false.
 4. Add a line to the table above.
 

@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(bun fmt:*)", "Bash(bun lint:*)", "Bash(bun run check)", "Bash(bun run build)", "Bash(bun test:*)"],
+    "deny": ["Read(**/*.jks)", "Read(**/*.keystore)"]
+  }
+}

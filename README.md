@@ -1,84 +1,169 @@
-# Poplaxy
+![Poplaxy: find a movie, watch it where it is](docs/images/banner.webp)
 
-Movie and series player for Android TV, Linux and the web, compatible with Stremio addons.
+<p align="center">
+  <strong>A fast, modern movie and series player for Android TV, Linux and the web</strong>
+</p>
 
-It comes without any content: what you can watch depends on the addons you install. Poplaxy is not affiliated with Stremio, IMDb, Rotten Tomatoes or Metacritic.
+<p align="center">
+  <a href="https://github.com/swaiku/poplaxy/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/release/swaiku/poplaxy.svg?variant=outline&amp;mode=dark"><img alt="Latest version" src="https://shieldcn.dev/github/release/swaiku/poplaxy.svg?variant=outline&amp;mode=light"></picture></a>
+  <a href="https://github.com/swaiku/poplaxy/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/swaiku/poplaxy.svg?variant=outline&amp;workflow=ci.yml&amp;branch=develop&amp;mode=dark"><img alt="CI" src="https://shieldcn.dev/github/ci/swaiku/poplaxy.svg?variant=outline&amp;workflow=ci.yml&amp;branch=develop&amp;mode=light"></picture></a>
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/license-GPL--3.0--or--later.svg?variant=outline&amp;logo=gnu&amp;mode=dark"><img alt="License: GPL-3.0-or-later" src="https://shieldcn.dev/badge/license-GPL--3.0--or--later.svg?variant=outline&amp;logo=gnu&amp;mode=light"></picture></a>
+  <a href="https://gitmoji.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/commits-gitmoji.svg?variant=outline&amp;logo=git&amp;logoColor=f05032&amp;mode=dark"><img alt="Commits: gitmoji" src="https://shieldcn.dev/badge/commits-gitmoji.svg?variant=outline&amp;logo=git&amp;logoColor=f05032&amp;mode=light"></picture></a>
+</p>
 
-## Getting started
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="PRIVACY.md">Privacy</a>
+</p>
 
-[Bun](https://bun.com) 1.5 or later is required.
+---
 
-```sh
-bun install
-bun run dev             # web version, on http://localhost:5173
-```
+Search a title, then open it on the streaming platform that has it, or play it right in the app. Poplaxy is made for a remote and a couch first, and feels at home on a desktop.
 
-| Command | What it does |
+> [!IMPORTANT]
+> Poplaxy comes without any content, and does not host, provide or index any. What can be played depends on the addons you install yourself: only use sources you have the right to watch.
+
+## Why Poplaxy
+
+I wanted an Android TV app that is quick, looks modern, and makes it easy to find a movie, whether it then plays on a streaming platform or in the app itself.
+
+[Stremio](https://www.stremio.com) is a wonderful project, and its open addon protocol is what makes Poplaxy possible. I missed some finesse and visual polish in it, so I built the alternative I wanted to use every evening.
+
+## Screenshots
+
+![Home page, with a featured movie and a row of posters](docs/images/home.webp)
+
+| | |
 | --- | --- |
-| `bun run dev` | Web version with live reload |
-| `bun run web` | The same, built, on http://localhost:4173 |
-| `bun run build` | `dist/`, for a static host |
-| `bun run linux` | Builds, installs and starts the Linux app |
-| `bun run linux:package` | `release/Poplaxy.flatpak` |
-| `bun run android` | APK in `android/app/build/outputs/apk/release/` |
-| `bun run check` | Types, Svelte files included (needs Node) |
-| `bun test`, `bun lint`, `bun fmt` | Tests, linter, formatter |
+| ![Page of a title](docs/images/detail.webp) | ![Player](docs/images/player.webp) |
 
-### Linux
+<sub>Pictures from the open movies <a href="https://peach.blender.org">Big Buck Bunny</a>, <a href="https://mango.blender.org">Tears of Steel</a>, <a href="https://orange.blender.org">Elephants Dream</a> and <a href="https://durian.blender.org">Sintel</a>, © Blender Foundation, Creative Commons Attribution.</sub>
+
+## Features
+
+- **Made for the remote.** Everything can be reached with four arrows and OK, at a steady pace on a TV chip.
+- **Straight to your platforms.** Open a title in Netflix, Prime Video, Crunchyroll and others, in their own app on Android TV.
+- **Compatible with Stremio addons.** Catalogs, sources and subtitles, each one switched on or off in a press.
+- **A real player.** mpv on Linux and Media3 on Android TV: MKV, 4K and surround sound, where the device allows it.
+- **Audio and subtitles that follow you.** Set your languages once, in order. Subtitles have their own size, color and position.
+- **Skips and next episodes.** Intros, recaps and credits, then the next episode counts down.
+- **Profiles.** Each person has their own progress, lists and languages, and guests leave no trace.
+- **Anime.** Its own tab, with the watch order and the date of the next episode.
+- **Set up from a phone.** Scan a code on the TV, and type on a real keyboard.
+- **No account, no ads, no tracking.** What you watch stays on your device. [See what is sent to whom](PRIVACY.md).
+- **English and French.**
+
+## Install
+
+Everything is on the [releases page](https://github.com/swaiku/poplaxy/releases/latest).
+
+| Platform | File | How |
+| --- | --- | --- |
+| **Android TV** 7 or later | `Poplaxy-android-tv.apk` | Send it to the TV, or `adb install -r Poplaxy-android-tv.apk` |
+| **Linux**, Flatpak | `Poplaxy-x86_64.flatpak` | `flatpak install Poplaxy-x86_64.flatpak` |
+| **Linux**, AppImage | `Poplaxy-x86_64.AppImage` | `chmod +x`, then open it |
+
+On a computer plugged into a TV, start it with `--tv`: full screen, and sized for a couch.
+
+The files come with their SHA-256 sums, and a proof that they were built from this repository: `gh attestation verify FILE --repo swaiku/poplaxy`.
+
+### Keyboard
+
+| Key | Action |
+| --- | --- |
+| Arrows, <kbd>Enter</kbd>, <kbd>Esc</kbd> | Move, open, go back |
+| <kbd>Space</kbd> · <kbd>M</kbd> · <kbd>C</kbd> · <kbd>F</kbd> | Pause · mute · subtitles · full screen |
+| <kbd>←</kbd> <kbd>→</kbd> | 10 s back or forward, 3 s with <kbd>Shift</kbd> |
+| <kbd>+</kbd> <kbd>-</kbd>, wheel | Volume |
+
+## Built with
+
+**Interface**
+
+<p>
+  <a href="https://svelte.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Svelte.svg?variant=outline&amp;logo=svelte&amp;logoColor=ff3e00&amp;mode=dark"><img alt="Svelte" src="https://shieldcn.dev/badge/-Svelte.svg?variant=outline&amp;logo=svelte&amp;logoColor=ff3e00&amp;mode=light"></picture></a>
+  <a href="https://www.typescriptlang.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-TypeScript.svg?variant=outline&amp;logo=typescript&amp;logoColor=3178c6&amp;mode=dark"><img alt="TypeScript" src="https://shieldcn.dev/badge/-TypeScript.svg?variant=outline&amp;logo=typescript&amp;logoColor=3178c6&amp;mode=light"></picture></a>
+  <a href="https://tailwindcss.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Tailwind_CSS.svg?variant=outline&amp;logo=tailwindcss&amp;logoColor=06b6d4&amp;mode=dark"><img alt="Tailwind CSS" src="https://shieldcn.dev/badge/-Tailwind_CSS.svg?variant=outline&amp;logo=tailwindcss&amp;logoColor=06b6d4&amp;mode=light"></picture></a>
+  <a href="https://daisyui.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-daisyUI.svg?variant=outline&amp;logo=daisyui&amp;logoColor=1ad1a5&amp;mode=dark"><img alt="daisyUI" src="https://shieldcn.dev/badge/-daisyUI.svg?variant=outline&amp;logo=daisyui&amp;logoColor=1ad1a5&amp;mode=light"></picture></a>
+  <a href="https://vite.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Vite.svg?variant=outline&amp;logo=vite&amp;logoColor=9135ff&amp;mode=dark"><img alt="Vite" src="https://shieldcn.dev/badge/-Vite.svg?variant=outline&amp;logo=vite&amp;logoColor=9135ff&amp;mode=light"></picture></a>
+</p>
+
+**Android TV**
+
+<p>
+  <a href="https://kotlinlang.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Kotlin.svg?variant=outline&amp;logo=kotlin&amp;logoColor=7f52ff&amp;mode=dark"><img alt="Kotlin" src="https://shieldcn.dev/badge/-Kotlin.svg?variant=outline&amp;logo=kotlin&amp;logoColor=7f52ff&amp;mode=light"></picture></a>
+  <a href="https://github.com/androidx/media"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Media3.svg?variant=outline&amp;logo=android&amp;logoColor=34a853&amp;mode=dark"><img alt="Media3" src="https://shieldcn.dev/badge/-Media3.svg?variant=outline&amp;logo=android&amp;logoColor=34a853&amp;mode=light"></picture></a>
+</p>
+
+**Linux**
+
+<p>
+  <a href="https://www.rust-lang.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Rust.svg?variant=outline&amp;logo=rust&amp;mode=dark"><img alt="Rust" src="https://shieldcn.dev/badge/-Rust.svg?variant=outline&amp;logo=rust&amp;mode=light"></picture></a>
+  <a href="https://gtk.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-GTK.svg?variant=outline&amp;logo=gtk&amp;logoColor=7fe719&amp;mode=dark"><img alt="GTK" src="https://shieldcn.dev/badge/-GTK.svg?variant=outline&amp;logo=gtk&amp;logoColor=7fe719&amp;mode=light"></picture></a>
+  <a href="https://webkitgtk.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-WebKitGTK.svg?variant=outline&amp;logo=false&amp;mode=dark"><img alt="WebKitGTK" src="https://shieldcn.dev/badge/-WebKitGTK.svg?variant=outline&amp;logo=false&amp;mode=light"></picture></a>
+  <a href="https://mpv.io"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-mpv.svg?variant=outline&amp;logo=mpv&amp;logoColor=a03fa0&amp;mode=dark"><img alt="mpv" src="https://shieldcn.dev/badge/-mpv.svg?variant=outline&amp;logo=mpv&amp;logoColor=a03fa0&amp;mode=light"></picture></a>
+  <a href="https://flatpak.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Flatpak.svg?variant=outline&amp;logo=flatpak&amp;logoColor=4a90d9&amp;mode=dark"><img alt="Flatpak" src="https://shieldcn.dev/badge/-Flatpak.svg?variant=outline&amp;logo=flatpak&amp;logoColor=4a90d9&amp;mode=light"></picture></a>
+  <a href="https://appimage.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-AppImage.svg?variant=outline&amp;logo=appimage&amp;logoColor=739fb9&amp;mode=dark"><img alt="AppImage" src="https://shieldcn.dev/badge/-AppImage.svg?variant=outline&amp;logo=appimage&amp;logoColor=739fb9&amp;mode=light"></picture></a>
+</p>
+
+**Tools**
+
+<p>
+  <a href="https://bun.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Bun.svg?variant=outline&amp;logo=bun&amp;mode=dark"><img alt="Bun" src="https://shieldcn.dev/badge/-Bun.svg?variant=outline&amp;logo=bun&amp;mode=light"></picture></a>
+  <a href="https://lefthook.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Lefthook.svg?variant=outline&amp;logo=lefthook&amp;logoColor=ff1e1e&amp;mode=dark"><img alt="Lefthook" src="https://shieldcn.dev/badge/-Lefthook.svg?variant=outline&amp;logo=lefthook&amp;logoColor=ff1e1e&amp;mode=light"></picture></a>
+  <a href="https://git-cliff.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-git--cliff.svg?variant=outline&amp;logo=false&amp;mode=dark"><img alt="git-cliff" src="https://shieldcn.dev/badge/-git--cliff.svg?variant=outline&amp;logo=false&amp;mode=light"></picture></a>
+  <a href="https://github.com/features/actions"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-GitHub_Actions.svg?variant=outline&amp;logo=githubactions&amp;logoColor=2088ff&amp;mode=dark"><img alt="GitHub Actions" src="https://shieldcn.dev/badge/-GitHub_Actions.svg?variant=outline&amp;logo=githubactions&amp;logoColor=2088ff&amp;mode=light"></picture></a>
+</p>
+
+One interface is shared by every platform and laid, transparent, over a native player. [How it works](docs/architecture.md).
+
+## Roadmap
+
+No dates, and the order may change. Vote with 👍 on the [issues](https://github.com/swaiku/poplaxy/issues), or [suggest something](https://github.com/swaiku/poplaxy/issues/new/choose).
+
+**More screens**
+
+- [ ] Android phones and tablets
+- [ ] Windows
+- [ ] Other TV systems: webOS, Tizen
+- [ ] macOS, iOS and tvOS, if it turns out to be possible
+
+**More to watch**
+
+- [ ] Live TV and video on demand from your own IPTV subscription: M3U and Xtream Codes, TV guide (XMLTV), favorites, catch-up
+- [ ] Your own library, from Jellyfin or a local folder
+
+**More comfort**
+
+- [ ] Progress and lists synced with Trakt, Simkl or AniList
+- [ ] Back up the settings and move them to another device
+- [ ] Tell when a followed series has a new episode
+- [ ] Picture in picture, and casting to another screen
+- [ ] More languages
+
+## Development
+
+[Bun](https://bun.com) 1.5 or later is all the web version needs.
 
 ```sh
-flatpak install flathub org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.rust-stable//26.08 org.flatpak.Builder
-bun run linux
-flatpak run app.poplaxy.Poplaxy --tv   # full screen, sized for a couch
+git clone https://github.com/swaiku/poplaxy.git
+cd poplaxy
+bun install
+bun run dev # http://localhost:5173
 ```
 
-### Android TV
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the native apps and send a change. Coding agents start from [AGENTS.md](AGENTS.md).
 
-```sh
-export JAVA_HOME=~/.local/share/jdk ANDROID_HOME=~/Android/Sdk
-bun run android
-adb connect TV_ADDRESS && adb install -r android/app/build/outputs/apk/release/app-release.apk
-```
+## Thanks
 
-## Project structure
+To [Stremio](https://github.com/Stremio) for the addon protocol, and to [TMDB](https://www.themoviedb.org), [MDBList](https://mdblist.com), [AniList](https://anilist.co), [Kitsu](https://kitsu.app), [Wikidata](https://www.wikidata.org), [TheIntroDB](https://theintrodb.org) and [ARM](https://arm.haglund.dev) for their data. Settings, About lists every component with its version and license.
 
-```
-src/
-  App.svelte, main.ts, app.css    entry point and theme
-  assets/                         logo.svg (full), mark.svg (galaxy alone), icon.svg
-  pages/                          one component per screen
-  lib/                            imported as $lib
-    platform.ts                   what each platform can do, the only place that knows about them
-    components/                   shared components
-    state/                        app state: settings, addons, catalog, navigation, playback
-    player/                       player contract, browser engine, sources, timeline
-    utils/                        addon protocol, remote control, search, progress, sounds
-    i18n/                         texts of the interface
-    types.ts
-linux/                            Rust, GTK4, WebKitGTK and libmpv, shipped as a Flatpak
-android/                          Kotlin, WebView and Media3
-public/libre/                     small addon with free movies, to try playback
-```
+This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Poplaxy is not affiliated with Stremio, IMDb, Rotten Tomatoes, Metacritic, Netflix or any other service named here. Their names and logos belong to their owners.
 
-## How it works
+## License
 
-- **One interface, three engines.** Svelte, Tailwind and daisyUI draw the same interface everywhere. `src/pages/Player.svelte` sends commands to the native engine (`linux/src/mpv.rs` or `Player.kt`), or to `src/lib/player/web.ts` in a browser. The video plays below the transparent interface.
-- **Web formats.** A browser only plays HLS and common MP4 files: no MKV, AC3 or DTS. The web version is meant for development and as a demo; the apps play everything.
-- **Remote control.** Navigation uses `@bbc/tv-lrud-spatial`.
-- **Intros and credits.** Chapters of the file, otherwise [TheIntroDB](https://theintrodb.org), which receives the title being watched.
-- **Ratings.** IMDb from the catalog addon, Rotten Tomatoes and Metacritic from [Wikidata](https://query.wikidata.org), which receives the title whose page is open.
-- **MDBList.** With a key given in Settings, Integrations, the ratings of a title, its saga, similar titles and more lists come from [MDBList](https://mdblist.com), and Wikidata is no longer asked for ratings.
-- **TMDB.** Once a key is given in Settings, Integrations, the page of a title asks [TMDB](https://www.themoviedb.org) for its actors, its texts and the other movies of its saga, and an actor opens the titles they played in. Its catalogs and genres, in the language of the app, then replace those of Cinemeta, which still gives the episodes, the IMDb ratings and the search. Poplaxy uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
-- **Anime.** The Anime tab, the state of a title, its characters and its watch order come from [AniList](https://anilist.co), without a key. [ARM](https://arm.haglund.dev) turns its ids into those of IMDb and Kitsu. Both receive the anime whose page is open, never the other titles. With the Anime Kitsu addon, specials and OVAs can be opened too.
-- **Streaming platforms.** [WatchHub](https://watchhub.strem.io), the addon of Stremio, receives the title whose page is open and gives its pages on Netflix, Prime Video and others. For the anime without an IMDb id, the links come from AniList. They open in the browser, or in the app of the platform on Android TV.
-- **Settings from a phone (Android TV).** Settings, Phone shows a QR code. The TV then serves the interface on the local network (`PhoneServer.kt`), over http and protected by the code, until the app is closed.
-- **Profiles.** There is always one, and one for guests, of which nothing is kept. Each person has their own progress, lists, languages, menu and catalogs, under keys that end with `@id`; the first one keeps those used without profiles (`src/lib/utils/profiles.ts`).
-- **Languages.** The interface follows the language of the device, unless another one is chosen in the settings. The English text is the key; translations live in `src/lib/i18n/`.
-- **Icons.** `linux/icon.png` and the images in `android/app/src/main/res/drawable-nodpi/` are exports of the SVG files in `src/assets/`.
-- **Subtitle preview.** The two pictures come from [Sintel](https://durian.blender.org), © Blender Foundation, CC BY 3.0.
-
-The commands between the interface and the three players are described in [docs/player-contract.md](docs/player-contract.md).
-
-## Keys
-
-Arrows, Enter, Escape to go back, F11 for full screen. During playback: Space to pause, M to mute, C for subtitles, F for full screen, wheel or + and - for the volume, left and right for 10 s (a setting), or 3 s with Shift.
+[GPL-3.0-or-later](LICENSE) © 2026 Swaiku. You can use, study, share and change Poplaxy, as long as what you distribute stays under the same license, with its source code.

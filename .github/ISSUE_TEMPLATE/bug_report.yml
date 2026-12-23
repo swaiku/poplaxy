@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as it should
+title: '🐛 '
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: And what you expected instead. A picture or a video helps.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce it
+      placeholder: |
+        1. Open…
+        2. Press…
+    validations: { required: true }
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Android TV, Linux (Flatpak), Linux (AppImage), Web]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version of Poplaxy
+      description: In Settings, About.
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: Chromecast with Google TV, Android 14 / Fedora 45, GNOME, AMD graphics
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: 'Remove API keys and the addresses of your addons. Linux: start the app from a terminal. Android: `adb logcat -s Poplaxy`.'
+      render: text
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Before sending
+      options:
+        - label: I looked for an existing issue.
+          required: true
+        - label: This report does not name or link to any source of pirated content.
+          required: true
