@@ -8,7 +8,7 @@ import { addProfile, removeProfile, updateProfile } from './profiles.svelte'
 
 type Active = Addon & { manifest: Manifest }
 
-// Disabled addons stay installed but are never contacted.
+// Disabled addons stay installed but are not contacted, except once for their name.
 const enabled = () => app.addons.filter((a) => !a.off)
 /** Enabled addons whose manifest is known. */
 export const active = () => enabled().filter((a): a is Active => !!a.manifest)
@@ -18,11 +18,13 @@ const saveAddons = () => save('addons', app.addons)
 // The cached manifests show the home page right away, then get refreshed.
 export async function refreshAddons() {
   await Promise.all(
-    enabled().map(async ({ base }) => {
-      const manifest = await getJson<Manifest>(`${base}/manifest.json`).catch(() => null)
-      const a = app.addons.find((x) => x.base === base)
-      if (manifest && a && JSON.stringify(manifest) !== JSON.stringify(a.manifest)) a.manifest = manifest
-    }),
+    app.addons
+      .filter((a) => !a.off || !a.manifest)
+      .map(async ({ base }) => {
+        const manifest = await getJson<Manifest>(`${base}/manifest.json`).catch(() => null)
+        const a = app.addons.find((x) => x.base === base)
+        if (manifest && a && JSON.stringify(manifest) !== JSON.stringify(a.manifest)) a.manifest = manifest
+      }),
   )
   app.ready = true
   saveAddons()

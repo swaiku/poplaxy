@@ -102,7 +102,7 @@ const first: PageName =
         : 'home'
 
 export const app: AppState = $state({
-  addons: load<Addon[] | null>('addons', null) ?? DEFAULTS.map((base) => ({ base, manifest: null })),
+  addons: load<Addon[] | null>('addons', null) ?? DEFAULTS.map((base) => ({ base, manifest: null, off: base === LIBRE })),
   profiles,
   profile,
   together: [],

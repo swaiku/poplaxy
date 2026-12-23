@@ -34,7 +34,7 @@
       id: 'addons',
       title: t('Your addons'),
       text: t(
-        'Those below are included: catalogs, subtitles and trailers. Poplaxy does not provide any video, apart from a few free movies: to watch the rest, add an addon that gives sources.',
+        'Those below are included: catalogs, subtitles and trailers. To watch something, add an addon that gives sources. To try the player first, turn on Free movies.',
       ),
     },
     {
@@ -80,7 +80,7 @@
       {#if step.id === 'hello'}
         <Group title={t('Display')}><Language /></Group>
         {#if platform.phoneSetup}<Phone />{/if}
-      {:else if step.id === 'tastes'}<Tabs />
+      {:else if step.id === 'tastes'}<Tabs cards />
       {:else if step.id === 'languages'}
         <Group title={t('Playback')}><Version /></Group>
         <h2 class="text-lg font-bold">{t('Audio languages, by priority')}</h2>
@@ -95,7 +95,8 @@
   <!-- Outside of what scrolls: always one press away. -->
   <div class="flex shrink-0 justify-between gap-3 border-t border-white/10 px-(--gutter) py-4" data-block-exit="left right down">
     <div class="flex gap-3">
-      {#if at}<button id="welcome-back" class="btn btn-lg" onclick={() => go(at - 1)}><ArrowLeft class="size-5" />{t('Previous')}</button
+      {#if at}<button id="welcome-back" class="btn btn-lg" onclick={() => go(at - 1)}
+          ><ArrowLeft class="size-5" /><span class="narrow:sr-only">{t('Previous')}</span></button
         >{/if}
       {#if !last}<button id="welcome-skip" class="btn btn-lg btn-ghost" onclick={finish}>{t('Skip everything')}</button>{/if}
     </div>

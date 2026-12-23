@@ -97,8 +97,8 @@ export const fr: Record<string, string> = {
   'Poplaxy picks the source, the audio and the subtitles from this.':
     "Poplaxy choisit la source, l'audio et les sous-titres d'après ces réglages.",
   'Your addons': 'Tes extensions',
-  'Those below are included: catalogs, subtitles and trailers. Poplaxy does not provide any video, apart from a few free movies: to watch the rest, add an addon that gives sources.':
-    'Celles-ci sont incluses : catalogues, sous-titres et bandes-annonces. Poplaxy ne fournit aucune vidéo, à part quelques films libres : pour regarder le reste, ajoute une extension qui donne des sources.',
+  'Those below are included: catalogs, subtitles and trailers. To watch something, add an addon that gives sources. To try the player first, turn on Free movies.':
+    'Celles-ci sont incluses : catalogues, sous-titres et bandes-annonces. Pour regarder quelque chose, ajoute une extension qui donne des sources. Pour essayer le lecteur avant, active Free movies.',
   'To go further': 'Pour aller plus loin',
   'Two free services. TMDB is recommended if you do not read English: it translates the titles and descriptions.':
     'Deux services gratuits. TMDB est recommandé : il met les titres et les descriptions en français.',
