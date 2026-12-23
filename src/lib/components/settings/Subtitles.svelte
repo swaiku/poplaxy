@@ -66,7 +66,7 @@
   </div>
   <!-- Stays in view while the settings below scroll; its shadow hides them once they are above it. -->
   <div
-    class="preview @container sticky top-20 z-20 aspect-8/3 shrink-0 overflow-hidden rounded-box bg-black shadow-[0_-5rem_0_var(--color-base-100)] side:top-4 phone:top-36"
+    class="preview @container sticky top-0 z-20 aspect-8/3 shrink-0 overflow-hidden rounded-box bg-black shadow-[0_-5rem_0_var(--color-base-100)] narrow:top-20 phone:top-36"
   >
     <img src={light} alt="" class="absolute inset-0 size-full object-cover" />
     <img src={dark} alt="" class="dark absolute inset-0 size-full object-cover" />
