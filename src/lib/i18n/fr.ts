@@ -88,17 +88,17 @@ export const fr: Record<string, string> = {
   'Otherwise, the last profile is used.': 'Sinon, le dernier profil est utilisé.',
 
   // Welcome guide
-  'Welcome to Séance': 'Bienvenue dans Séance',
+  'Welcome to Poplaxy': 'Bienvenue dans Poplaxy',
   'A few choices to make it yours. Everything can be passed, and changed later in the settings.':
     'Quelques choix pour la régler à ton goût. Tout peut être passé, et modifié plus tard dans les paramètres.',
   'What do you watch?': 'Que regardes-tu ?',
   'Turn off what does not interest you: it leaves the menu.': "Désactive ce qui ne t'intéresse pas : ça disparaît du menu.",
   'In which language?': 'Dans quelle langue ?',
-  'Séance picks the source, the audio and the subtitles from this.':
-    "Séance choisit la source, l'audio et les sous-titres d'après ces réglages.",
+  'Poplaxy picks the source, the audio and the subtitles from this.':
+    "Poplaxy choisit la source, l'audio et les sous-titres d'après ces réglages.",
   'Your addons': 'Tes extensions',
-  'Those below are included: catalogs, subtitles and trailers. Séance does not provide any video, apart from a few free movies: to watch the rest, add an addon that gives sources.':
-    'Celles-ci sont incluses : catalogues, sous-titres et bandes-annonces. Séance ne fournit aucune vidéo, à part quelques films libres : pour regarder le reste, ajoute une extension qui donne des sources.',
+  'Those below are included: catalogs, subtitles and trailers. Poplaxy does not provide any video, apart from a few free movies: to watch the rest, add an addon that gives sources.':
+    'Celles-ci sont incluses : catalogues, sous-titres et bandes-annonces. Poplaxy ne fournit aucune vidéo, à part quelques films libres : pour regarder le reste, ajoute une extension qui donne des sources.',
   'To go further': 'Pour aller plus loin',
   'Two free services. TMDB is recommended if you do not read English: it translates the titles and descriptions.':
     'Deux services gratuits. TMDB est recommandé : il met les titres et les descriptions en français.',
@@ -267,8 +267,8 @@ export const fr: Record<string, string> = {
   Catalogs: 'Catalogues',
   'On this screen': 'Sur cet écran',
   'Back to the default catalogs': 'Revenir aux catalogues par défaut',
-  'The star puts the titles of a catalog in large at the top of the screen; without any star, Séance chooses.':
-    "L'étoile met les titres d'un catalogue en grand, tout en haut de l'écran ; sans étoile, Séance choisit.",
+  'The star puts the titles of a catalog in large at the top of the screen; without any star, Poplaxy chooses.':
+    "L'étoile met les titres d'un catalogue en grand, tout en haut de l'écran ; sans étoile, Poplaxy choisit.",
   'No catalog: add some from the list below.': 'Aucun catalogue : ajoutes-en depuis la liste ci-dessous.',
   Available: 'Disponibles',
   'Add {name}': 'Ajouter {name}',
@@ -479,21 +479,21 @@ export const fr: Record<string, string> = {
   'Most watched this week': 'Les plus vus de la semaine',
   'Most watched this year': "Les plus vus de l'année",
   'Most anticipated': 'Les plus attendus',
-  'Séance uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.':
-    "Séance utilise TMDB et ses API, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.",
+  'Poplaxy uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.':
+    "Poplaxy utilise TMDB et ses API, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.",
 
   // Settings: phone
   Phone: 'Téléphone',
   'TV settings': 'Paramètres de la TV',
   'Set up from a phone': 'Régler depuis un téléphone',
-  'Scan this code with a phone on the same Wi-Fi. It gives access to the settings until Séance is closed.':
-    "Scanne ce code avec un téléphone connecté au même Wi-Fi. Il donne accès aux paramètres jusqu'à la fermeture de Séance.",
+  'Scan this code with a phone on the same Wi-Fi. It gives access to the settings until Poplaxy is closed.':
+    "Scanne ce code avec un téléphone connecté au même Wi-Fi. Il donne accès aux paramètres jusqu'à la fermeture de Poplaxy.",
   'QR code to {address}': 'QR code vers {address}',
   'Or open this address:': 'Ou ouvre cette adresse :',
   'The TV is not connected to a local network.': "La TV n'est pas connectée à un réseau local.",
   'Connecting to the TV…': 'Connexion à la TV…',
-  'The TV does not answer. Open Séance on the TV, go to Settings, Phone, then scan the code again.':
-    'La TV ne répond pas. Ouvre Séance sur la TV, va dans Paramètres, Téléphone, puis scanne à nouveau le code.',
+  'The TV does not answer. Open Poplaxy on the TV, go to Settings, Phone, then scan the code again.':
+    'La TV ne répond pas. Ouvre Poplaxy sur la TV, va dans Paramètres, Téléphone, puis scanne à nouveau le code.',
   'TV unreachable, trying again… Your last change may not have gone through.':
     "TV injoignable, nouvel essai… Ton dernier changement n'est peut-être pas passé.",
   'Error: {message}': 'Erreur : {message}',

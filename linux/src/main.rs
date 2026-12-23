@@ -11,11 +11,11 @@ use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, Instant};
 use webkit::prelude::*;
 
-const APP_ID: &str = "app.seance.Seance";
+const APP_ID: &str = "app.poplaxy.Poplaxy";
 
 /// Offers the page the same contract as the Android bridge.
 const BRIDGE: &str = "
-const post = (...message) => webkit.messageHandlers.seance.postMessage(JSON.stringify(message));
+const post = (...message) => webkit.messageHandlers.poplaxy.postMessage(JSON.stringify(message));
 window.linux = {
   player: (command, value) => post('player', command, value),
   window: (action) => post('window', action),
@@ -183,7 +183,7 @@ fn window_action(window: &gtk::ApplicationWindow, action: &str) {
     }
 }
 
-/// File of the interface asked for by `app://seance/…`, without ever leaving the folder.
+/// File of the interface asked for by `app://poplaxy/…`, without ever leaving the folder.
 fn asset(root: &Path, path: &str) -> Option<(Vec<u8>, &'static str)> {
     let relative = Path::new(path.trim_start_matches('/'));
     if !relative.components().all(|c| matches!(c, Component::Normal(_))) {
@@ -203,7 +203,7 @@ fn asset(root: &Path, path: &str) -> Option<(Vec<u8>, &'static str)> {
 }
 
 fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
-    let root = PathBuf::from(std::env::var("SEANCE_DIST").unwrap_or("/app/share/seance".into()));
+    let root = PathBuf::from(std::env::var("POPLAXY_DIST").unwrap_or("/app/share/poplaxy".into()));
     let context = webkit::WebContext::new();
     context.register_uri_scheme("app", move |request| {
         match asset(&root, &request.path().unwrap_or_default()) {
@@ -221,9 +221,9 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
 
     let content = webkit::UserContentManager::new();
     content.add_script(&webkit::UserScript::new(BRIDGE, webkit::UserContentInjectedFrames::TopFrame, webkit::UserScriptInjectionTime::Start, &[], &[]));
-    content.register_script_message_handler("seance", None);
+    content.register_script_message_handler("poplaxy", None);
     content.connect_script_message_received(
-        Some("seance"),
+        Some("poplaxy"),
         glib::clone!(
             #[weak]
             window,
@@ -250,8 +250,8 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
         ),
     );
 
-    let data = glib::user_data_dir().join("seance");
-    let cache = glib::user_cache_dir().join("seance");
+    let data = glib::user_data_dir().join("poplaxy");
+    let cache = glib::user_cache_dir().join("poplaxy");
     let session = webkit::NetworkSession::new(data.to_str(), cache.to_str());
     let settings = webkit::Settings::builder()
         .hardware_acceleration_policy(webkit::HardwareAccelerationPolicy::Always)
@@ -270,7 +270,7 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
         let ours = decision
             .downcast_ref::<webkit::NavigationPolicyDecision>()
             .and_then(|d| d.navigation_action()?.request()?.uri())
-            .is_some_and(|uri| uri.starts_with("app://seance/"));
+            .is_some_and(|uri| uri.starts_with("app://poplaxy/"));
         if kind != webkit::PolicyDecisionType::Response && !ours {
             decision.ignore();
             return true;
@@ -282,7 +282,7 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
 
 fn build(app: &gtk::Application, tv: bool) {
     const MARGIN: i32 = 12;
-    let window = gtk::ApplicationWindow::builder().application(app).title("Séance").default_width(1600).default_height(900).build();
+    let window = gtk::ApplicationWindow::builder().application(app).title("Poplaxy").default_width(1600).default_height(900).build();
     // An empty title bar: the page draws its own, and the window can still be resized from its edges.
     let bar = gtk::Box::default();
     bar.set_visible(false);
@@ -352,7 +352,7 @@ fn build(app: &gtk::Application, tv: bool) {
     unsafe { libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr()) };
     APP.set(Some(App { mpv: Mpv::new(on_events), controls, area, view: view.clone() }));
 
-    view.load_uri(if tv { "app://seance/index.html?couch" } else { "app://seance/index.html" });
+    view.load_uri(if tv { "app://poplaxy/index.html?couch" } else { "app://poplaxy/index.html" });
     window.set_fullscreened(tv);
     window.present();
     view.grab_focus();
@@ -374,11 +374,11 @@ mod tests {
 
     #[test]
     fn les_fichiers_restent_dans_le_dossier() {
-        let root = std::env::temp_dir().join("seance-test");
+        let root = std::env::temp_dir().join("poplaxy-test");
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("a.js"), "1").unwrap();
         assert_eq!(asset(&root, "/a.js").unwrap().1, "text/javascript");
-        assert!(asset(&root, "/../seance-test/a.js").is_none());
+        assert!(asset(&root, "/../poplaxy-test/a.js").is_none());
         assert!(asset(&root, "//etc/passwd.js").is_none());
         assert!(!is_http("file:///etc/passwd"));
         assert!(is_youtube_id("U2Qp5pL3ovA") && !is_youtube_id("a&b=/../cde"));

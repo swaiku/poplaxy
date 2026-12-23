@@ -1,8 +1,8 @@
-# Séance
+# Poplaxy
 
 Movie and series player for Android TV, Linux and the web, compatible with Stremio addons.
 
-It comes without any content: what you can watch depends on the addons you install. Séance is not affiliated with Stremio, IMDb, Rotten Tomatoes or Metacritic.
+It comes without any content: what you can watch depends on the addons you install. Poplaxy is not affiliated with Stremio, IMDb, Rotten Tomatoes or Metacritic.
 
 ## Getting started
 
@@ -19,7 +19,7 @@ bun run dev             # web version, on http://localhost:5173
 | `bun run web` | The same, built, on http://localhost:4173 |
 | `bun run build` | `dist/`, for a static host |
 | `bun run linux` | Builds, installs and starts the Linux app |
-| `bun run linux:package` | `release/Seance.flatpak` |
+| `bun run linux:package` | `release/Poplaxy.flatpak` |
 | `bun run android` | APK in `android/app/build/outputs/apk/release/` |
 | `bun run check` | Types, Svelte files included (needs Node) |
 | `bun test`, `bun lint`, `bun fmt` | Tests, linter, formatter |
@@ -29,7 +29,7 @@ bun run dev             # web version, on http://localhost:5173
 ```sh
 flatpak install flathub org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.rust-stable//26.08 org.flatpak.Builder
 bun run linux
-flatpak run app.seance.Seance --tv   # full screen, sized for a couch
+flatpak run app.poplaxy.Poplaxy --tv   # full screen, sized for a couch
 ```
 
 ### Android TV
@@ -45,7 +45,7 @@ adb connect TV_ADDRESS && adb install -r android/app/build/outputs/apk/release/a
 ```
 src/
   App.svelte, main.ts, app.css    entry point and theme
-  assets/                         logo.svg (full), mark.svg (É alone), icon.svg
+  assets/                         logo.svg (full), mark.svg (galaxy alone), icon.svg
   pages/                          one component per screen
   lib/                            imported as $lib
     platform.ts                   what each platform can do, the only place that knows about them
@@ -68,7 +68,7 @@ public/libre/                     small addon with free movies, to try playback
 - **Intros and credits.** Chapters of the file, otherwise [TheIntroDB](https://theintrodb.org), which receives the title being watched.
 - **Ratings.** IMDb from the catalog addon, Rotten Tomatoes and Metacritic from [Wikidata](https://query.wikidata.org), which receives the title whose page is open.
 - **MDBList.** With a key given in Settings, Integrations, the ratings of a title, its saga, similar titles and more lists come from [MDBList](https://mdblist.com), and Wikidata is no longer asked for ratings.
-- **TMDB.** Once a key is given in Settings, Integrations, the page of a title asks [TMDB](https://www.themoviedb.org) for its actors, its texts and the other movies of its saga, and an actor opens the titles they played in. Its catalogs and genres, in the language of the app, then replace those of Cinemeta, which still gives the episodes, the IMDb ratings and the search. Séance uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+- **TMDB.** Once a key is given in Settings, Integrations, the page of a title asks [TMDB](https://www.themoviedb.org) for its actors, its texts and the other movies of its saga, and an actor opens the titles they played in. Its catalogs and genres, in the language of the app, then replace those of Cinemeta, which still gives the episodes, the IMDb ratings and the search. Poplaxy uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
 - **Anime.** The Anime tab, the state of a title, its characters and its watch order come from [AniList](https://anilist.co), without a key. [ARM](https://arm.haglund.dev) turns its ids into those of IMDb and Kitsu. Both receive the anime whose page is open, never the other titles. With the Anime Kitsu addon, specials and OVAs can be opened too.
 - **Settings from a phone (Android TV).** Settings, Phone shows a QR code. The TV then serves the interface on the local network (`PhoneServer.kt`), over http and protected by the code, until the app is closed.
 - **Profiles.** Optional. Each person has their own progress, lists, languages, menu and catalogs, under keys that end with `@id`; the first one keeps those used without profiles (`src/lib/utils/profiles.ts`).

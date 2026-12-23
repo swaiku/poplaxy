@@ -1,4 +1,4 @@
-package app.seance.tv
+package app.poplaxy.tv
 
 import android.content.Context
 import android.util.Log
@@ -31,7 +31,7 @@ class PhoneServer(context: Context, private val settings: (String) -> String) {
                     val client = socket.accept()
                     workers.execute { client.use(::answer) }
                 } catch (e: Exception) {
-                    if (!socket.isClosed) Log.w("Seance", "Phone: connection refused", e)
+                    if (!socket.isClosed) Log.w("Poplaxy", "Phone: connection refused", e)
                 }
             }
         }
@@ -58,7 +58,7 @@ class PhoneServer(context: Context, private val settings: (String) -> String) {
             val (method, path) = line(input).split(' ')
             val headers = generateSequence { line(input).ifEmpty { null } }.take(MAX_HEADERS)
                 .associate { it.substringBefore(':').trim().lowercase() to it.substringAfter(':').trim() }
-            if (path == "/") Log.i("Seance", "Phone: ${headers["user-agent"]}")
+            if (path == "/") Log.i("Poplaxy", "Phone: ${headers["user-agent"]}")
             if (method == "GET") return file(client, path.substringBefore('?').trimStart('/').ifEmpty { "index.html" })
             if (method != "POST" || path != "/settings") return send(client, "404 Not Found")
             if (!MessageDigest.isEqual(headers["x-code"].orEmpty().toByteArray(), code.toByteArray())) return send(client, "403 Forbidden")
@@ -69,7 +69,7 @@ class PhoneServer(context: Context, private val settings: (String) -> String) {
             while (read < length) read += input.read(body, read, length - read).also { check(it > 0) }
             send(client, "200 OK", "application/json", settings(String(body)).byteInputStream())
         } catch (e: Exception) {
-            Log.w("Seance", "Phone: request dropped", e)
+            Log.w("Poplaxy", "Phone: request dropped", e)
         }
     }
 

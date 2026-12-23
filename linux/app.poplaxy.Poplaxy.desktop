@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Séance
+Name=Poplaxy
 Comment=Movies and series, compatible with Stremio addons
-Exec=seance
-Icon=app.seance.Seance
+Exec=poplaxy
+Icon=app.poplaxy.Poplaxy
 Categories=AudioVideo;Video;Player;

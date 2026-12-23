@@ -5,7 +5,7 @@ The interface never plays a video itself. It sends commands to an engine and sho
 | Engine | Used by | Code |
 | --- | --- | --- |
 | mpv | Linux app | `linux/src/main.rs` (`player` commands), `linux/src/mpv.rs` (state) |
-| Media3 | Android TV app | `android/app/src/main/java/app/seance/tv/Player.kt` |
+| Media3 | Android TV app | `android/app/src/main/java/app/poplaxy/tv/Player.kt` |
 | `<video>` and hls.js | Browser | `src/lib/player/web.ts` |
 
 The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/lib/player/engine.svelte.ts` picks the engine.

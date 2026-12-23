@@ -21,20 +21,20 @@
   const STEPS = [
     {
       id: 'hello',
-      title: t('Welcome to Séance'),
+      title: t('Welcome to Poplaxy'),
       text: t('A few choices to make it yours. Everything can be passed, and changed later in the settings.'),
     },
     { id: 'tastes', title: t('What do you watch?'), text: t('Turn off what does not interest you: it leaves the menu.') },
     {
       id: 'languages',
       title: t('In which language?'),
-      text: t('Séance picks the source, the audio and the subtitles from this.'),
+      text: t('Poplaxy picks the source, the audio and the subtitles from this.'),
     },
     {
       id: 'addons',
       title: t('Your addons'),
       text: t(
-        'Those below are included: catalogs, subtitles and trailers. Séance does not provide any video, apart from a few free movies: to watch the rest, add an addon that gives sources.',
+        'Those below are included: catalogs, subtitles and trailers. Poplaxy does not provide any video, apart from a few free movies: to watch the rest, add an addon that gives sources.',
       ),
     },
     {
@@ -71,7 +71,7 @@
 <div class="vt-content flex h-full flex-col">
   <div bind:this={content} class="scroller min-h-0 flex-1">
     <div class="mx-auto flex max-w-3xl flex-col gap-6 px-(--gutter) pt-16 pb-10">
-      <img src={logo} alt="Séance" class="h-10 self-start" />
+      <img src={logo} alt="Poplaxy" class="h-10 self-start" />
       <div>
         <p class="text-sm font-semibold text-white/50">{t('Step {step} of {count}', { step: at + 1, count: STEPS.length })}</p>
         <h1 class="mt-1 text-4xl font-extrabold tracking-tight">{step.title}</h1>

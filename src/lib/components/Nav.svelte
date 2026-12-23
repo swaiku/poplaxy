@@ -87,7 +87,7 @@
     class="vt-nav absolute inset-y-0 -left-(--side) isolate z-10 flex w-(--side) flex-col items-center justify-between py-6"
     data-block-exit="up down left"
   >
-    <img src={mark} alt="Séance" class="h-11 short:h-8" />
+    <img src={mark} alt="Poplaxy" class="h-11 short:h-8" />
     <div class="flex flex-col gap-2 short:gap-0">
       {#each [search, ...tabs] as tab (tab.id)}{@render button(tab)}{/each}
     </div>
@@ -99,7 +99,12 @@
     class="vt-nav pointer-events-none absolute inset-x-0 top-6 z-10 flex justify-center gap-2 *:pointer-events-auto narrow:top-3 narrow:justify-start narrow:px-3"
     data-block-exit="left right"
   >
-    <img src={logo} alt="Séance" class="pointer-events-none! absolute top-1 left-(--gutter) h-9 narrow:hidden" />
+    <!-- Shrinks in a small window rather than going under the tabs, about 31rem wide in the middle. -->
+    <img
+      src={logo}
+      alt="Poplaxy"
+      class="pointer-events-none! absolute top-1 left-(--gutter) h-9 max-w-[calc(50%-16.5rem-var(--gutter))] object-contain object-left narrow:hidden"
+    />
     <div class="surface isolate rounded-full p-1">{@render button(search, true)}</div>
     <div class="surface isolate flex rounded-full p-1">
       {#each tabs as tab (tab.id)}{@render button(tab)}{/each}

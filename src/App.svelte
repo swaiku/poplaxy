@@ -80,7 +80,7 @@
       <p class="grid h-dvh place-content-center px-(--gutter) text-center text-balance" role="status">
         {app.linked === null
           ? t('Connecting to the TV…')
-          : t('The TV does not answer. Open Séance on the TV, go to Settings, Phone, then scan the code again.')}
+          : t('The TV does not answer. Open Poplaxy on the TV, go to Settings, Phone, then scan the code again.')}
       </p>
     {:else}<Page {...entry.props} />{/if}
     {#if phone}

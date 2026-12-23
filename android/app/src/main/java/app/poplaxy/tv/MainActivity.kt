@@ -1,4 +1,4 @@
-package app.seance.tv
+package app.poplaxy.tv
 
 import android.annotation.SuppressLint
 import android.app.Activity

@@ -1,9 +1,9 @@
-id: app.seance.Seance
+id: app.poplaxy.Poplaxy
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
 sdk-extensions: [org.freedesktop.Sdk.Extension.rust-stable]
-command: seance
+command: poplaxy
 finish-args:
   - --share=network
   - --share=ipc
@@ -35,19 +35,19 @@ modules:
     config-opts: [-Dlibmpv=true, -Dcplayer=false, -Dlua=disabled, -Djavascript=disabled, -Dvulkan=disabled, -Dbuild-date=false, -Dgl=enabled, -Dplain-gl=enabled, -Dvaapi=enabled, -Duchardet=enabled, -Dpulse=enabled]
     sources:
       - { type: git, url: 'https://github.com/mpv-player/mpv.git', tag: v0.42.0, commit: b0841e8c4d156b8403dc1876c4cbd9011eb583f3 }
-  - name: seance
+  - name: poplaxy
     buildsystem: simple
     build-options:
       append-path: /usr/lib/sdk/rust-stable/bin
       build-args: [--share=network] # shortcut: cargo downloads during the build, generate cargo-sources.json to publish on Flathub
-      env: { RUSTFLAGS: -L/app/lib, CARGO_HOME: /run/build/seance/cargo }
+      env: { RUSTFLAGS: -L/app/lib, CARGO_HOME: /run/build/poplaxy/cargo }
     build-commands:
       - cargo test --locked --release
       - cargo build --locked --release
-      - install -Dm755 target/release/seance -t /app/bin
-      - install -Dm644 app.seance.Seance.desktop -t /app/share/applications
-      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/app.seance.Seance.png
-      - mkdir -p /app/share/seance && cp -r dist/. /app/share/seance
+      - install -Dm755 target/release/poplaxy -t /app/bin
+      - install -Dm644 app.poplaxy.Poplaxy.desktop -t /app/share/applications
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/app.poplaxy.Poplaxy.png
+      - mkdir -p /app/share/poplaxy && cp -r dist/. /app/share/poplaxy
     sources:
       - { type: dir, path: ., skip: [target, .flatpak-builder, build-dir, repo] }
       - { type: dir, path: ../dist, dest: dist }

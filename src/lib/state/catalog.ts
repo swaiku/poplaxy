@@ -69,7 +69,7 @@ export const isOwn = (c: Catalog) => c.url.startsWith(OWN)
 // The address changes with the list, for the rows to show it again.
 const ownLists = (): Catalog[] =>
   (['watchlist', 'liked'] as const).map((list) => ({
-    ...{ key: `${OWN}${list}`, title: list === 'liked' ? t('Liked') : t('My list'), addon: 'Séance', searchable: true },
+    ...{ key: `${OWN}${list}`, title: list === 'liked' ? t('Liked') : t('My list'), addon: 'Poplaxy', searchable: true },
     url: `${OWN}${list}|${app[list].map((m) => m.id).join()}`,
   }))
 

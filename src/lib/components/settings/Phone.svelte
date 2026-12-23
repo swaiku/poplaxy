@@ -10,7 +10,7 @@
 <div>
   <h2 class="text-lg font-bold">{t('Set up from a phone')}</h2>
   <p class="text-sm text-white/60">
-    {t('Scan this code with a phone on the same Wi-Fi. It gives access to the settings until Séance is closed.')}
+    {t('Scan this code with a phone on the same Wi-Fi. It gives access to the settings until Poplaxy is closed.')}
   </p>
 </div>
 {#if qr}

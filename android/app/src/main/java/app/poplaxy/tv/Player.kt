@@ -1,4 +1,4 @@
-package app.seance.tv
+package app.poplaxy.tv
 
 import android.content.Context
 import android.graphics.Color
@@ -225,7 +225,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     }
 
     private companion object {
-        const val EXTERNAL = "seance-sub"
+        const val EXTERNAL = "poplaxy-sub"
         const val POSITION_EVERY = 250L // ms
         const val ABOVE_CONTROLS = 0.24f // share of the height
 

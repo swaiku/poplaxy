@@ -51,8 +51,8 @@ impl Mpv {
             ] {
                 mpv_set_option_string(handle, c(name).as_ptr(), c(value).as_ptr());
             }
-            // Diagnostics: flatpak run --env=SEANCE_LOG=/tmp/mpv.log --filesystem=/tmp app.seance.Seance
-            if let Ok(file) = std::env::var("SEANCE_LOG") {
+            // Diagnostics: flatpak run --env=POPLAXY_LOG=/tmp/mpv.log --filesystem=/tmp app.poplaxy.Poplaxy
+            if let Ok(file) = std::env::var("POPLAXY_LOG") {
                 mpv_set_option_string(handle, c"log-file".as_ptr(), c(&file).as_ptr());
             }
             assert!(mpv_initialize(handle) >= 0, "libmpv does not initialize");

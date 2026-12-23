@@ -72,7 +72,7 @@
 <div>
   <h2 class="text-lg font-bold">{t('On this screen')}</h2>
   <p class="text-sm text-white/60">
-    {t('The star puts the titles of a catalog in large at the top of the screen; without any star, Séance chooses.')}
+    {t('The star puts the titles of a catalog in large at the top of the screen; without any star, Poplaxy chooses.')}
   </p>
 </div>
 {#if items.length}

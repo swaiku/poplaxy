@@ -1,10 +1,10 @@
 plugins { id("com.android.application") version "9.5.3" }
 
 android {
-    namespace = "app.seance.tv"
+    namespace = "app.poplaxy.tv"
     compileSdk = 37
     defaultConfig {
-        applicationId = "app.seance.tv"
+        applicationId = "app.poplaxy.tv"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

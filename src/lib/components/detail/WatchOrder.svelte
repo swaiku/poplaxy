@@ -30,7 +30,8 @@
           <span class="absolute top-2 left-2 grid h-6 min-w-6 place-items-center rounded-full bg-black/80 px-1.5 text-xs font-semibold"
             >{i + 1}</span
           >
-          {#if entry === current}<span class="absolute inset-x-0 bottom-0 bg-accent py-1 text-center text-xs font-semibold"
+          {#if entry === current}<span
+              class="absolute inset-x-0 bottom-0 bg-accent text-accent-content py-1 text-center text-xs font-semibold"
               >{t('You are here')}</span
             >{/if}
         </button>

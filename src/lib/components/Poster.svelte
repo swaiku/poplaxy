@@ -126,7 +126,7 @@
       {#if badge}<span
           class="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-lg px-2.5 py-1 whitespace-nowrap {info.rank
             ? 'bg-black/85'
-            : 'bg-accent'}">{badge}</span
+            : 'bg-accent text-accent-content'}">{badge}</span
         >{/if}
       {#if untitled || info.line.length || info.rating}<span
           class="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-1.5 bg-linear-to-t from-black/95 via-black/70 to-transparent px-1 text-[0.7rem] pt-10 pb-2"

@@ -9,7 +9,7 @@
         android:banner="@drawable/banner"
         android:enableOnBackInvokedCallback="false"
         android:icon="@drawable/icon"
-        android:label="Séance"
+        android:label="Poplaxy"
         android:theme="@style/App"
         android:usesCleartextTraffic="true">
         <activity

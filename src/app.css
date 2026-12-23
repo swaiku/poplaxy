@@ -3,20 +3,20 @@
   themes: false;
 }
 @plugin 'daisyui/theme' {
-  name: 'seance';
+  name: 'poplaxy';
   default: true;
   color-scheme: dark;
-  --color-base-100: #0a0a0b;
-  --color-base-200: #141416;
-  --color-base-300: #232327;
+  --color-base-100: #0b1020;
+  --color-base-200: #141a2e;
+  --color-base-300: #232a42;
   --color-base-content: #f5f5f6;
   --color-primary: #ffffff;
-  --color-primary-content: #0a0a0b;
-  --color-secondary: #232327;
+  --color-primary-content: #0b1020;
+  --color-secondary: #232a42;
   --color-secondary-content: #f5f5f6;
-  --color-accent: #e5383b;
-  --color-accent-content: #ffffff;
-  --color-neutral: #232327;
+  --color-accent: #ffd45c;
+  --color-accent-content: #0b1020;
+  --color-neutral: #232a42;
   --color-neutral-content: #f5f5f6;
   --color-error: #e5383b;
   --color-error-content: #ffffff;
@@ -243,12 +243,12 @@ input {
 :root:not(.phone) .btn:focus:not([tabindex='-1']),
 .tab:focus {
   background: #fff;
-  color: #0a0a0b;
+  color: var(--color-base-100);
   outline: none;
 }
 
 .surface {
-  background: rgb(10 10 11 / 0.72);
+  background: rgb(11 16 32 / 0.72);
   border: 1px solid rgb(255 255 255 / 0.1);
 }
 .btn:not(.btn-primary, .btn-ghost, :focus),
@@ -346,7 +346,7 @@ input {
 .chapter[aria-expanded='true'],
 .choice:focus {
   background: #fff;
-  color: #0a0a0b;
+  color: var(--color-base-100);
 }
 .mouse :is(.pill, .chapter:not([aria-expanded='true']), .choice):focus {
   background: rgb(255 255 255 / 0.18);
@@ -357,7 +357,7 @@ input {
 .icon:focus,
 .icon[aria-expanded='true'] {
   background: #fff;
-  color: #0a0a0b;
+  color: var(--color-base-100);
 }
 .mouse .icon:focus:not([aria-expanded='true']) {
   background: rgb(255 255 255 / 0.2);

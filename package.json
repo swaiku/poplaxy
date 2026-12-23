@@ -1,5 +1,5 @@
 {
-  "name": "seance",
+  "name": "poplaxy",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -24,8 +24,8 @@
     "build": "bun --bun vite build",
     "web": "bun --bun vite build && bun --bun vite preview",
     "check": "bun check --no-script --runExternalCode",
-    "linux": "bun --bun vite build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/app.seance.Seance.yml --install && flatpak run app.seance.Seance",
-    "linux:package": "bun --bun vite build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/app.seance.Seance.yml && mkdir -p release && flatpak build-bundle linux/repo release/Seance.flatpak app.seance.Seance --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo",
+    "linux": "bun --bun vite build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/app.poplaxy.Poplaxy.yml --install && flatpak run app.poplaxy.Poplaxy",
+    "linux:package": "bun --bun vite build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/app.poplaxy.Poplaxy.yml && mkdir -p release && flatpak build-bundle linux/repo release/Poplaxy.flatpak app.poplaxy.Poplaxy --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo",
     "android": "bun --bun vite build && cd android && ./gradlew assembleRelease"
   }
 }

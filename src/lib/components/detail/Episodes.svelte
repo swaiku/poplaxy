@@ -70,7 +70,8 @@
           {#if seen}<span class="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-black/80"
               ><Check class="size-4" /></span
             >{/if}
-          {#if v.id === target?.id}<span class="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-accent"
+          {#if v.id === target?.id}<span
+              class="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-accent text-accent-content"
               ><Play class="size-3 fill-current" /></span
             >{/if}
         </button>
