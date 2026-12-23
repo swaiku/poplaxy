@@ -5,6 +5,7 @@
     ChevronLeft,
     ChevronRight,
     GalleryVerticalEnd,
+    Info,
     Plug,
     LayoutList,
     PanelLeft,
@@ -15,6 +16,7 @@
     Users,
   } from '@lucide/svelte'
   import { onMount, type Component } from 'svelte'
+  import About from '$lib/components/settings/About.svelte'
   import Addons from '$lib/components/settings/Addons.svelte'
   import Audio from '$lib/components/settings/Audio.svelte'
   import Cards from '$lib/components/settings/Cards.svelte'
@@ -44,6 +46,7 @@
     { id: 'profiles', label: t('Profiles'), icon: Users, content: Profiles },
   ]
   if (platform.phoneSetup) sections.push({ id: 'phone', label: t('Phone'), icon: Smartphone, content: Phone })
+  sections.push({ id: 'about', label: t('About'), icon: Info, content: About })
   let section = $state(sessionStorage.getItem('settings') ?? 'addons')
   sessionStorage.removeItem('settings')
 

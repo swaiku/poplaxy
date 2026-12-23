@@ -14,5 +14,5 @@
     "paths": { "$lib/*": ["./src/lib/*"] }
   },
   "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["src/**/*"] }],
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "*.ts"]
 }
