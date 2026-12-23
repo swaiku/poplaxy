@@ -108,10 +108,11 @@ export const fr: Record<string, string> = {
   'Those below are included. WatchHub opens a title on Netflix, Prime Video and others. To watch here, add an addon that gives sources, or turn on Free movies to try.':
     'Celles-ci sont incluses. WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Pour regarder ici, ajoute une extension qui donne des sources, ou active Free movies pour essayer.',
   'To go further': 'Pour aller plus loin',
+  'Your profile': 'Ton profil',
+  'Give it a name and a picture, and add one for each person who watches here. Guests always have theirs.':
+    'Donne-lui un nom et une image, et ajoutes-en un pour chaque personne qui regarde ici. Les invités ont toujours le leur.',
   'Two free services. TMDB is recommended if you do not read English: it translates the titles and descriptions.':
     'Deux services gratuits. TMDB est recommandé : il met les titres et les descriptions en français.',
-  'Are there several of you?': 'Vous êtes plusieurs ?',
-  'Skip this step if you watch alone.': 'Passe cette étape si tu regardes seul.',
   'Step {step} of {count}': 'Étape {step} sur {count}',
   Previous: 'Précédent',
   'Skip everything': 'Tout passer',

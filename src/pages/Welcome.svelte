@@ -42,7 +42,12 @@
       title: t('To go further'),
       text: t('Two free services. TMDB is recommended if you do not read English: it translates the titles and descriptions.'),
     },
-    ...(platform.couch ? [{ id: 'profiles', title: t('Are there several of you?'), text: t('Skip this step if you watch alone.') }] : []),
+    // Last: a profile added here starts with everything chosen before.
+    {
+      id: 'profiles',
+      title: t('Your profile'),
+      text: t('Give it a name and a picture, and add one for each person who watches here. Guests always have theirs.'),
+    },
   ]
   let at = $state(0)
   const step = $derived(STEPS[at])
@@ -93,7 +98,7 @@
         <Languages id="sub" value={app.prefs.subs} onchange={(v) => setPref('subs', v)} />
       {:else if step.id === 'addons'}<Addons />
       {:else if step.id === 'integrations'}<Integrations />
-      {:else}<Profiles />{/if}
+      {:else}<Profiles welcome />{/if}
     </div>
   </div>
   <!-- Outside of what scrolls: always one press away. -->

@@ -2,6 +2,8 @@
   import {
     AudioLines,
     Captions,
+    ChevronLeft,
+    ChevronRight,
     GalleryVerticalEnd,
     Plug,
     LayoutList,
@@ -12,7 +14,7 @@
     Smartphone,
     Users,
   } from '@lucide/svelte'
-  import type { Component } from 'svelte'
+  import { onMount, type Component } from 'svelte'
   import Addons from '$lib/components/settings/Addons.svelte'
   import Audio from '$lib/components/settings/Audio.svelte'
   import Cards from '$lib/components/settings/Cards.svelte'
@@ -44,8 +46,34 @@
   if (platform.phoneSetup) sections.push({ id: 'phone', label: t('Phone'), icon: Smartphone, content: Phone })
   let section = $state(sessionStorage.getItem('settings') ?? 'addons')
   sessionStorage.removeItem('settings')
+
+  // On a phone the sections go past the edge: an arrow on each side tells where there are more.
+  let bar: HTMLElement
+  let more = $state({ left: false, right: false })
+  function look() {
+    const { scrollLeft, clientWidth, scrollWidth } = bar
+    more = { left: scrollLeft > 4, right: scrollLeft + clientWidth < scrollWidth - 4 }
+  }
+  onMount(look)
+
   const Content = $derived(sections.find((x) => x.id === section)!.content)
 </script>
+
+<svelte:window onresize={look} />
+
+<!-- Takes no room in the bar, and stays at its edge while it scrolls. The sections can also be reached without it. -->
+{#snippet arrow(side: 'left' | 'right')}
+  {const Icon = $derived(side === 'left' ? ChevronLeft : ChevronRight)}
+  <button
+    tabindex="-1"
+    aria-hidden="true"
+    class="sticky z-1 grid h-14 w-14 shrink-0 items-center from-base-100 from-50% to-transparent transition-opacity {side === 'left'
+      ? '-left-2 -mr-15 justify-items-start bg-linear-to-r'
+      : '-right-2 -ml-15 justify-items-end bg-linear-to-l'} {more[side] ? '' : 'pointer-events-none opacity-0'}"
+    onclick={() => bar.scrollBy({ left: (side === 'left' ? -0.7 : 0.7) * bar.clientWidth, behavior: 'smooth' })}
+    ><Icon class="size-6" /></button
+  >
+{/snippet}
 
 <div class="vt-content scroller h-full phone:h-auto">
   <!-- The sections and their content scroll separately, below the top menu. In a small window and on a phone, the page does. -->
@@ -54,10 +82,13 @@
   >
     <!-- With the remote, stopping on a section opens it, like the tabs of the menu. -->
     <nav
+      bind:this={bar}
+      onscroll={look}
       class="flex w-60 shrink-0 flex-col gap-1 overflow-y-auto px-4 pt-8 pb-8 [scrollbar-width:none] *:shrink-0 narrow:w-full narrow:overflow-visible narrow:p-0 narrow:flex-row narrow:flex-wrap phone:sticky phone:top-14 phone:z-30 phone:-mx-(--gutter) phone:w-auto phone:flex-nowrap phone:overflow-x-auto! phone:self-stretch phone:border-b phone:border-white/10 phone:bg-base-100 phone:p-2!"
       aria-label={t('Settings')}
       data-block-exit="down"
     >
+      {#if phone}{@render arrow('left')}{/if}
       {#each sections as { id, label, icon: Icon, group } (id)}
         {const active = $derived(section === id)}
         {#if group}<p
@@ -76,6 +107,7 @@
           onclick={() => (section = id)}><Icon class="size-5" />{label}</button
         >
       {/each}
+      {#if phone}{@render arrow('right')}{/if}
     </nav>
 
     {#key section}

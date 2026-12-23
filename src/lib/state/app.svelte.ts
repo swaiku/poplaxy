@@ -1,8 +1,8 @@
 // State shared by the whole app, kept in localStorage.
-import { locale } from '$lib/i18n'
+import { locale, t } from '$lib/i18n'
 import { phone, platform } from '$lib/platform'
 import { DEFAULT_STYLE } from '$lib/player/subtitles'
-import { DATA, GUEST, keyOf, splitPrefs } from '$lib/utils/profiles'
+import { DATA, freeColor, GUEST, keyOf, splitPrefs } from '$lib/utils/profiles'
 import { timer } from '$lib/utils/timer'
 import type { Addon, Meta, PageName, Prefs, Profile, ProgressEntry, ScreenCatalogs, StackEntry } from '$lib/types'
 
@@ -42,7 +42,7 @@ const EXTRAS = [WATCHHUB, SUBTITLES, TRAILERS]
 
 interface AppState {
   addons: Addon[]
-  /** Empty until a second person is added. */
+  /** At least one. The first has an empty id, and keeps the data under its plain keys. */
   profiles: Profile[]
   /** Id of the one in use. */
   profile: string
@@ -87,7 +87,11 @@ export function personal(profile: string): Pick<AppState, (typeof DATA)[number] 
   }
 }
 
-const profiles = load<Profile[]>('profiles', [])
+const named = load<Profile[]>('profiles', [])
+// Not saved until it is changed: its name follows the language.
+const profiles = named.length ? named : [{ id: '', name: t('Profile {number}', { number: 1 }), color: freeColor([]) }]
+/** Whether to ask who is watching at startup. Alone, only when it was turned on: a guest can also be picked from the menu. */
+export const asksProfile = (prefs: Prefs, count: number) => prefs.askProfile ?? (platform.couch && count > 1)
 const lastUsed = load('profile', '')
 // A change of language reloads the page: a guest must not end up in the profile of someone else.
 const profile = sessionStorage.getItem(GUEST) ? GUEST : profiles.some((p) => p.id === lastUsed) ? lastUsed : ''
@@ -103,7 +107,7 @@ const first: PageName =
     ? 'settings'
     : welcome === 'pending'
       ? 'welcome'
-      : profiles.length > 1 && (saved.prefs.askProfile ?? platform.couch)
+      : asksProfile(saved.prefs, profiles.length)
         ? 'profiles'
         : 'home'
 

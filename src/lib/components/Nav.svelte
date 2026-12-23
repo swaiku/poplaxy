@@ -5,7 +5,7 @@
   import { app } from '$lib/state/app.svelte'
   import Avatar from './Avatar.svelte'
   import Torii from './Torii.svelte'
-  import { guest, watching } from '$lib/state/profiles.svelte'
+  import { watching } from '$lib/state/profiles.svelte'
   import { openTab, push } from '$lib/state/navigation'
   import logo from '../../assets/logo.svg'
   import mark from '../../assets/mark.svg'
@@ -28,7 +28,7 @@
     { id: 'anime', label: t('Anime'), icon: Torii, page: 'home', props: { type: 'anime' } },
   ]
   const tabs = $derived(all.filter(({ props }) => !app.prefs.hiddenTabs?.some((x) => x === props.type)))
-  const people = $derived(app.profiles.length > 1 || app.profile === guest.id ? watching() : [])
+  const people = $derived(watching())
   const names = $derived(people.map((p) => p.name).join(', '))
   const side = $derived(app.prefs.menu === 'side')
   const current = $derived(app.stack[0])
@@ -53,7 +53,7 @@
       ? 'h-14! w-18 flex-col justify-center gap-1! rounded-2xl! px-0! text-xs!'
       : iconOnly
         ? 'h-10! w-10 justify-center px-0!'
-        : 'h-10! px-4!'} {active ? '' : 'text-white/70'}"
+        : 'h-10! px-4! narrow:px-2.5!'} {active ? '' : 'text-white/70'}"
     aria-current={active ? 'page' : undefined}
     title={iconOnly && !side ? tab.label : undefined}
     onfocus={(e) => dwell(e.currentTarget, tab, active)}
@@ -68,18 +68,16 @@
 {/snippet}
 
 {#snippet who()}
-  {#if people.length}
-    <button
-      id="nav-profile"
-      class="pill justify-center px-0! {side ? 'h-14! w-18 rounded-2xl!' : 'h-10! min-w-10'}"
-      aria-label={t('Change profile, {name}', { name: names })}
-      title={names}
-      onclick={() => push('profiles', {})}
-      ><span class="flex -space-x-2 px-1.5"
-        >{#each people.slice(0, 3) as profile (profile.id)}<Avatar {profile} />{/each}</span
-      ></button
-    >
-  {/if}
+  <button
+    id="nav-profile"
+    class="pill justify-center px-0! {side ? 'h-14! w-18 rounded-2xl!' : 'h-10! min-w-10'}"
+    aria-label={t('Change profile, {name}', { name: names })}
+    title={names}
+    onclick={() => push('profiles', {})}
+    ><span class="flex -space-x-2 px-1.5"
+      >{#each people.slice(0, 3) as profile (profile.id)}<Avatar {profile} />{/each}</span
+    ></button
+  >
 {/snippet}
 
 {#if side}

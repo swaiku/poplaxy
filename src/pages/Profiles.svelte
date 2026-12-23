@@ -6,10 +6,10 @@
   import Avatar from '$lib/components/Avatar.svelte'
   import { app } from '$lib/state/app.svelte'
   import { closeFirst, openTab } from '$lib/state/navigation'
-  import { everyone, guest, switchProfile } from '$lib/state/profiles.svelte'
+  import { guest, switchProfile } from '$lib/state/profiles.svelte'
 
   let picked = $state<string[]>() // while choosing several people, in the order they were picked
-  const people = $derived(picked ? everyone() : [...everyone(), guest])
+  const people = $derived(picked ? app.profiles : [...app.profiles, guest])
 
   function choose(id: string) {
     if (picked) picked = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]
