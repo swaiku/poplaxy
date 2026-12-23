@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Poplaxy
-Comment=Movies and series, compatible with Stremio addons
-Exec=poplaxy
-Icon=app.poplaxy.Poplaxy
-Categories=AudioVideo;Video;Player;

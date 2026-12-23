@@ -1,4 +1,4 @@
-id: app.poplaxy.Poplaxy
+id: ch.jrmy.poplaxy
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk
@@ -45,9 +45,13 @@ modules:
       - cargo test --locked --release
       - cargo build --locked --release
       - install -Dm755 target/release/poplaxy -t /app/bin
-      - install -Dm644 app.poplaxy.Poplaxy.desktop -t /app/share/applications
-      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/app.poplaxy.Poplaxy.png
+      - install -Dm644 ch.jrmy.poplaxy.desktop -t /app/share/applications
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/ch.jrmy.poplaxy.png
+      - install -Dm644 ch.jrmy.poplaxy.metainfo.xml -t /app/share/metainfo
+      # The crates are linked into the app: their licenses have to come with it.
+      - cd cargo/registry/src/*/ && find . -maxdepth 2 -iname 'licen[sc]e*' -type f -exec install -Dm644 {} /app/share/licenses/ch.jrmy.poplaxy/crates/{} ';'
       - mkdir -p /app/share/poplaxy && cp -r dist/. /app/share/poplaxy
     sources:
       - { type: dir, path: ., skip: [target, .flatpak-builder, build-dir, repo] }
       - { type: dir, path: ../dist, dest: dist }
+      - { type: file, path: ../LICENSE }

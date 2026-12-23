@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Poplaxy
+Comment=Find a movie, then watch it where it is
+Exec=poplaxy
+Icon=ch.jrmy.poplaxy
+Categories=AudioVideo;Video;Player;
+StartupWMClass=ch.jrmy.poplaxy

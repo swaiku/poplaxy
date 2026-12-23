@@ -37,7 +37,10 @@ impl Mpv {
         unsafe {
             let handle = mpv_create();
             assert!(!handle.is_null(), "libmpv does not start");
-            let mpv = Mpv { handle, render: null_mut() };
+            let mpv = Mpv {
+                handle,
+                render: null_mut(),
+            };
             for (name, value) in [
                 ("vo", "libmpv"),
                 ("hwdec", "auto-safe"),
@@ -51,7 +54,7 @@ impl Mpv {
             ] {
                 mpv_set_option_string(handle, c(name).as_ptr(), c(value).as_ptr());
             }
-            // Diagnostics: flatpak run --env=POPLAXY_LOG=/tmp/mpv.log --filesystem=/tmp app.poplaxy.Poplaxy
+            // Diagnostics: flatpak run --env=POPLAXY_LOG=/tmp/mpv.log --filesystem=/tmp ch.jrmy.poplaxy
             if let Ok(file) = std::env::var("POPLAXY_LOG") {
                 mpv_set_option_string(handle, c"log-file".as_ptr(), c(&file).as_ptr());
             }
@@ -80,15 +83,30 @@ impl Mpv {
         unsafe extern "C" fn proc_address(_: *mut c_void, name: *const c_char) -> *mut c_void {
             unsafe { eglGetProcAddress(name) }
         }
-        let mut init = mpv_opengl_init_params { get_proc_address: Some(proc_address), get_proc_address_ctx: null_mut() };
+        let mut init = mpv_opengl_init_params {
+            get_proc_address: Some(proc_address),
+            get_proc_address_ctx: null_mut(),
+        };
         let mut params = vec![
-            mpv_render_param { type_: mpv_render_param_type_MPV_RENDER_PARAM_API_TYPE, data: c"opengl".as_ptr() as *mut c_void },
-            mpv_render_param { type_: mpv_render_param_type_MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, data: &raw mut init as *mut c_void },
+            mpv_render_param {
+                type_: mpv_render_param_type_MPV_RENDER_PARAM_API_TYPE,
+                data: c"opengl".as_ptr() as *mut c_void,
+            },
+            mpv_render_param {
+                type_: mpv_render_param_type_MPV_RENDER_PARAM_OPENGL_INIT_PARAMS,
+                data: &raw mut init as *mut c_void,
+            },
         ];
         if !wl_display.is_null() {
-            params.push(mpv_render_param { type_: mpv_render_param_type_MPV_RENDER_PARAM_WL_DISPLAY, data: wl_display });
+            params.push(mpv_render_param {
+                type_: mpv_render_param_type_MPV_RENDER_PARAM_WL_DISPLAY,
+                data: wl_display,
+            });
         }
-        params.push(mpv_render_param { type_: mpv_render_param_type_MPV_RENDER_PARAM_INVALID, data: null_mut() });
+        params.push(mpv_render_param {
+            type_: mpv_render_param_type_MPV_RENDER_PARAM_INVALID,
+            data: null_mut(),
+        });
         unsafe {
             let code = mpv_render_context_create(&mut self.render, self.handle, params.as_mut_ptr());
             if code < 0 {
@@ -107,7 +125,8 @@ impl Mpv {
     }
 
     pub fn has_frame(&self) -> bool {
-        !self.render.is_null() && unsafe { mpv_render_context_update(self.render) } & mpv_render_update_flag_MPV_RENDER_UPDATE_FRAME as u64 != 0
+        !self.render.is_null()
+            && unsafe { mpv_render_context_update(self.render) } & mpv_render_update_flag_MPV_RENDER_UPDATE_FRAME as u64 != 0
     }
 
     /// Draws the current frame into this framebuffer.
@@ -115,12 +134,26 @@ impl Mpv {
         if self.render.is_null() {
             return;
         }
-        let mut fbo = mpv_opengl_fbo { fbo: framebuffer, w: width, h: height, internal_format: 0 };
+        let mut fbo = mpv_opengl_fbo {
+            fbo: framebuffer,
+            w: width,
+            h: height,
+            internal_format: 0,
+        };
         let mut flip: c_int = 1;
         let mut params = [
-            mpv_render_param { type_: mpv_render_param_type_MPV_RENDER_PARAM_OPENGL_FBO, data: &raw mut fbo as *mut c_void },
-            mpv_render_param { type_: mpv_render_param_type_MPV_RENDER_PARAM_FLIP_Y, data: &raw mut flip as *mut c_void },
-            mpv_render_param { type_: mpv_render_param_type_MPV_RENDER_PARAM_INVALID, data: null_mut() },
+            mpv_render_param {
+                type_: mpv_render_param_type_MPV_RENDER_PARAM_OPENGL_FBO,
+                data: &raw mut fbo as *mut c_void,
+            },
+            mpv_render_param {
+                type_: mpv_render_param_type_MPV_RENDER_PARAM_FLIP_Y,
+                data: &raw mut flip as *mut c_void,
+            },
+            mpv_render_param {
+                type_: mpv_render_param_type_MPV_RENDER_PARAM_INVALID,
+                data: null_mut(),
+            },
         ];
         unsafe { mpv_render_context_render(self.render, params.as_mut_ptr()) };
     }
@@ -177,7 +210,9 @@ unsafe fn read(p: &mpv_event_property) -> Value {
         match p.format {
             mpv_format_MPV_FORMAT_DOUBLE => json!(*(p.data as *const f64)),
             mpv_format_MPV_FORMAT_FLAG => json!(*(p.data as *const c_int) != 0),
-            mpv_format_MPV_FORMAT_STRING => serde_json::from_slice(CStr::from_ptr(*(p.data as *const *const c_char)).to_bytes()).unwrap_or(Value::Null),
+            mpv_format_MPV_FORMAT_STRING => {
+                serde_json::from_slice(CStr::from_ptr(*(p.data as *const *const c_char)).to_bytes()).unwrap_or(Value::Null)
+            }
             _ => Value::Null,
         }
     }
@@ -207,7 +242,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn traduit_les_proprietes() {
+    fn translates_the_properties() {
         assert_eq!(translate("time-pos", json!(1.5)), Some(json!({ "pos": 1.5 })));
         assert_eq!(translate("time-pos", Value::Null), None);
         assert_eq!(translate("eof-reached", Value::Null), Some(json!({ "ended": false })));
@@ -219,7 +254,9 @@ mod tests {
         let tracks = json!([{ "id": 1, "type": "video" }, { "id": 2, "type": "sub", "lang": "fre", "codec": "ass", "selected": true }]);
         assert_eq!(
             translate("track-list", tracks),
-            Some(json!({ "tracks": [{ "id": 2, "type": "sub", "lang": "fre", "title": "", "selected": true, "forced": false, "codec": "ass", "external": "" }] }))
+            Some(
+                json!({ "tracks": [{ "id": 2, "type": "sub", "lang": "fre", "title": "", "selected": true, "forced": false, "codec": "ass", "external": "" }] })
+            )
         );
     }
 }
