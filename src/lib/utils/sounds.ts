@@ -14,6 +14,18 @@ export const SOUNDS = {
     [0.105, 320, 600, 0.03, 0.013],
   ],
   back: [[0, 460, 250, 0.075, 0.021]],
+  // Follows Intro.svelte: the big kernel, smaller ones while the galaxy unwinds, then a soft chord with the letters.
+  intro: [
+    [0.14, 170, 420, 0.13, 0.035],
+    [0.34, 300, 560, 0.05, 0.015],
+    [0.45, 340, 640, 0.045, 0.014],
+    [0.53, 300, 600, 0.035, 0.013],
+    [0.66, 380, 720, 0.035, 0.013],
+    [0.82, 420, 780, 0.025, 0.012],
+    [1.12, 262, 262, 0.05, 0.22],
+    [1.18, 392, 392, 0.04, 0.22],
+    [1.24, 523, 523, 0.035, 0.26],
+  ],
 } satisfies Record<string, Kernel[]>
 
 export type SoundName = keyof typeof SOUNDS
@@ -37,7 +49,9 @@ const rest = timer()
 const IDLE = 3000
 const buffers = new Map<SoundName, AudioBuffer>()
 
-export function sound(name: SoundName) {
+const LATE = 500 // ms: a browser may hold the sound back until the first click, when it no longer means anything
+
+export async function sound(name: SoundName) {
   const context = (audio ??= new AudioContext())
   let buffer = buffers.get(name)
   if (!buffer) {
@@ -46,8 +60,13 @@ export function sound(name: SoundName) {
     buffer.copyToChannel(data, 0)
     buffers.set(name, buffer)
   }
-  if (context.state === 'suspended') context.resume()
-  const source = new AudioBufferSourceNode(context, { buffer, playbackRate: 0.92 + Math.random() * 0.16 }) // no two kernels pop alike
+  if (context.state === 'suspended') {
+    const asked = performance.now()
+    await context.resume()
+    if (performance.now() - asked > LATE) return
+  }
+  const playbackRate = name === 'intro' ? 1 : 0.92 + Math.random() * 0.16 // no two kernels pop alike
+  const source = new AudioBufferSourceNode(context, { buffer, playbackRate })
   source.connect(context.destination)
   source.start()
   // Gives the audio output back to the player, and the processor back to the TV.

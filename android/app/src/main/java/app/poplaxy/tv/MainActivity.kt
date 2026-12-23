@@ -42,6 +42,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.TRANSPARENT)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false // the sound of the opening
             isVerticalScrollBarEnabled = false
             addJavascriptInterface(Bridge(), "android")
             webViewClient = object : WebViewClient() {

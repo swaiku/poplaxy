@@ -6,11 +6,12 @@
   import { fly } from 'svelte/transition'
   import { ArrowLeft } from '@lucide/svelte'
   import { refreshAddons } from '$lib/state/addons.svelte'
-  import { phone } from '$lib/platform'
+  import { phone, platform } from '$lib/platform'
   import { app, tell, toast } from '$lib/state/app.svelte'
   import { back } from '$lib/state/navigation'
   import { startRemote, focus, focusFirst } from '$lib/utils/remote'
   import Chrome from '$lib/components/Chrome.svelte'
+  import Intro, { wanted } from '$lib/components/Intro.svelte'
   import Player from './pages/Player.svelte'
   import Nav from '$lib/components/Nav.svelte'
   import Home from './pages/Home.svelte'
@@ -36,6 +37,9 @@
     player: Player,
   }
 
+  let intro = $state(wanted)
+  let veiled = $state(wanted && platform.slow) // the chip of a TV cannot draw the page and the opening at once
+
   if (phone) {
     document.documentElement.classList.add('phone', 'mouse')
     tell('read')
@@ -52,7 +56,7 @@
   const top = $derived(app.stack.at(-1)!)
   $effect(() => {
     const entry = top
-    if (!phone)
+    if (!phone && !veiled)
       tick().then(() => {
         const target = entry.focus?.isConnected ? entry.focus : entry.tab && document.getElementById(entry.tab)
         if (target) focus(target as HTMLElement, true)
@@ -74,6 +78,7 @@
   {const menu = $derived(i === 0 && entry.page !== 'welcome' && entry.page !== 'profiles')}
   <main
     class="absolute inset-0 overflow-clip phone:static phone:overflow-visible {menu ? 'side:left-(--side) side:overflow-visible' : ''}"
+    style:content-visibility={veiled ? 'hidden' : undefined}
     inert={i !== app.stack.length - 1}
   >
     {#if phone && !app.known}
@@ -103,6 +108,7 @@
 {/each}
 
 <Chrome />
+{#if intro}<Intro onshown={() => (veiled = false)} onend={() => (intro = veiled = false)} />{/if}
 {#if app.toast}
   <div class="toast toast-center z-50" role="alert" transition:fly={{ y: 40, duration: 250 }}>
     <div class="alert alert-error">{app.toast}</div>

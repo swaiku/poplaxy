@@ -260,7 +260,15 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
         .enable_write_console_messages_to_stdout(cfg!(debug_assertions))
         .enable_back_forward_navigation_gestures(false)
         .build();
-    let view = webkit::WebView::builder().web_context(&context).network_session(&session).user_content_manager(&content).settings(&settings).build();
+    // The sound of the opening comes before any click.
+    let policies = webkit::WebsitePolicies::builder().autoplay(webkit::AutoplayPolicy::Allow).build();
+    let view = webkit::WebView::builder()
+        .web_context(&context)
+        .network_session(&session)
+        .user_content_manager(&content)
+        .website_policies(&policies)
+        .settings(&settings)
+        .build();
     // Transparent wherever the page is, so over the video during playback.
     view.set_background_color(&gdk::RGBA::TRANSPARENT);
     if !cfg!(debug_assertions) {
