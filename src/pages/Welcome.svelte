@@ -16,7 +16,7 @@
   import Version from '$lib/components/settings/Version.svelte'
   import { app, save, setPref } from '$lib/state/app.svelte'
   import { closeFirst, openTab } from '$lib/state/navigation'
-  import { focusFirst } from '$lib/utils/remote'
+  import { focus, focusFirst, usingMouse } from '$lib/utils/remote'
 
   const STEPS = [
     {
@@ -48,6 +48,10 @@
   const step = $derived(STEPS[at])
   const last = $derived(at === STEPS.length - 1)
   let content: HTMLElement
+  let next: HTMLElement
+
+  // Coming down with the remote lands on "Continue", not on "Skip everything", which is closer.
+  const enter = (e: FocusEvent) => !usingMouse() && content.contains(e.relatedTarget as Node | null) && focus(next)
 
   async function go(to: number) {
     at = to
@@ -93,14 +97,18 @@
     </div>
   </div>
   <!-- Outside of what scrolls: always one press away. -->
-  <div class="flex shrink-0 justify-between gap-3 border-t border-white/10 px-(--gutter) py-4" data-block-exit="left right down">
+  <div
+    class="flex shrink-0 justify-between gap-3 border-t border-white/10 px-(--gutter) py-4"
+    data-block-exit="left right down"
+    onfocusin={enter}
+  >
     <div class="flex gap-3">
       {#if at}<button id="welcome-back" class="btn btn-lg" onclick={() => go(at - 1)}
           ><ArrowLeft class="size-5" /><span class="narrow:sr-only">{t('Previous')}</span></button
         >{/if}
       {#if !last}<button id="welcome-skip" class="btn btn-lg btn-ghost" onclick={finish}>{t('Skip everything')}</button>{/if}
     </div>
-    <button id="welcome-next" data-first class="btn btn-lg btn-primary" onclick={() => (last ? finish() : go(at + 1))}
+    <button bind:this={next} id="welcome-next" data-first class="btn btn-lg btn-primary" onclick={() => (last ? finish() : go(at + 1))}
       >{last ? t("Let's go") : t('Continue')}</button
     >
   </div>
