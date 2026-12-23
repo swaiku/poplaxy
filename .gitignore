@@ -8,3 +8,7 @@ linux/target
 linux/build-dir
 linux/repo
 .flatpak-builder
+*.jks
+*.keystore
+.env*
+.claude/settings.local.json

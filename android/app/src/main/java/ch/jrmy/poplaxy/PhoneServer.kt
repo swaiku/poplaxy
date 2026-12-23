@@ -1,4 +1,4 @@
-package app.poplaxy.tv
+package ch.jrmy.poplaxy
 
 import android.content.Context
 import android.util.Log
@@ -81,7 +81,13 @@ class PhoneServer(context: Context, private val settings: (String) -> String) {
 
     private fun send(client: Socket, status: String, type: String = "text/plain", data: InputStream = status.byteInputStream()) = data.use {
         val out = client.getOutputStream()
-        out.write("HTTP/1.1 $status\r\nContent-Type: $type; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n".toByteArray())
+        val headers = listOf(
+            "Content-Type: $type; charset=utf-8",
+            "Cache-Control: no-store",
+            "X-Content-Type-Options: nosniff",
+            "Connection: close"
+        )
+        out.write("HTTP/1.1 $status\r\n${headers.joinToString("\r\n")}\r\n\r\n".toByteArray())
         it.copyTo(out)
         out.flush()
     }

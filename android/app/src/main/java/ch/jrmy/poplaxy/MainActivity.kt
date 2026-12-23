@@ -1,4 +1,4 @@
-package app.poplaxy.tv
+package ch.jrmy.poplaxy
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -20,10 +20,10 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import androidx.webkit.WebViewAssetLoader
-import org.json.JSONArray
-import org.json.JSONTokener
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import org.json.JSONArray
+import org.json.JSONTokener
 
 /** The embedded web interface, transparent, laid over the native video surface. */
 class MainActivity : Activity() {
@@ -46,8 +46,7 @@ class MainActivity : Activity() {
             isVerticalScrollBarEnabled = false
             addJavascriptInterface(Bridge(), "android")
             webViewClient = object : WebViewClient() {
-                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
-                    assets.shouldInterceptRequest(request.url)
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = assets.shouldInterceptRequest(request.url)
 
                 // The native bridge is only offered to our page: no navigation elsewhere.
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
@@ -65,10 +64,12 @@ class MainActivity : Activity() {
             isFocusable = false
         }
         player = NativePlayer(this, video) { patch -> web.evaluateJavascript("window.__player?.($patch)", null) }
-        setContentView(FrameLayout(this).apply {
-            addView(video)
-            addView(web)
-        })
+        setContentView(
+            FrameLayout(this).apply {
+                addView(video)
+                addView(web)
+            }
+        )
         web.loadUrl("https://${WebViewAssetLoader.DEFAULT_DOMAIN}/index.html")
         web.requestFocus()
     }
@@ -99,19 +100,23 @@ class MainActivity : Activity() {
         /** Opens a title in the app of its platform; without it, its page in the store, then the web page. */
         @JavascriptInterface
         fun open(app: String, page: String) {
-            val store = runCatching { Intent.parseUri(app, Intent.URI_INTENT_SCHEME).`package` }.getOrNull()?.let { "market://details?id=$it" }
+            val store = runCatching { Intent.parseUri(app, Intent.URI_INTENT_SCHEME).`package` }.getOrNull()?.let {
+                "market://details?id=$it"
+            }
             if (listOfNotNull(app, store, page).any(::launch)) return
             runOnUiThread { Toast.makeText(this@MainActivity, R.string.no_platform_app, Toast.LENGTH_LONG).show() }
         }
 
         // Comes from addons too: opened like a browser would, so only what an app offers to web pages.
         private fun launch(url: String) = try {
-            startActivity(Intent.parseUri(url, Intent.URI_INTENT_SCHEME).apply {
-                addCategory(Intent.CATEGORY_BROWSABLE)
-                component = null
-                selector = null
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK // and no access to the files of this app
-            })
+            startActivity(
+                Intent.parseUri(url, Intent.URI_INTENT_SCHEME).apply {
+                    addCategory(Intent.CATEGORY_BROWSABLE)
+                    component = null
+                    selector = null
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK // and no access to the files of this app
+                }
+            )
             true
         } catch (e: Exception) { // app not installed, malformed address, or an activity the app keeps to itself
             Log.w("Poplaxy", "Link refused", e)

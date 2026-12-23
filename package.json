@@ -3,29 +3,42 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "devDependencies": {
-    "@bbc/tv-lrud-spatial": "^0.0.18",
-    "@fontsource-variable/inter": "^5.3.2",
-    "@fontsource/anton": "^5.3.1",
-    "@lucide/svelte": "^1.94.0",
-    "@sveltejs/ts-content-mapper": "^0.2.2",
-    "@sveltejs/vite-plugin-svelte": "^7.4.0",
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.12",
-    "daisyui": "^5.8.3",
-    "hls.js": "^1.7.5",
-    "svelte": "^5.63.0",
-    "tailwindcss": "^4.3.5",
-    "uqr": "^0.1.3",
-    "vite": "^8.4.5"
+  "packageManager": "bun@1.5.0",
+  "license": "GPL-3.0-or-later",
+  "description": "A fast, modern movie and series player for Android TV, Linux and the web",
+  "homepage": "https://github.com/swaiku/poplaxy",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/swaiku/poplaxy.git"
   },
   "scripts": {
     "dev": "bun --bun vite",
     "build": "bun --bun vite build",
     "web": "bun --bun vite build && bun --bun vite preview",
     "check": "bun check --no-script --runExternalCode",
-    "linux": "bun --bun vite build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/app.poplaxy.Poplaxy.yml --install && flatpak run app.poplaxy.Poplaxy",
-    "linux:package": "bun --bun vite build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/app.poplaxy.Poplaxy.yml && mkdir -p release && flatpak build-bundle linux/repo release/Poplaxy.flatpak app.poplaxy.Poplaxy --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo",
-    "android": "bun --bun vite build && cd android && ./gradlew assembleRelease"
+    "linux": "bun run build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/ch.jrmy.poplaxy.yml --install && flatpak run ch.jrmy.poplaxy",
+    "android": "bun run build && cd android && ./gradlew assembleRelease",
+    "linux:flatpak": "bun run build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/ch.jrmy.poplaxy.yml && mkdir -p release && flatpak build-bundle linux/repo release/Poplaxy-x86_64.flatpak ch.jrmy.poplaxy --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo",
+    "linux:appimage": "bun run build && podman run --rm -v .:/app:z -w /app docker.io/library/archlinux:latest sh linux/appimage.sh",
+    "prepare": "lefthook install"
+  },
+  "dependencies": {
+    "@bbc/tv-lrud-spatial": "^0.0.18",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/anton": "^5.3.1",
+    "@lucide/svelte": "^1.94.0",
+    "daisyui": "^5.8.3",
+    "hls.js": "^1.7.5",
+    "svelte": "^5.63.0",
+    "tailwindcss": "^4.3.5",
+    "uqr": "^0.1.3"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "lefthook": "^2.3.3",
+    "vite": "^8.4.5"
   }
 }

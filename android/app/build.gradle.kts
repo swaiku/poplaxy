@@ -1,22 +1,40 @@
+import groovy.json.JsonSlurper
+
 plugins { id("com.android.application") version "9.5.3" }
 
+// The version of the app is only written in package.json. 1.2.3 gives the code 10203.
+val appVersion = (JsonSlurper().parse(file("../../package.json")) as Map<*, *>)["version"] as String
+val (major, minor, patch) = appVersion.substringBefore('-').split('.').map(String::toInt)
+
+// Without this key (see docs/releasing.md), the app is signed with the debug one: fine to try it, not to publish it.
+val keystore: String? = System.getenv("ANDROID_KEYSTORE")
+
 android {
-    namespace = "app.poplaxy.tv"
+    namespace = "ch.jrmy.poplaxy"
     compileSdk = 37
     defaultConfig {
-        applicationId = "app.poplaxy.tv"
+        applicationId = "ch.jrmy.poplaxy"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = major * 10_000 + minor * 100 + patch
+        versionName = appVersion
+    }
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: storePassword
+            }
+        }
     }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard.pro")
-            // shortcut: signed with the debug key so that it installs directly, create a real key before distributing it
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystore == null) "debug" else "release")
         }
     }
     sourceSets["main"].assets.srcDir("../../dist") // interface built by `vite build`

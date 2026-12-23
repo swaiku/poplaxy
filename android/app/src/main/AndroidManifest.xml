@@ -3,9 +3,10 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- No backup: the settings hold API keys and the private addresses of addons. -->
     <!-- Cleartext traffic allowed: many video streams are served over http. The interface itself stays on https. -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:banner="@drawable/banner"
         android:enableOnBackInvokedCallback="false"
         android:icon="@drawable/icon"

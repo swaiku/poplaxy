@@ -1,4 +1,4 @@
-package app.poplaxy.tv
+package ch.jrmy.poplaxy
 
 import android.content.Context
 import android.graphics.Color
@@ -46,13 +46,21 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         val player = player ?: return
         when (command) {
             "stop" -> stop()
+
             "pause" -> player.playWhenReady = value != true
+
             "seek" -> player.seekTo(((value as Number).toDouble() * 1000).toLong())
+
             "sub" -> select(C.TRACK_TYPE_TEXT, value as? String)
+
             "audio" -> select(C.TRACK_TYPE_AUDIO, value as? String)
+
             "addsub" -> addSubtitle(value as JSONObject)
+
             "substyle" -> subtitleStyle(value as JSONObject)
+
             "aspect" -> imageFormat(value as String)
+
             "lift" -> {
                 lifted = value == true
                 placeSubtitles()
@@ -63,7 +71,8 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private var lifted = false
     private var subtitlePosition = SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION
 
-    private fun placeSubtitles() = view.subtitleView?.setBottomPaddingFraction(if (lifted) maxOf(ABOVE_CONTROLS, subtitlePosition) else subtitlePosition)
+    private fun placeSubtitles() =
+        view.subtitleView?.setBottomPaddingFraction(if (lifted) maxOf(ABOVE_CONTROLS, subtitlePosition) else subtitlePosition)
 
     private fun subtitleStyle(style: JSONObject) {
         val subtitles = view.subtitleView ?: return
@@ -81,8 +90,8 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
                 Color.TRANSPARENT,
                 edge,
                 color("edgeColor"),
-                if (style.getBoolean("bold")) Typeface.DEFAULT_BOLD else Typeface.DEFAULT,
-            ),
+                if (style.getBoolean("bold")) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            )
         )
         subtitles.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * style.getDouble("size").toFloat())
         subtitles.setApplyEmbeddedStyles(style.getBoolean("original"))
@@ -143,13 +152,14 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private fun fail(message: String) = emit(JSONObject().put("error", message))
 
     private val listener = object : Player.Listener {
-        override fun onPlayerError(error: PlaybackException) = fail("the source does not answer or is not supported (${error.errorCodeName})")
+        override fun onPlayerError(error: PlaybackException) =
+            fail("the source does not answer or is not supported (${error.errorCodeName})")
 
         override fun onPlaybackStateChanged(state: Int) {
             val player = player ?: return
             emit(
                 JSONObject().put("buffering", state == Player.STATE_BUFFERING).put("ended", state == Player.STATE_ENDED)
-                    .put("dur", if (player.duration == C.TIME_UNSET) 0 else player.duration / 1000.0),
+                    .put("dur", if (player.duration == C.TIME_UNSET) 0 else player.duration / 1000.0)
             )
         }
 
@@ -174,10 +184,13 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
                     val format = group.getTrackFormat(t)
                     if (!group.isTrackSupported(t)) continue
                     list.put(
-                        JSONObject().put("id", "$g:$t").put("type", type).put("lang", format.language ?: "").put("title", format.label ?: "")
+                        JSONObject().put("id", "$g:$t").put("type", type).put("lang", format.language ?: "").put(
+                            "title",
+                            format.label ?: ""
+                        )
                             .put("selected", group.isTrackSelected(t)).put("forced", format.selectionFlags and C.SELECTION_FLAG_FORCED != 0)
                             .put("codec", format.codecs ?: format.sampleMimeType ?: "") // converted subtitles keep their format in codecs
-                            .put("external", if (isExternal(group)) external else ""),
+                            .put("external", if (isExternal(group)) external else "")
                     )
                 }
             }
@@ -219,7 +232,10 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         }
         external = address
         pendingExternal = true
-        val track = MediaItem.SubtitleConfiguration.Builder(Uri.parse(address)).setId(EXTERNAL).setMimeType(mime).setLanguage(subtitle.optString("lang")).build()
+        val track =
+            MediaItem.SubtitleConfiguration.Builder(Uri.parse(address)).setId(EXTERNAL).setMimeType(mime).setLanguage(
+                subtitle.optString("lang")
+            ).build()
         player.setMediaItem(MediaItem.Builder().setUri(url).setSubtitleConfigurations(listOf(track)).build(), player.currentPosition)
         player.prepare()
     }
