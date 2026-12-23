@@ -195,6 +195,7 @@ fn asset(root: &Path, path: &str) -> Option<(Vec<u8>, &'static str)> {
         "css" => "text/css",
         "json" => "application/json",
         "jpg" => "image/jpeg",
+        "svg" => "image/svg+xml",
         "woff2" => "font/woff2",
         "woff" => "font/woff",
         _ => "application/octet-stream",
@@ -378,6 +379,9 @@ mod tests {
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("a.js"), "1").unwrap();
         assert_eq!(asset(&root, "/a.js").unwrap().1, "text/javascript");
+        // WebKit refuses an image without its type.
+        std::fs::write(root.join("a.svg"), "<svg/>").unwrap();
+        assert_eq!(asset(&root, "/a.svg").unwrap().1, "image/svg+xml");
         assert!(asset(&root, "/../poplaxy-test/a.js").is_none());
         assert!(asset(&root, "//etc/passwd.js").is_none());
         assert!(!is_http("file:///etc/passwd"));
