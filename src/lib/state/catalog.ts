@@ -23,7 +23,8 @@ import { extraNames, isAnimeId, pressRatings, requiredExtras, resourceUrl, suppo
 import { addRecent, mergeResults, plain, realFirst } from '$lib/utils/search'
 import { active } from './addons.svelte'
 import { ANILIST, animeCatalogs, animeGenres, animeSearch, fetchAnimeInfo, fetchAnimeList, fetchPlatforms } from './anilist'
-import { app, CINEMETA, LIBRE_KEY, save, WATCHHUB } from './app.svelte'
+import { app, save } from './app.svelte'
+import { CINEMETA, LIBRE_KEY, WATCHHUB } from './defaults'
 import { fetchTitle, itemMetas, MDBLIST, mdblists, type Item } from './mdblist'
 import { COLLECTION, fetchCollection, fetchTitle as tmdbTitle, fetchTitles, genreNames, TMDB, tmdbCatalogs } from './tmdb'
 

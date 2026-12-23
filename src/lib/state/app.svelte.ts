@@ -3,18 +3,12 @@ import { locale, t } from '$lib/i18n'
 import { phone, platform } from '$lib/platform'
 import { DEFAULT_STYLE } from '$lib/player/subtitles'
 import { DATA, freeColor, GUEST, keyOf, splitPrefs } from '$lib/utils/profiles'
+import { load, write } from '$lib/utils/storage'
 import { timer } from '$lib/utils/timer'
-import type { Addon, Meta, PageName, Prefs, Profile, ProgressEntry, ScreenCatalogs, StackEntry } from '$lib/types'
+import type { Addon, Meta, PageName, Prefs, Profile, ProgressEntry, StackEntry } from '$lib/types'
+import { DEFAULT_ADDONS, EXTRAS } from './defaults'
+import { askTv } from './tv'
 
-function load<T>(key: string, fallback: T): T {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback
-  } catch {
-    return fallback
-  }
-}
-
-export const write = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value))
 /** What belongs to a person goes to the profile in use. */
 export function save(key: string, value: unknown) {
   if (phone) return
@@ -25,20 +19,6 @@ export function save(key: string, value: unknown) {
   if (!isGuest) write(keyOf('prefs', app.profile), own)
   write('prefs', { ...splitPrefs(load<Partial<Prefs>>('prefs', {})).own, ...device })
 }
-
-export const CINEMETA = 'https://v3-cinemeta.strem.io'
-const SUBTITLES = 'https://opensubtitles-v3.strem.io'
-const TRAILERS = 'https://trailers.example' // trailers as direct links (Apple TV, Rotten Tomatoes, IMDb…)
-/** Pages of the titles on Netflix, Prime Video…, in the country of the user. */
-export const WATCHHUB = 'https://watchhub.strem.io'
-/** Gives the anime their own pages. Follows the Anime tab (addons.svelte.ts). */
-export const KITSU = 'https://anime-kitsu.strem.fun'
-const LIBRE = './libre'
-/** Catalog of the free movies: hidden and last until the user decides otherwise. */
-export const LIBRE_KEY = `${LIBRE}|movie|libre`
-const DEFAULTS = [CINEMETA, KITSU, WATCHHUB, SUBTITLES, TRAILERS, LIBRE]
-// The rows do not depend on these: the first start does not wait for them.
-const EXTRAS = [WATCHHUB, SUBTITLES, TRAILERS]
 
 interface AppState {
   addons: Addon[]
@@ -112,7 +92,7 @@ const first: PageName =
         : 'home'
 
 export const app: AppState = $state({
-  addons: load<Addon[] | null>('addons', null) ?? DEFAULTS.map((base) => ({ base, manifest: null, off: base === LIBRE })),
+  addons: load<Addon[] | null>('addons', null) ?? DEFAULT_ADDONS,
   profiles,
   profile,
   together: [],
@@ -150,73 +130,11 @@ export function toast(message: string) {
   hiding.start(() => (app.toast = ''), TOAST_SHOWN)
 }
 
-/* --- Settings from a phone --- */
-
-// One command at a time, in order; only the last answer counts, otherwise a slider would jump back under the finger.
-const TV_TIMEOUT = 8000
-const RETRY = 3000
-let queue = Promise.resolve()
-let sent = 0
+/** Phone: runs a command on the TV, which answers with its settings. */
 export function tell(...command: unknown[]) {
-  const code = phone
-  if (!code) return
-  const n = ++sent
-  queue = queue.then(async () => {
-    try {
-      const r = await fetch('./settings', {
-        method: 'POST',
-        headers: { 'X-Code': code },
-        body: JSON.stringify(command),
-        signal: AbortSignal.timeout(TV_TIMEOUT),
-      })
-      const state = r.ok && (await r.json())
-      app.linked = !!state
-      if (state && n === sent) Object.assign(app, state, { known: true })
-    } catch {
-      app.linked = false
-    }
-    // Wi-Fi waking up, TV asleep: try again on our own.
-    if (!app.linked && n === sent) setTimeout(() => n === sent && tell('read'), RETRY)
+  if (!phone) return
+  askTv(phone, command, (state) => {
+    app.linked = !!state
+    if (state) Object.assign(app, state, { known: true })
   })
-}
-
-/* --- Data written by older versions --- */
-
-// Before the priority list, a single audio language was kept.
-if (!phone && !Array.isArray(app.prefs.audio)) setPref('audio', app.prefs.audio ? [app.prefs.audio] : [])
-
-// Before the display mode and the style, a single subtitle language (`no` for none) and a size were kept.
-const old = app.prefs as Prefs & { sub?: string | null; subsize?: number }
-if (!phone && (old.sub !== undefined || old.subsize !== undefined)) {
-  if (old.sub === 'no') old.subMode = 'never'
-  else if (old.sub) Object.assign(old, { subMode: 'always', subs: [old.sub] })
-  if (old.subsize) old.subStyle = { ...old.subStyle, size: old.subsize }
-  delete old.sub
-  delete old.subsize
-  save('prefs', app.prefs)
-}
-
-// Before the catalogs of each screen, only those of the home page could be chosen; the lists turned on were everywhere.
-const flat = app.prefs as Prefs & ScreenCatalogs & { lists?: string[] }
-if (!phone && !flat.screens && (flat.order || flat.hidden || flat.spotlight || flat.lists)) {
-  const { order, hidden, spotlight, lists = [] } = flat
-  const added = lists.map((id) => `list|${id}`)
-  // The free movies were hidden by default: they are only added when that was undone.
-  const home = { order, hidden, spotlight, added: hidden && !hidden.includes(LIBRE_KEY) ? [...added, LIBRE_KEY] : added }
-  flat.screens = { home, ...(added.length ? { movie: { added }, series: { added } } : {}) }
-  for (const key of ['order', 'hidden', 'spotlight', 'lists'] as const) delete flat[key]
-  save('prefs', app.prefs)
-}
-
-// Installed before these addons existed: added once, they can be removed afterwards.
-for (const [pref, base] of [
-  ['subtitlesAdded', SUBTITLES],
-  ['trailersAdded', TRAILERS],
-  ['platformsAdded', WATCHHUB],
-  ['kitsuAdded', KITSU],
-] as const) {
-  if (phone || app.prefs[pref]) continue
-  const unwanted = base === KITSU && app.prefs.hiddenTabs?.includes('anime')
-  if (!unwanted && !app.addons.some((a) => a.base === base)) app.addons.push({ base, manifest: null })
-  setPref(pref, true)
 }

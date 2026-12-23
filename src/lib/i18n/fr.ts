@@ -105,8 +105,8 @@ export const fr: Record<string, string> = {
   'Poplaxy picks the source, the audio and the subtitles from this.':
     "Poplaxy choisit la source, l'audio et les sous-titres d'après ces réglages.",
   'Your addons': 'Tes extensions',
-  'Those below are included. WatchHub opens a title on Netflix, Prime Video and others. To watch here, add an addon that gives sources, or turn on Free movies to try.':
-    'Celles-ci sont incluses. WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Pour regarder ici, ajoute une extension qui donne des sources, ou active Free movies pour essayer.',
+  'WatchHub opens a title on Netflix, Prime Video and others. Subtitles, trailers and Free movies are included but off: turn on the ones you want. To watch here, add an addon that gives sources.':
+    'WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Les sous-titres, les bandes-annonces et Free movies sont inclus mais éteints : active ceux que tu veux. Pour regarder ici, ajoute une extension qui donne des sources.',
   'To go further': 'Pour aller plus loin',
   'Your profile': 'Ton profil',
   'Give it a name and a picture, and add one for each person who watches here. Guests always have theirs.':
@@ -506,4 +506,26 @@ export const fr: Record<string, string> = {
   'TV unreachable, trying again… Your last change may not have gone through.':
     "TV injoignable, nouvel essai… Ton dernier changement n'est peut-être pas passé.",
   'Error: {message}': 'Erreur : {message}',
+
+  // About
+  'Version {version}': 'Version {version}',
+  'Free software under the GPL-3.0-or-later license, without any warranty. It comes without any content.':
+    'Logiciel libre sous licence GPL-3.0-or-later, sans aucune garantie. Il est fourni sans aucun contenu.',
+  'Source code': 'Code source',
+  Services: 'Services',
+  'Poplaxy is not affiliated with any of them. It uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.':
+    "Poplaxy n'est affilié à aucun d'eux. Il utilise TMDB et ses API, mais n'est ni soutenu, ni certifié, ni approuvé par TMDB.",
+  'Addons of Stremio: titles, streaming platforms, subtitles': 'Extensions de Stremio : titres, plateformes de streaming, sous-titres',
+  'Addon: anime, from Kitsu': 'Extension : les animés, depuis Kitsu',
+  'Addon: trailers': 'Extension : les bandes-annonces',
+  'Titles, actors and sagas, with your key': 'Titres, acteurs et sagas, avec ta clé',
+  'Ratings and lists, with your key': 'Notes et listes, avec ta clé',
+  'Anime, characters and watch order': 'Animés, personnages et ordre de visionnage',
+  'Matches the ids of the anime services': "Relie les identifiants des services d'animés",
+  'Rotten Tomatoes and Metacritic scores': 'Notes de Rotten Tomatoes et Metacritic',
+  'Times of the intros and credits': 'Moments des génériques',
+  'Images and fonts': 'Images et polices',
+  'Pictures of the subtitle preview, © Blender Foundation': "Images de l'aperçu des sous-titres, © Blender Foundation",
+  'Font of the logo': 'Police du logo',
+  'Components · {name}': 'Composants · {name}',
 }

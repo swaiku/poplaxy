@@ -3,7 +3,8 @@ import { t } from '$lib/i18n'
 import type { Addon, Manifest, Screen } from '$lib/types'
 import { getJson } from '$lib/utils/http'
 import { addonBase } from '$lib/utils/protocol'
-import { app, KITSU, save, setPref, tell, toast } from './app.svelte'
+import { app, save, setPref, tell, toast } from './app.svelte'
+import { KITSU } from './defaults'
 import { addProfile, removeProfile, updateProfile } from './profiles.svelte'
 
 type Active = Addon & { manifest: Manifest }

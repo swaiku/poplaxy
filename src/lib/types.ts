@@ -244,10 +244,6 @@ export interface Prefs {
   /** API key of MDBList, and the lists of that account. */
   mdblist?: string
   mdblistOwn?: { id: number; name: string; media?: string }[]
-  subtitlesAdded?: boolean
-  trailersAdded?: boolean
-  platformsAdded?: boolean
-  kitsuAdded?: boolean
 }
 
 export interface Catalog {
