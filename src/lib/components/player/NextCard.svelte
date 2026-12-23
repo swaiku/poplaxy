@@ -2,6 +2,7 @@
   // Card of the next episode, over the end of the current one.
   import { Play, X } from '@lucide/svelte'
   import { fade } from 'svelte/transition'
+  import { FADE } from '$lib/utils/motion'
   import { t } from '$lib/i18n'
   import { episodeTag } from '$lib/i18n/format'
   import { app } from '$lib/state/app.svelte'
@@ -28,7 +29,7 @@
   data-offer
   class="surface above-bar flex w-136 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl"
   aria-label={t('Up next')}
-  transition:fade={{ duration: 200 }}
+  transition:fade={{ duration: FADE.offer }}
 >
   {#if picture}
     <div class="relative w-48 shrink-0 overflow-hidden bg-base-300 max-[480px]:hidden">

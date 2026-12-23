@@ -165,6 +165,8 @@ export function mouseTracker() {
   }
 }
 
+const BOUNCE = 220 // ms
+
 function move(e: KeyboardEvent) {
   const root = scope()
   const from = focused()
@@ -210,7 +212,7 @@ function move(e: KeyboardEvent) {
   }
   // End of the list: a small bounce in the requested direction.
   const [x, y] = ARROWS[e.key]
-  if (!e.repeat) from.animate({ translate: ['0 0', `${x}px ${y}px`, '0 0'] }, { duration: 220, easing: 'ease-out' })
+  if (!e.repeat) from.animate({ translate: ['0 0', `${x}px ${y}px`, '0 0'] }, { duration: BOUNCE, easing: 'ease-out' })
 }
 
 export function startRemote() {

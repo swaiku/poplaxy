@@ -3,6 +3,7 @@
   import type { ProgressEntry } from '$lib/types'
   import { tick, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
+  import { FADE } from '$lib/utils/motion'
   import { Play, RotateCcw, Info, List, CheckCheck, Trash2 } from '@lucide/svelte'
   import { app } from '$lib/state/app.svelte'
   import { fetchStreams } from '$lib/state/catalog'
@@ -57,7 +58,12 @@
   </button>
 {/snippet}
 
-<button tabindex="-1" class="fixed inset-0 z-20 bg-black/40" aria-label={t('Close')} onclick={close} transition:fade={{ duration: 120 }}
+<button
+  tabindex="-1"
+  class="fixed inset-0 z-20 bg-black/40"
+  aria-label={t('Close')}
+  onclick={close}
+  transition:fade={{ duration: FADE.quick }}
 ></button>
 <div
   bind:this={box}
@@ -68,7 +74,7 @@
   style="left:clamp(0.75rem, {card.left}px, 100vw - 19.75rem);{above
     ? `bottom:${innerHeight - card.top + 12}px`
     : `top:min(${card.bottom + 12}px, 100vh - 21.25rem)`}"
-  transition:fade={{ duration: 150 }}
+  transition:fade={{ duration: FADE.panel }}
 >
   {@render item(
     'play',

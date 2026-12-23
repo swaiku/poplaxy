@@ -2,6 +2,7 @@
   // Buttons that show up above the controls: skip the intro, undo a jump.
   import { SkipForward, Undo2 } from '@lucide/svelte'
   import { fade } from 'svelte/transition'
+  import { FADE } from '$lib/utils/motion'
   import { t } from '$lib/i18n'
   import { clock } from '$lib/utils/time'
 
@@ -18,7 +19,7 @@
 </script>
 
 {#if skipLabel || undo !== null}
-  <div class="above-bar flex gap-2" transition:fade={{ duration: 200 }}>
+  <div class="above-bar flex gap-2" transition:fade={{ duration: FADE.offer }}>
     {#if skipLabel}
       <button id="skip" bind:this={skipButton} class="pill surface" onclick={onskip}><SkipForward class="size-5" />{skipLabel}</button>
     {:else if undo !== null}

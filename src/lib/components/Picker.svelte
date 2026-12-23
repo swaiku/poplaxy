@@ -2,6 +2,7 @@
   // One choice among many, in large buttons over the page. To be placed outside of .vt-content, or the menu would cover it.
   import { onMount } from 'svelte'
   import { fade } from 'svelte/transition'
+  import { FADE } from '$lib/utils/motion'
   import { closeFirst } from '$lib/state/navigation'
   import { focus } from '$lib/utils/remote'
 
@@ -25,7 +26,7 @@
   })
 </script>
 
-<div data-modal class="fixed inset-0 z-20 flex items-center justify-center p-(--gutter)" transition:fade={{ duration: 120 }}>
+<div data-modal class="fixed inset-0 z-20 flex items-center justify-center p-(--gutter)" transition:fade={{ duration: FADE.quick }}>
   <button tabindex="-1" class="absolute inset-0 cursor-default bg-black/70" aria-hidden="true" onclick={onclose}></button>
   <div class="relative flex max-h-full w-full max-w-4xl flex-col gap-4 rounded-3xl border border-white/10 bg-base-200 p-6">
     <h2 class="text-lg font-bold">{label}</h2>

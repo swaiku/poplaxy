@@ -32,12 +32,15 @@ export const isWebReady = (s: Stream) =>
     /\b(mkv|avi|hevc|[hx]\.?265|dts|truehd|atmos|e?ac-?3|ddp?\+?[ .]?[257]|dolby.?vision|dovi|dv)/i.test(text(s))
   )
 
+const FULL_HD = 1080
+const SHRUNK = 900 // between 720p and 1080p
+
 export function score(stream: Stream, maxHeight: number) {
   const all = text(stream)
   if (CAM.test(all)) return -1
   const res = RES.find(([re]) => re.test(all))?.[1] ?? UNKNOWN_RES
   // A screen above 1080p comes with a machine that can shrink a 4K: better than a 720p.
-  return res > maxHeight ? (maxHeight > 1080 ? 900 : 1) : res
+  return res > maxHeight ? (maxHeight > FULL_HD ? SHRUNK : 1) : res
 }
 
 const FLAG_LETTERS = 0x1f1a5 // distance between the letter A and its flag symbol
@@ -52,7 +55,7 @@ const SUBS_LIST = new RegExp(`\\b(?:subs?|pgs)(?: ?\\(([^)]*)\\)|[ ._:-]+(${CODE
 const MULTI_SUBS = /\bmulti(ple)?[ ._-]?subs?(titles?)?\b|\bm-?subs\b|dub\/sub\b/i
 const DUAL = /\bdual[ ._-]?audio\b|\bmulti[ ._-]?(audios?|dub)\b|\bmulti\b(?![ ._-]?subs?\b)/i
 const MULTI = /\bMULT[iI]\b(?![ ._-]?(audios?|dub|subs?)\b)/
-// French teams write it before the resolution ("MULTi.1080p"), for French and the original version; the others after it.
+// French releases have it before the resolution ("MULTi.1080p"), for French and the original version; the others after it.
 const FRENCH_MULTI = new RegExp(`${MULTI.source}.*\\b\\d{3,4}p\\b`)
 const MULTI_AUDIO = /\bmulti[ ._-]?(audios?|dub)\b/i // "Dual" is nearly always English and the original
 const DUBBED = /\b([a-z]{2,3}[ ._-]?)?dub(bed)?\b/i

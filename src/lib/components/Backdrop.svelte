@@ -2,6 +2,7 @@
   import { platform } from '$lib/platform'
   import { untrack } from 'svelte'
   import { fade } from 'svelte/transition'
+  import { FADE } from '$lib/utils/motion'
   let { src, hidden = false }: { src?: string; hidden?: boolean } = $props()
   // Already cached when coming from the home page: set right away so that the transition is continuous.
   // A tab does not know its picture yet: it starts with the one of the tab it replaces, rather than in the dark.
@@ -43,7 +44,7 @@
         src={url}
         alt=""
         class="absolute inset-0 size-full object-cover object-top {url === initial ? '' : 'settle'}"
-        transition:fade={{ duration: 300 }}
+        transition:fade={{ duration: FADE.picture }}
       />
     {/each}
     <div class="absolute inset-0 bg-linear-to-r from-base-100 via-base-100/40 to-transparent"></div>

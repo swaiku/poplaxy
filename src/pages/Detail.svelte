@@ -2,19 +2,19 @@
   import { t } from '$lib/i18n'
   import type { AnimeEntry, AnimeInfo, Meta, PageProps, Person, StreamResult, TitleInfo, Video } from '$lib/types'
   import { untrack } from 'svelte'
-  import { Bookmark, Check, Eye, Heart, Play, List, RotateCcw, Clapperboard, ChevronDown } from '@lucide/svelte'
+  import { ChevronDown } from '@lucide/svelte'
   import { fetchCharacters } from '$lib/state/anilist'
   import { app, toast } from '$lib/state/app.svelte'
   import { catalogs, fetchAnime, fetchCredits, fetchExtras, fetchMeta, fetchStreams, fetchTrailers, rowOf } from '$lib/state/catalog'
   import { push } from '$lib/state/navigation'
   import { openTrailer } from '$lib/platform'
-  import { play, refreshSeen, toggle, toggleSeen } from '$lib/state/playback'
-  import { episodeTag } from '$lib/i18n/format'
+  import { play, refreshSeen } from '$lib/state/playback'
   import { pick } from '$lib/player/streams'
-  import SourceLine from '$lib/components/SourceLine.svelte'
   import { faces, trailer } from '$lib/utils/protocol'
-  import { firstVideo, seasonOrder, toVideo, isWatched, watchable } from '$lib/utils/progress'
+  import { firstVideo, seasonOrder, toVideo } from '$lib/utils/progress'
   import { focus, leaving } from '$lib/utils/remote'
+  import Actions from '$lib/components/detail/Actions.svelte'
+  import SourceStatus from '$lib/components/detail/SourceStatus.svelte'
   import About from '$lib/components/detail/About.svelte'
   import Cast from '$lib/components/detail/Cast.svelte'
   import WatchOrder from '$lib/components/detail/WatchOrder.svelte'
@@ -59,12 +59,6 @@
     const id = played
     if (id) fetchCharacters(id).then((found) => id === played && (characters = found))
   })
-  const LISTS = [
-    { list: 'watchlist', label: t('My list'), icon: Bookmark },
-    { list: 'liked', label: t('I like it'), icon: Heart },
-  ] as const
-  const seen = $derived(isWatched(meta, app.seen))
-  const seenLabel = $derived(seen ? t('Watched') : isSeries ? t('Mark every episode as watched') : t('Mark as watched'))
   const status = $derived(anime?.state ?? (isSeries ? { Ended: t('Finished'), Continuing: t('Ongoing') }[meta.status ?? ''] : undefined))
   // A season of this page is already in its list of episodes; the rest has its own.
   function openEntry(entry: AnimeEntry) {
@@ -155,74 +149,19 @@
   >
     <div class="flex flex-1 flex-col justify-end gap-4 px-(--gutter) pb-2">
       <Title meta={full} ratings={extras.ratings} age={extras.age} state={status} />
-      <div class="flex flex-wrap gap-3">
-        <button
-          bind:this={playButton}
-          id="play-{meta.id}"
-          data-first
-          class="btn btn-lg"
-          aria-busy={busy}
-          onclick={() => target && start(target)}
-        >
-          {#if busy || loading}<span class="loading loading-spinner"></span>{:else}<Play class="size-5 fill-current" />{/if}
-          {started ? t('Resume') : t('Play')}{isSeries && target ? ` ${episodeTag(target)}` : ''}
-        </button>
-        {#if started}<button
-            id="restart-{meta.id}"
-            class="btn btn-lg btn-circle"
-            aria-label={t('Start over')}
-            title={t('Start over')}
-            onclick={() => target && start(target, 0)}><RotateCcw class="size-5" /></button
-          >{/if}
-        {#if target}
-          <button
-            id="sources-{meta.id}"
-            class="btn btn-lg"
-            onclick={() => push('sources', { meta, video: target, request: streams(target) })}><List class="size-5" />{t('Sources')}</button
-          >
-        {/if}
-        {#each LISTS as { list, label, icon: Icon } (list)}
-          {const on = $derived(app[list].some((m) => m.id === meta.id))}
-          <button
-            id="{list}-{meta.id}"
-            class="btn btn-lg btn-circle"
-            aria-label={label}
-            aria-pressed={on}
-            title={label}
-            onclick={() => toggle(list, $state.snapshot(full))}><Icon class="size-5 {on ? 'fill-current' : ''}" /></button
-          >
-        {/each}
-        {#if !loading && watchable(meta).length}<button
-            id="seen-{meta.id}"
-            class="btn btn-lg btn-circle"
-            aria-label={seenLabel}
-            aria-pressed={seen}
-            title={seenLabel}
-            onclick={() => toggleSeen(meta)}
-            >{#if seen}<Check class="size-5" strokeWidth={3} />{:else}<Eye class="size-5" />{/if}</button
-          >{/if}
-        {#if trailers.length || youtube}<button id="trailer-{meta.id}" class="btn btn-lg" onclick={showTrailer}
-            ><Clapperboard class="size-5" />{t('Trailer')}</button
-          >{/if}
-      </div>
-      <p class="flex h-6 min-w-0 items-center gap-2 text-sm text-white/60" role="status">
-        {#if !target && !loading}
-          {t('No episode yet')}
-        {:else if !found}
-          <span class="loading loading-dots loading-sm"></span> {t('Looking for a source')}
-        {:else if chosen}
-          <SourceLine stream={chosen} />
-          {#if found.streams.length > 1}<span class="shrink-0">{t('+{count} more', { count: found.streams.length - 1 })}</span>{/if}
-        {:else if found.links.length}
-          <span class="truncate">{t('Available on {names}', { names: [...new Set(found.links.map((s) => s.name))].join(', ') })}</span>
-        {:else}
-          {found.skipped
-            ? t('No direct link ({count} source(s) left out)', { count: found.skipped })
-            : found.asked
-              ? t('No source found')
-              : t('No video addon for this title')}
-        {/if}
-      </p>
+      <Actions
+        {meta}
+        {full}
+        {target}
+        {started}
+        {loading}
+        {busy}
+        bind:playButton
+        onplay={(from) => target && start(target, from)}
+        onsources={() => target && push('sources', { meta, video: target, request: streams(target) })}
+        ontrailer={trailers.length || youtube ? showTrailer : undefined}
+      />
+      <SourceStatus {found} {chosen} missing={!target && !loading} />
     </div>
 
     {#if isSeries && episodes.length}<Episodes

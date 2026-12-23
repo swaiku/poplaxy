@@ -3,6 +3,7 @@
   import { Check, ChevronDown } from '@lucide/svelte'
   import { untrack } from 'svelte'
   import { fade } from 'svelte/transition'
+  import { FADE } from '$lib/utils/motion'
   import { t } from '$lib/i18n'
   import { langCode, langName, player, send } from '$lib/player/engine.svelte'
   import { formatOf, groupByLanguage, type LanguageGroup } from '$lib/player/tracks'
@@ -86,7 +87,7 @@
   role="dialog"
   aria-label={t('Subtitles')}
   class="surface above-bar flex h-88 max-h-[calc(100vh-13rem)] w-144 max-w-[calc(100vw-1.5rem)] gap-2 rounded-3xl p-3 narrow:h-auto narrow:flex-col narrow:overflow-auto"
-  transition:fade={{ duration: 150 }}
+  transition:fade={{ duration: FADE.panel }}
 >
   <section class="flex min-h-0 min-w-0 flex-1 flex-col narrow:flex-none">
     <h2 class="px-4 py-2 text-sm font-bold">{t('Languages')}</h2>

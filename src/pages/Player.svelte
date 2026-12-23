@@ -3,29 +3,29 @@
   import type { PageProps, Segment, Stream, Subtitle, TimelinePart, TrackId, Video } from '$lib/types'
   import { onMount, tick, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
+  import { FADE } from '$lib/utils/motion'
   import { app, setPref, toast } from '$lib/state/app.svelte'
   import { fetchSegments, fetchStreams, fetchSubtitles } from '$lib/state/catalog'
   import { back } from '$lib/state/navigation'
   import { saveProgress } from '$lib/state/playback'
-  import { player, send, langCode } from '$lib/player/engine.svelte'
+  import { player, send } from '$lib/player/engine.svelte'
   import { episodeTag } from '$lib/i18n/format'
   import { nextEpisode } from '$lib/utils/progress'
   import { createSeeker } from '$lib/player/seeker.svelte'
-  import { subtitleToShow } from '$lib/player/subtitles'
-  import { audioToSelect } from '$lib/player/tracks'
+  import { followLanguages } from '$lib/player/languages.svelte'
+  import { offerNext } from '$lib/player/next.svelte'
   import { clamp } from '$lib/utils/math'
   import { timer } from '$lib/utils/timer'
   import { mergeSegments, splitTimeline, withEndCredits } from '$lib/player/segments'
   import { pick, remember } from '$lib/player/streams'
   import AudioPanel from '$lib/components/player/AudioPanel.svelte'
-  import Choice from '$lib/components/player/Choice.svelte'
-  import Controls, { namedParts, partAt, type PanelName } from '$lib/components/player/Controls.svelte'
+  import ChaptersPanel from '$lib/components/player/ChaptersPanel.svelte'
+  import Controls, { type PanelName } from '$lib/components/player/Controls.svelte'
+  import ImagePanel from '$lib/components/player/ImagePanel.svelte'
   import NextCard from '$lib/components/player/NextCard.svelte'
   import Offers from '$lib/components/player/Offers.svelte'
-  import Panel from '$lib/components/player/Panel.svelte'
   import SubtitlesPanel from '$lib/components/player/SubtitlesPanel.svelte'
   import { platform, toggleFullscreen, windowAction } from '$lib/platform'
-  import { clock } from '$lib/utils/time'
   import { focus, mouseTracker } from '$lib/utils/remote'
 
   // Times in ms, except those in seconds of video.
@@ -51,7 +51,6 @@
   let ownFullscreen = $state(false)
   let awake = $state(true)
   let muted = $state(false)
-  let staying = $state(false) // the next episode was turned down
   let playButton = $state<HTMLElement>()
   let timeline = $state<HTMLElement>()
   let skipButton = $state<HTMLElement>()
@@ -65,37 +64,22 @@
   const credits = $derived(segments.find((s) => s.type === 'credits' && s.start > player.dur / 2)?.start)
   const segment = $derived(player.dur > 0 ? segments.find((s) => pos >= s.start && pos < (s.end ?? player.dur) - 1) : undefined)
   const SKIP = { intro: t('Skip the intro'), recap: t('Skip the recap'), credits: t('Skip the credits') }
-  // The next episode is offered from the credits, or in the last seconds when they are unknown. The card then counts down
-  // the time chosen in the settings, over again after a jump.
-  const offerFrom = $derived(credits ?? player.dur - Math.min(app.prefs.nextWait, player.dur / 4))
-  const offering = $derived(!!next && player.dur > 0 && pos >= offerFrom)
-  let countFrom = $state<number | null>(null)
-  $effect(() => {
-    countFrom = offering ? untrack(() => pos) : null
-  })
-  const left = $derived(countFrom === null ? null : Math.max(0, Math.ceil(Math.min(countFrom + app.prefs.nextWait, player.dur) - pos)))
-  $effect(() => {
-    if (left !== 0 || staying || player.ended) return
-    if (app.prefs.autoNext) untrack(playNext)
-    else staying = true
-  })
-  const skipLabel = $derived(!offering && segment && app.prefs.skip ? SKIP[segment.type] : undefined)
+  const offer = offerNext({ hasNext: () => !!next, credits: () => credits, pos: () => pos, onnext: () => playNext() })
+  const skipLabel = $derived(!offer.active && segment && app.prefs.skip ? SKIP[segment.type] : undefined)
   const parts = $derived(splitTimeline(player.dur, player.chapters, segments, video.episode ? 'Episode' : 'Movie'))
   const NAMES = { intro: 'Intro', recap: 'Recap', credits: 'Credits', '': '' }
   const partName = (p?: TimelinePart) => (p ? t(p.title || NAMES[p.type]) : '')
 
   /* --- Loading --- */
 
-  let byHand = false // subtitles chosen in the panel for this video
-  let asked: TrackId | null | undefined // last subtitles asked to the engine
+  const follower = followLanguages(() => externals)
   function start(from?: number) {
     const v = video
-    byHand = false
-    asked = undefined
+    follower.reset()
     chosen = {}
     aspect = 'fit'
     seeker.reset()
-    staying = false
+    offer.reset()
     online = []
     externals = []
     if (platform.engineOptions) {
@@ -137,7 +121,7 @@
     changing = false
     const following = pick(streams, remember(stream))
     if (!following) {
-      staying = true
+      offer.decline()
       toast(t('No source for the next episode'))
       if (player.ended) leave()
       return
@@ -147,36 +131,6 @@
     video = target
     start()
   }
-
-  // Audio: the first language of the list found in the file. Runs again whenever the tracks change,
-  // because Media3 forgets its choice when subtitles from an addon make it open the video again.
-  const spoken = (lang: string) => langCode(lang) || lang
-  let picked: string | null = null // language chosen during this playback: goes before the list, without changing it
-  const audioLanguages = () => (picked ? [picked, ...app.prefs.audio] : app.prefs.audio)
-  $effect(() => {
-    const track = audioToSelect(player.tracks, audioLanguages(), spoken)
-    if (track) send('audio', track.id)
-  })
-
-  // Subtitles: follow the settings and the audio, until a choice is made in the panel. What was asked last is kept,
-  // because the engine only confirms it later. `pickedSub` stays for the next episodes, like `picked`.
-  let pickedSub: string | null = null
-  $effect(() => {
-    if (byHand || !player.tracks.length) return
-    const audio = audioToSelect(player.tracks, audioLanguages(), spoken) ?? player.tracks.find((x) => x.type === 'audio' && x.selected)
-    const { subMode, subs } = app.prefs
-    const found = subtitleToShow(player.tracks, externals, {
-      mode: pickedSub === 'no' ? 'never' : pickedSub ? 'always' : subMode,
-      languages: pickedSub ? [pickedSub, ...subs] : subs,
-      spoken: spoken(audio?.lang ?? ''),
-      codeOf: spoken,
-    })
-    const key = found && ('id' in found ? found.id : found.url)
-    if (key === asked) return
-    asked = key
-    if (found && 'url' in found) send('addsub', { url: found.url, lang: found.lang })
-    else send('sub', key)
-  })
 
   $effect(() => {
     if (!player.error) return
@@ -190,7 +144,7 @@
     untrack(leave)
   })
   $effect(() => {
-    if (player.ended) untrack(() => (next && app.prefs.autoNext && !staying ? playNext() : leave()))
+    if (player.ended) untrack(() => (next && app.prefs.autoNext && !offer.declined ? playNext() : leave()))
   })
   const leave = () => {
     panel = ''
@@ -212,7 +166,7 @@
   }
   function seekTo(to: number) {
     if (!player.dur) return
-    if (countFrom !== null) countFrom = to
+    offer.restart(to)
     wake()
     seeker.seekTo(to)
   }
@@ -267,7 +221,7 @@
     tick().then(() => from?.focus())
   }
   function ignore() {
-    staying = true
+    offer.decline()
     wake()
   }
   // Going back first undoes the last thing opened, and only leaves the movie in the end.
@@ -276,23 +230,6 @@
     else if (ownFullscreen) fullscreen()
     else return false
     return true
-  }
-
-  const IMAGE = [
-    ['fit', t('Original')],
-    ['fill', t('Fill the screen')],
-    ['stretch', t('Stretch')],
-    ['16:9', '16:9'],
-    ['4:3', '4:3'],
-    ['2.39:1', t('Cinema 2.39:1')],
-  ]
-
-  function rememberLanguage(code: string) {
-    if (panel === 'audio') picked = code
-    else {
-      pickedSub = code || null
-      byHand = true
-    }
   }
 
   function key(e: KeyboardEvent) {
@@ -432,45 +369,41 @@
   <p
     class="surface pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 rounded-full px-5 py-2 text-sm font-semibold"
     role="status"
-    transition:fade={{ duration: 120 }}
+    transition:fade={{ duration: FADE.quick }}
   >
     {notice}
   </p>
 {/if}
 
 {#if !panel}
-  {#if next && left !== null && !staying && !changing && !player.ended}
-    <NextCard {meta} {next} left={app.prefs.autoNext ? left : null} bind:watchButton={skipButton} onignore={ignore} onwatch={playNext} />
+  {#if next && offer.left !== null && !offer.declined && !changing && !player.ended}
+    <NextCard
+      {meta}
+      {next}
+      left={app.prefs.autoNext ? offer.left : null}
+      bind:watchButton={skipButton}
+      onignore={ignore}
+      onwatch={playNext}
+    />
   {:else}
     <Offers {skipLabel} undo={seeker.undo} bind:skipButton onskip={skip} onundo={seekTo} />
   {/if}
 {/if}
 
 {#if panel === 'sub'}
-  <SubtitlesPanel {externals} bind:chosen={chosen.sub} onlanguage={rememberLanguage} />
+  <SubtitlesPanel {externals} bind:chosen={chosen.sub} onlanguage={follower.chooseSubtitles} />
 {:else if panel === 'audio'}
-  <AudioPanel bind:chosen={chosen.audio} onlanguage={rememberLanguage} />
+  <AudioPanel bind:chosen={chosen.audio} onlanguage={follower.chooseAudio} />
 {:else if panel === 'image'}
-  <Panel label={t('Picture format')}>
-    {#each IMAGE as [value, label] (value)}<Choice
-        {label}
-        checked={aspect === value}
-        onclick={() => {
-          aspect = value
-          send('aspect', value)
-        }}
-      />{/each}
-  </Panel>
+  <ImagePanel bind:aspect />
 {:else if panel === 'chapters'}
-  <Panel label={t('Chapters')}>
-    {#each namedParts(parts, partName) as c (c.from)}<Choice
-        label={partName(c)}
-        checked={partName(c) === partName(partAt(parts, pos)) && c.from <= pos}
-        more={clock(c.from)}
-        onclick={() => {
-          seekTo(c.from)
-          closePanel()
-        }}
-      />{/each}
-  </Panel>
+  <ChaptersPanel
+    {parts}
+    {pos}
+    {partName}
+    onchoose={(from) => {
+      seekTo(from)
+      closePanel()
+    }}
+  />
 {/if}
