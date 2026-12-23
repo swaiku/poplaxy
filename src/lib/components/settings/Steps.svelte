@@ -27,6 +27,6 @@
   <div class="px-3 pt-2">
     <p class="flex justify-between font-semibold"><span>{label}</span><span class="tabular-nums">{text(value)}</span></p>
     {#if hint}<p class="text-sm text-white/60">{hint}</p>{/if}
-    <Slider {id} {value} {min} {max} {step} {parts} {label} {text} {onchange} {onrelease} />
+    <Slider {id} {value} {min} {max} {step} {parts} {label} {text} {onchange} {onrelease} pickup />
   </div>
 </div>

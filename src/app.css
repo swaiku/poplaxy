@@ -168,11 +168,12 @@ input {
   }
 }
 
-/* TV chips: no animation per card, no skeletons redrawn forever, just a fade of the page. */
+/* TV chips: no animation per card, no skeletons redrawn forever. */
 .tv :is(.enter, .skeleton, .settle) {
   animation: none;
 }
-.tv :is(.vt-rows, .vt-content) {
+/* Where pages do not slide into one another (platform.pageTransitions). */
+.fades :is(.vt-rows, .vt-content) {
   animation: arrive 200ms ease-out;
 }
 
@@ -420,6 +421,13 @@ input {
 .slider:hover .slider-knob,
 .slider:focus .slider-knob {
   scale: 1;
+}
+/* Settings: the handle only shows once OK has picked it up. */
+:root:not(.phone) .rows .slider:focus:not(.held, :hover) .slider-knob {
+  scale: 1 0;
+}
+.slider.held :is(.slider-part i, .slider-knob) {
+  background: var(--color-accent);
 }
 /* For fingers: taller, handle always visible. */
 .phone .slider {

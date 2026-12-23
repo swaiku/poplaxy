@@ -11,6 +11,9 @@ const linux = window.linux
 export const platform = {
   /** TV chip: fewer animations, lighter pictures, rows loaded one at a time. */
   slow: !!android,
+  /** Pages slide into one another; otherwise they just fade in. The TV chip needs half a second to capture two pages,
+   *  and WebKitGTK drops frames, lets the dark show through and sometimes draws the page 80 px too low at the end. */
+  pageTransitions: !android && !linux,
   /** Watched from a couch: everything grows with the screen, and the rows snap into place. On Linux, with `--tv`. */
   couch: !!android || new URLSearchParams(location.search).has('couch'),
   /** There is a mouse or a keyboard, not just a remote. */

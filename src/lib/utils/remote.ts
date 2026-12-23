@@ -182,12 +182,23 @@ function move(e: KeyboardEvent) {
   // Side menu: entered from its right, left the same way.
   const side = html.classList.contains('side')
   const rail = side && rows ? find(root, '.vt-nav') : null
-  const elsewhere = rail ? (e.key === 'ArrowLeft' ? rail : null) : nextFocus(from, e.key, root)
+  const outside = rail ? (e.key === 'ArrowLeft' ? rail : null) : nextFocus(from, e.key, root)
+  // The top menu is reached by going up, never sideways.
+  const sideways = rows && !side && ARROWS[e.key][0] && outside?.closest('.vt-nav')
+  const elsewhere = sideways ? null : outside
   const next: HTMLElement | null = (rows && nextFocus(from, e.key, rows)) || elsewhere
   // From the menu, go to the first button (or the open settings section) rather than to whatever is below.
   const leavesMenu = e.key === (side ? 'ArrowRight' : 'ArrowDown') && from.closest('.vt-nav')
   const first = leavesMenu && find(root, '.vt-rows [data-snap] button, .vt-content nav [aria-current]')
   if (first) return focus(first)
+  // From the sections of the settings, start at the top rather than at the same height.
+  const sections = from.closest('.vt-content nav')
+  if (sections && next && sections.nextElementSibling?.contains(next)) {
+    find(sections.nextElementSibling, ':is(button:not([tabindex="-1"]), input, [tabindex="0"]):not([inert] *)')?.focus({
+      preventScroll: true,
+    })
+    return rows?.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   // Row linked to the featured titles: entered through the movie shown above it.
   const enters = !quick && next?.matches('.card') && !from.matches('.card')
   const shown = enters && find(next?.parentElement, '.card.open')

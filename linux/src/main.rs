@@ -260,6 +260,14 @@ fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
         .enable_write_console_messages_to_stdout(cfg!(debug_assertions))
         .enable_back_forward_navigation_gestures(false)
         .build();
+    // WebKitGTK 2.54 piles up the damaged areas while nothing is repainted: after 10 s without a key, the next one froze the page for 0.6 s.
+    if let Some(features) = webkit::Settings::all_features() {
+        for feature in (0..features.length()).filter_map(|i| features.get(i)) {
+            if feature.identifier().as_deref() == Some("UseDamagingInformationForCompositing") {
+                settings.set_feature_enabled(&feature, false);
+            }
+        }
+    }
     // The sound of the opening comes before any click.
     let policies = webkit::WebsitePolicies::builder().autoplay(webkit::AutoplayPolicy::Allow).build();
     let view = webkit::WebView::builder()

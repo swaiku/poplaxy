@@ -7,8 +7,12 @@ import { app } from './app.svelte'
 // The browser animates between the two states (see "Page transitions" in app.css).
 function animate(kind: 'none' | 'forward' | 'back' | 'tab', change: () => void) {
   // No animated screenshot around the player: the video is behind the page.
-  // None on the TV either, its chip needs half a second to capture two pages.
-  if (kind === 'none' || platform.slow || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if (
+    kind === 'none' ||
+    !platform.pageTransitions ||
+    !document.startViewTransition ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
     return change()
   document.documentElement.dataset.nav = kind
   document.startViewTransition(() => {

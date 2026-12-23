@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte'
+  import { closeFirst } from '$lib/state/navigation'
   import type { TimelinePart } from '$lib/types'
   import { clamp } from '$lib/utils/math'
   // The only slider of the app: playback, volume, settings.
@@ -16,6 +18,8 @@
     tip?: (value: number) => string
     /** Mouse only: the arrows pass over it instead of getting stuck. */
     skip?: boolean
+    /** The arrows pass over it until OK picks it up. OK again keeps the value, going back restores it. */
+    pickup?: boolean
     onchange: (value: number) => void
     /** The value is settled: pointer released, or key pressed. */
     onrelease?: () => void
@@ -33,6 +37,7 @@
     label,
     text,
     skip = false,
+    pickup = false,
     onchange,
     onrelease,
     oncancel,
@@ -43,6 +48,26 @@
   }: Props = $props()
   let hover = $state<number | null>(null) // value under the mouse
   let from: number | null = null // value when the drag started, given back by Escape
+
+  let held = $state(false) // picked up with OK
+  let forget: (() => void) | undefined // while it is held, going back drops it
+
+  function hold() {
+    const before = value
+    held = true
+    forget = closeFirst(() => {
+      drop()
+      onchange(before)
+      onrelease?.()
+      return true
+    })
+  }
+  function drop() {
+    held = false
+    forget?.()
+    forget = undefined
+  }
+  onDestroy(() => forget?.())
 
   const span = $derived(max - min || 1)
   const pieces = $derived<TimelinePart[]>(parts ?? [{ from: min, to: max, type: '', title: '' }])
@@ -68,6 +93,9 @@
       oncancel?.()
       from = null
     } else if (skip) return
+    else if (pickup && e.key === 'Enter') {
+      if (!e.repeat) held ? drop() : hold()
+    } else if (pickup && !held) return
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       onchange(clamp(value + (e.key === 'ArrowLeft' ? -step : step), min, max))
       onrelease?.()
@@ -87,7 +115,7 @@
   aria-valuemax={max}
   aria-valuenow={value}
   aria-valuetext={text?.(value)}
-  class="slider {extra}"
+  class="slider {held ? 'held' : ''} {extra}"
   onpointerdown={down}
   onpointermove={move}
   onpointerup={() => {
@@ -97,6 +125,7 @@
   onpointercancel={() => (from = null)}
   onpointerleave={() => (hover = null)}
   onkeydown={key}
+  onblur={drop}
 >
   <div class="slider-track">
     {#each pieces as p (p.from)}
