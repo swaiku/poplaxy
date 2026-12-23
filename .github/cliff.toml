@@ -1,0 +1,40 @@
+# Changelog made from the gitmoji that starts each commit. Only the first line of a message is kept.
+[changelog]
+header = """
+# Changelog
+
+Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).\n
+"""
+# The number in the name of a group sorts it, then disappears. The gitmoji of each line goes too: the group shows it.
+body = """
+{% if version %}## {{ version }} ({{ timestamp | date(format="%Y-%m-%d") }})
+{% else %}## Unreleased
+{% endif %}\
+{% for group, commits in commits | filter(attribute="merge_commit", value=false) | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+
+{% for commit in commits %}\
+- {{ commit.message | split(pat="\n") | first | split(pat=" ") | slice(start=1) | join(sep=" ") | trim }} \
+([{{ commit.id | truncate(length=7, end="") }}](https://github.com/swaiku/poplaxy/commit/{{ commit.id }}))
+{% endfor %}\
+{% endfor %}\n
+"""
+trim = true
+
+[git]
+conventional_commits = false
+filter_unconventional = false
+sort_commits = "oldest"
+tag_pattern = "v[0-9].*"
+commit_parsers = [
+  { message = "^(🔖|🔀|Merge )", skip = true },
+  { message = "^💥", group = "<!-- 0 -->💥 Breaking changes" },
+  { message = "^🔒", group = "<!-- 1 -->🔒️ Security" },
+  { message = "^(✨|🎉)", group = "<!-- 2 -->✨ Features" },
+  { message = "^(🐛|🚑|🩹)", group = "<!-- 3 -->🐛 Fixes" },
+  { message = "^⚡", group = "<!-- 4 -->⚡️ Performance" },
+  { message = "^(💄|🎨|🚸|♿|💬|🌐|🍱|💫)", group = "<!-- 5 -->💄 Interface" },
+  { message = "^(⬆|⬇|➕|➖|📦|📌)", group = "<!-- 6 -->📦 Dependencies and packages" },
+  { message = "^📝", group = "<!-- 7 -->📝 Documentation" },
+  { message = ".*", group = "<!-- 8 -->🔧 Under the hood" },
+]

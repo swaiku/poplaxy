@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  # Started by prepare-release.yml: a pull request opened by a workflow does not start others.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun fmt --check
+      - run: bun lint
+      - run: bun run check
+      - run: bun test
+      - run: bun run build
+      - run: shellcheck linux/*.sh
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    # The only common image with a recent enough WebKitGTK; also the one the AppImage is built in.
+    container: archlinux:latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: linux
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pacman -Syu --noconfirm --needed base-devel rust gtk4 webkitgtk-6.0 mpv
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
+  android:
+    name: Android TV
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: ktlint
+        env:
+          VERSION: 2.0.0
+          SHA256: 863fb449dff3d682a28eef9d00efec86e7da80228a413a11d235eda7472478e5
+        run: |
+          curl -sSfLO "https://github.com/pinterest/ktlint/releases/download/$VERSION/ktlint"
+          echo "$SHA256  ktlint" | sha256sum -c -
+          java -jar ktlint 'android/**/*.kt' 'android/**/*.kts'
+      - run: bun install --frozen-lockfile
+      - run: bun run android
+
+  # Slow, so not on every pull request: once merged into develop, and before a release.
+  packages:
+    name: Packages
+    needs: [web, linux, android]
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/develop'
+    uses: ./.github/workflows/packages.yml

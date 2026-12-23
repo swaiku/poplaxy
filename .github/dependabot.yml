@@ -1,0 +1,54 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    # Leaves time for a bad or hijacked version to be found out.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: '⬆️'
+    groups:
+      bun:
+        update-types: [minor, patch]
+  - package-ecosystem: cargo
+    directory: /linux
+    target-branch: develop
+    schedule:
+      interval: weekly
+    # Leaves time for a bad or hijacked version to be found out.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: '⬆️'
+    groups:
+      cargo:
+        update-types: [minor, patch]
+  - package-ecosystem: gradle
+    directory: /android
+    target-branch: develop
+    schedule:
+      interval: weekly
+    # Leaves time for a bad or hijacked version to be found out.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: '⬆️'
+    groups:
+      gradle:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    # Leaves time for a bad or hijacked version to be found out.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: '👷'
+    groups:
+      github-actions:
+        update-types: [minor, patch]

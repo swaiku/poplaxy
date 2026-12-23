@@ -1,0 +1,37 @@
+# Releasing
+
+1. On GitHub, **Actions → Prepare release → Run workflow**, and pick `patch`, `minor` or `major`.
+2. It opens a `🔖 Release vX.Y.Z` pull request to `main`, with the version and the changelog, and builds every package. Edit `CHANGELOG.md` on that branch if a line needs it: its section becomes the notes of the release.
+3. Try the packages, attached to the CI run. The APK is only signed with the release key in step 4.
+4. Merge it, **with a merge commit**. The packages are built again, signed, then published together with the tag. If one fails, nothing is published: fix it and run the workflow again.
+5. `main` is merged back into `develop` by a pull request that merges itself.
+
+The version is only written in `package.json`. Android, the Flatpak and the About screen read it from there.
+
+## Once, before the first release
+
+### Signing key
+
+Android only updates an app signed with the same key. **If it is lost, nobody can update Poplaxy without uninstalling it.** Keep a copy, with its password, outside of GitHub and of this computer.
+
+```sh
+keytool -genkeypair -v -keystore poplaxy.jks -storetype PKCS12 -alias poplaxy -keyalg RSA -keysize 4096 -validity 10000
+gh secret set ANDROID_KEYSTORE_BASE64 --body "$(base64 -w0 poplaxy.jks)"
+gh secret set ANDROID_KEYSTORE_PASSWORD
+gh secret set ANDROID_KEY_ALIAS --body poplaxy
+```
+
+### Settings of the repository
+
+- **General**: default branch `develop`; allow merge commits, squash and auto-merge; delete head branches.
+- **Actions → General**: allow GitHub Actions to create pull requests.
+- **Code security**: private vulnerability reporting, Dependabot alerts, secret scanning with push protection.
+- **Rules**, for `main` and `develop`: no deletion, no force push, a pull request, and the `Web`, `Linux` and `Android TV` checks.
+
+## What is bundled
+
+The Flatpak and the AppImage hold GPL and LGPL libraries (mpv, FFmpeg, GTK, WebKitGTK…). Their licenses are in `share/licenses`. Their source code is that of the versions pinned in `linux/ch.jrmy.poplaxy.yml`, and of the [Arch Linux packages](https://archive.archlinux.org) of the day of the build for the AppImage.
+
+## Flathub
+
+Not published there: Flathub does not accept manifests written with the help of an AI, and this one was.

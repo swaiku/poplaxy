@@ -1,0 +1,27 @@
+# Installed by `bun install`. The CI runs the same checks, and those of the native apps.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      run: bun fmt --staged
+    - name: lint
+      glob: '*.{ts,svelte}'
+      run: bun lint {staged_files}
+    - name: rustfmt
+      glob: 'linux/**/*.rs'
+      # Only where Rust is installed: the Flatpak brings its own.
+      run: if command -v cargo >/dev/null; then cargo fmt --manifest-path linux/Cargo.toml; fi
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: gitmoji
+      run: bun scripts/check-commit.ts {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: types
+      run: bun run check
+    - name: tests
+      run: bun test

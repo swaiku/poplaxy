@@ -1,0 +1,85 @@
+name: Release
+
+# On main, a version without a tag yet is a new release. Everything is built first: it is all published, or nothing is.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version package.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # The changelog only has a section for this version once a release was prepared.
+          if ! grep -q "^## $tag " CHANGELOG.md || git ls-remote --exit-code --tags origin "$tag" >/dev/null; then
+            echo "Nothing to release for $tag"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  packages:
+    name: Packages
+    needs: version
+    if: needs.version.outputs.new == 'true'
+    uses: ./.github/workflows/packages.yml
+    with:
+      signed: true
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+
+  publish:
+    name: Publish
+    needs: [version, packages]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: package-*
+          path: packages
+          merge-multiple: true
+      - run: sha256sum -- * > SHA256SUMS
+        working-directory: packages
+      # Proves that the files come from this workflow: gh attestation verify FILE --repo swaiku/poplaxy
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: packages/*
+      - name: Publish the release
+        run: |
+          awk '/^## /{n++} n==1' CHANGELOG.md | tail -n +2 > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" packages/* --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+      # develop gets the version, the changelog and the tag back, or the next changelog would start over.
+      - name: Bring main back into develop
+        run: |
+          gh pr create --base develop --head main --title "🔀 Bring $TAG back into develop" --body "Merge it with a merge commit, not a squash."
+          gh pr merge main --auto --merge || echo "::warning::Merge this pull request by hand."
