@@ -2,7 +2,8 @@
   // The tabs of the menu that can be removed: a list in the settings, large cards in the welcome guide.
   import { Check, Film, Tv } from '@lucide/svelte'
   import { t } from '$lib/i18n'
-  import { app, setPref } from '$lib/state/app.svelte'
+  import { toggleTab } from '$lib/state/addons.svelte'
+  import { app } from '$lib/state/app.svelte'
   import { fetchCatalog, rowsOf } from '$lib/state/catalog'
   import Torii from '../Torii.svelte'
   import Group from './Group.svelte'
@@ -17,7 +18,6 @@
   ] as const
   type Id = (typeof TABS)[number]['id']
   const hidden = $derived(app.prefs.hiddenTabs ?? [])
-  const toggle = (id: Id) => setPref('hiddenTabs', hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id])
 
   // Posters of a card, fanned out while its tab is on: the front one, then one on each side.
   const FAN = ['z-1', '-translate-x-[38%] -rotate-12 scale-90', 'translate-x-[38%] rotate-12 scale-90']
@@ -43,7 +43,7 @@
         class="tile relative aspect-3/4 cursor-pointer overflow-hidden rounded-box border-2 bg-base-200 {on
           ? 'border-accent'
           : 'border-white/10'}"
-        onclick={() => toggle(id)}
+        onclick={() => toggleTab(id)}
       >
         {#await posters(id)}{@render empty(Icon)}{:then list}
           {#if !list.length}{@render empty(Icon)}{/if}
@@ -78,7 +78,7 @@
 {:else}
   <Group title={t('Menu')} hint={t('Home, Explore and Settings are always there.')}>
     {#each TABS as { id, label } (id)}
-      <Toggle id="tab-{id}" on={!hidden.includes(id)} {label} onclick={() => toggle(id)} />
+      <Toggle id="tab-{id}" on={!hidden.includes(id)} {label} onclick={() => toggleTab(id)} />
     {/each}
   </Group>
 {/if}

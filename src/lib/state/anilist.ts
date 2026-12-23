@@ -1,7 +1,7 @@
 // Catalogs, characters, seasons and watch order of anime, from AniList: free and without a key, 30 requests a minute.
 // It has its own ids: ARM (arm.haglund.dev) gives those the addons know.
 import { locale, t } from '$lib/i18n'
-import type { AnimeEntry, AnimeInfo, Catalog, Meta, Person } from '$lib/types'
+import type { AnimeEntry, AnimeInfo, Catalog, Meta, Person, Stream } from '$lib/types'
 import { getJson } from '$lib/utils/http'
 import { isAnimeId, picture } from '$lib/utils/protocol'
 
@@ -240,15 +240,43 @@ export function fetchCharacters(id: number) {
 
 const SOURCES: Record<string, string> = { kitsu: 'kitsu', mal: 'myanimelist', anilist: 'anilist', anidb: 'anidb' }
 
+const idsFrom = (id: string) => {
+  const [base, number] = id.split(':')
+  return getJson<Ids>(`${ARM}/ids?source=${SOURCES[base]}&id=${number}`)
+}
+
+interface Link {
+  site: string
+  url: string | null
+  type: string
+  isDisabled: boolean | null
+}
+const LINKS = 'query($id:Int){Media(id:$id){externalLinks{site url type isDisabled}}}'
+/** One page per platform, not always open in every country: AniList does not tell. */
+export const platformsOf = (links: Link[]): Stream[] => {
+  const open = links.filter((l) => l.type === 'STREAMING' && !l.isDisabled && l.url)
+  const first = open.filter((l, i) => open.findIndex((x) => x.site === l.site) === i)
+  return first.map((l) => ({ name: l.site, externalUrl: l.url!.replace(/^http:/, 'https:'), addon: 'AniList' }))
+}
+
+const platforms = new Map<number, Promise<Stream[]>>()
+/** Where to watch an anime known by an anime database only. */
+export async function fetchPlatforms(id: string) {
+  const { anilist } = await idsFrom(id)
+  if (!anilist) return []
+  let request = platforms.get(anilist)
+  if (!request) {
+    request = ask<{ Media: { externalLinks: Link[] } }>(LINKS, { id: anilist }).then((r) => platformsOf(r.Media.externalLinks))
+    request.catch(() => platforms.delete(anilist))
+    platforms.set(anilist, request)
+  }
+  return request
+}
+
 /** Undefined for a title that is not an anime. */
 export async function fetchAnimeInfo(id: string, imdb: string | undefined, kitsu: boolean): Promise<AnimeInfo | undefined> {
   const own = isAnimeId(id)
-  const [base, number] = id.split(':')
-  const known = own
-    ? [await getJson<Ids>(`${ARM}/ids?source=${SOURCES[base]}&id=${number}`)]
-    : imdb
-      ? await getJson<Ids[]>(`${ARM}/imdb?id=${imdb}`)
-      : []
+  const known = own ? [await idsFrom(id)] : imdb ? await getJson<Ids[]>(`${ARM}/imdb?id=${imdb}`) : []
   const main = (known.find((x) => x?.anilist && seasonOf(x) === 1) ?? known.find((x) => x?.anilist))?.anilist
   if (!main) return
   const found = await story(known.flatMap((x) => x?.anilist ?? []).slice(0, MOST))

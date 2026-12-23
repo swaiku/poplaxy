@@ -7,6 +7,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
@@ -92,6 +93,28 @@ class MainActivity : Activity() {
             } catch (_: ActivityNotFoundException) {
                 runOnUiThread { Toast.makeText(this@MainActivity, R.string.no_trailer_app, Toast.LENGTH_LONG).show() }
             }
+        }
+
+        /** Opens a title in the app of its platform; without it, its page in the store, then the web page. */
+        @JavascriptInterface
+        fun open(app: String, page: String) {
+            val store = runCatching { Intent.parseUri(app, Intent.URI_INTENT_SCHEME).`package` }.getOrNull()?.let { "market://details?id=$it" }
+            if (listOfNotNull(app, store, page).any(::launch)) return
+            runOnUiThread { Toast.makeText(this@MainActivity, R.string.no_platform_app, Toast.LENGTH_LONG).show() }
+        }
+
+        // Comes from addons too: opened like a browser would, so only what an app offers to web pages.
+        private fun launch(url: String) = try {
+            startActivity(Intent.parseUri(url, Intent.URI_INTENT_SCHEME).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+                component = null
+                selector = null
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK // and no access to the files of this app
+            })
+            true
+        } catch (e: Exception) { // app not installed, malformed address, or an activity the app keeps to itself
+            Log.w("Poplaxy", "Link refused", e)
+            false
         }
     }
 

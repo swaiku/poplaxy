@@ -1,3 +1,4 @@
 <resources>
     <string name="no_trailer_app">Aucune app pour lire la bande-annonce</string>
+    <string name="no_platform_app">L\'app de cette plateforme n\'est pas installée</string>
 </resources>

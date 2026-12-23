@@ -2,7 +2,7 @@
 import { platform } from '$lib/platform'
 import { t } from '$lib/i18n'
 import { fromTheIntroDB } from '$lib/player/segments'
-import { isWebReady, rank } from '$lib/player/streams'
+import { isLink, isWebReady, rank } from '$lib/player/streams'
 import type {
   AnimeInfo,
   Catalog,
@@ -22,8 +22,8 @@ import { getJson, isHttp } from '$lib/utils/http'
 import { extraNames, isAnimeId, pressRatings, requiredExtras, resourceUrl, supports, trailerLinks } from '$lib/utils/protocol'
 import { addRecent, mergeResults, plain, realFirst } from '$lib/utils/search'
 import { active } from './addons.svelte'
-import { ANILIST, animeCatalogs, animeGenres, animeSearch, fetchAnimeInfo, fetchAnimeList } from './anilist'
-import { app, CINEMETA, LIBRE_KEY, save } from './app.svelte'
+import { ANILIST, animeCatalogs, animeGenres, animeSearch, fetchAnimeInfo, fetchAnimeList, fetchPlatforms } from './anilist'
+import { app, CINEMETA, LIBRE_KEY, save, WATCHHUB } from './app.svelte'
 import { fetchTitle, itemMetas, MDBLIST, mdblists, type Item } from './mdblist'
 import { COLLECTION, fetchCollection, fetchTitle as tmdbTitle, fetchTitles, genreNames, TMDB, tmdbCatalogs } from './tmdb'
 
@@ -274,7 +274,7 @@ function askAll<R, T>(resource: string, type: string, id: string, read: (answer:
       () => [],
     ),
   )
-  return { asked: from.length, answers: Promise.all(lists).then((all) => all.flat()) }
+  return { asked: from.map((a) => a.base), answers: Promise.all(lists).then((all) => all.flat()) }
 }
 
 /** Trailers that play inside the app, best first. */
@@ -284,7 +284,9 @@ export async function fetchStreams(type: string, id: string): Promise<StreamResu
   const { asked, answers } = askAll('stream', type, id, (r: { streams?: Stream[] }, addon) =>
     (r.streams ?? []).map((s) => ({ ...s, addon })),
   )
-  const all = await answers
+  // WatchHub only knows the ids of IMDb: AniList takes over for the others, as long as these links are wanted.
+  const elsewhere = isAnimeId(id) && active().some((a) => a.base === WATCHHUB) ? fetchPlatforms(id).catch(() => []) : []
+  const all = [...(await answers), ...(await elsewhere)]
   const { maxQuality, version, criteria, audio, subs, sources = [] } = app.prefs
   // On Android TV the interface is drawn in 1080p even on a 4K TV: 4K has to be chosen in the settings.
   const maxHeight = maxQuality || Math.round(screen.height * devicePixelRatio)
@@ -293,7 +295,9 @@ export async function fetchStreams(type: string, id: string): Promise<StreamResu
   const streams = rank(all, { maxHeight, audio, subs, version, criteria, addons: sources, episode })
   // In a browser, the ones it can read go first; the others are still offered.
   if (!platform.nativePlayer) streams.sort((a, b) => Number(isWebReady(b)) - Number(isWebReady(a)))
-  return { streams, skipped: all.length - streams.length, asked }
+  const links = all.filter(isLink)
+  // WatchHub never has a video: alone, it must not hide that an addon with sources is missing.
+  return { streams, links, skipped: all.length - streams.length - links.length, asked: asked.filter((base) => base !== WATCHHUB).length }
 }
 
 export async function fetchSubtitles(type: string, id: string, stream: Stream) {

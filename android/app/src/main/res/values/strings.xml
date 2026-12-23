@@ -1,3 +1,4 @@
 <resources>
     <string name="no_trailer_app">No app can play the trailer</string>
+    <string name="no_platform_app">The app of this platform is not installed</string>
 </resources>

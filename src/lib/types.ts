@@ -95,6 +95,10 @@ export interface Stream {
   description?: string
   /** Name of the addon it came from, added by the app. */
   addon?: string
+  /** Page of the title on a streaming platform, instead of a video. */
+  externalUrl?: string
+  /** The same for the app of the platform, on Android TV (`intent://…`). */
+  androidTvUrl?: string | null
   subtitles?: Subtitle[]
   behaviorHints?: {
     filename?: string
@@ -242,6 +246,8 @@ export interface Prefs {
   mdblistOwn?: { id: number; name: string; media?: string }[]
   subtitlesAdded?: boolean
   trailersAdded?: boolean
+  platformsAdded?: boolean
+  kitsuAdded?: boolean
 }
 
 export interface Catalog {
@@ -266,9 +272,11 @@ export type CatalogView = Pick<Catalog, 'title' | 'url' | 'ranked' | 'page'>
 
 export interface StreamResult {
   streams: Stream[]
+  /** Pages of the title on the streaming platforms. */
+  links: Stream[]
   /** Sources left out because they have no direct link. */
   skipped: number
-  /** Number of addons asked. */
+  /** Number of addons asked for a video. */
   asked: number
 }
 

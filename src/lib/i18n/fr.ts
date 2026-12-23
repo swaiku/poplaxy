@@ -30,6 +30,14 @@ export const fr: Record<string, string> = {
   'This season': 'Cette saison',
   Featured: 'À la une',
   'Free movies': 'Films libres',
+  // Offers of a streaming platform, as WatchHub writes them.
+  Subscription: 'Abonnement',
+  Rent: 'Location',
+  Buy: 'Achat',
+  ADS: 'Avec publicité',
+  Free: 'Gratuit',
+  'On the streaming platforms': 'Sur les plateformes de streaming',
+  'Available on {names}': 'Disponible sur {names}',
 
   // Home
   'More info': "Plus d'infos",
@@ -97,8 +105,8 @@ export const fr: Record<string, string> = {
   'Poplaxy picks the source, the audio and the subtitles from this.':
     "Poplaxy choisit la source, l'audio et les sous-titres d'après ces réglages.",
   'Your addons': 'Tes extensions',
-  'Those below are included: catalogs, subtitles and trailers. To watch something, add an addon that gives sources. To try the player first, turn on Free movies.':
-    'Celles-ci sont incluses : catalogues, sous-titres et bandes-annonces. Pour regarder quelque chose, ajoute une extension qui donne des sources. Pour essayer le lecteur avant, active Free movies.',
+  'Those below are included. WatchHub opens a title on Netflix, Prime Video and others. To watch here, add an addon that gives sources, or turn on Free movies to try.':
+    'Celles-ci sont incluses. WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Pour regarder ici, ajoute une extension qui donne des sources, ou active Free movies pour essayer.',
   'To go further': 'Pour aller plus loin',
   'Two free services. TMDB is recommended if you do not read English: it translates the titles and descriptions.':
     'Deux services gratuits. TMDB est recommandé : il met les titres et les descriptions en français.',

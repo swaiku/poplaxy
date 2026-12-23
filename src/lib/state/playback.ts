@@ -55,9 +55,11 @@ export async function markWatched(entry: ProgressEntry) {
 /** Starts a title from "Continue watching" without going through its page. */
 export async function resume(entry: Pick<ProgressEntry, 'meta' | 'video'> & Partial<ProgressEntry>, start = entry.pos) {
   const page = app.stack.at(-1)
-  const [meta, { streams }] = await Promise.all([fetchMeta(entry.meta.type, entry.meta.id), fetchStreams(entry.meta.type, entry.video.id)])
+  const [meta, result] = await Promise.all([fetchMeta(entry.meta.type, entry.meta.id), fetchStreams(entry.meta.type, entry.video.id)])
   if (app.stack.at(-1) !== page) return // went elsewhere during the search
-  const stream = pick(streams, entry.source)
+  const stream = pick(result.streams, entry.source)
+  if (!stream && result.links.length)
+    return push('sources', { meta: meta ?? entry.meta, video: entry.video, request: Promise.resolve(result) })
   if (!stream) return toast(t('No source available for this title right now'))
   play(meta ?? entry.meta, entry.video, stream, start)
 }

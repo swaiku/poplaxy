@@ -1,9 +1,11 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
-  import type { PageProps, StreamResult } from '$lib/types'
+  import type { PageProps, Stream, StreamResult } from '$lib/types'
   import { tick, untrack } from 'svelte'
   import VoiceBadges from '$lib/components/VoiceBadges.svelte'
   import Backdrop from '$lib/components/Backdrop.svelte'
+  import { ExternalLink } from '@lucide/svelte'
+  import { openPlatform } from '$lib/platform'
   import { app } from '$lib/state/app.svelte'
   import { play } from '$lib/state/playback'
   import { focusFirst } from '$lib/utils/remote'
@@ -11,6 +13,12 @@
   import { episodeTag } from '$lib/i18n/format'
   import { pick, describe } from '$lib/player/streams'
   let result = $state.raw<StreamResult>()
+  // "Subscription, Rent, Buy"
+  const offers = (s: Stream) =>
+    (s.title ?? '')
+      .split(', ')
+      .map((x) => t(x))
+      .join(' · ')
   const chosen = $derived(result && pick(result.streams, app.progress.find((e) => e.meta.id === meta.id)?.source))
   untrack(() => request).then(async (r) => {
     result = r
@@ -27,6 +35,24 @@
     {#if !result}
       <span class="loading loading-spinner loading-xl"></span>
     {:else}
+      {#if result.links.length}
+        <h2 class="mt-2 text-lg font-bold">{t('On the streaming platforms')}</h2>
+        <div class="mb-4 grid grid-cols-3 gap-3 narrow:grid-cols-1">
+          {#each result.links as link, i (i)}
+            <button
+              id="platform-{i}"
+              class="tile flex cursor-pointer items-center justify-between gap-3 rounded-box border border-white/10 bg-base-200 p-4 text-left"
+              onclick={() => openPlatform(link)}
+            >
+              <span class="min-w-0">
+                <span class="block truncate font-semibold">{link.name}</span>
+                <span class="block truncate text-sm text-white/60">{offers(link)}</span>
+              </span>
+              <ExternalLink class="size-5 shrink-0 text-white/60" />
+            </button>
+          {/each}
+        </div>
+      {/if}
       <p class="text-sm text-white/60">
         {t('{count} playable source(s)', { count: result.streams.length })}{result.skipped
           ? t(', {count} left out (no direct link)', { count: result.skipped })
@@ -35,6 +61,7 @@
       {#each result.streams as s, i (i)}
         <button
           id="source-{i}"
+          data-first={!i || undefined}
           style:--i={Math.min(i, 9)}
           class="tile enter relative shrink-0 overflow-hidden cursor-pointer rounded-box border border-white/10 bg-base-200 p-4 text-left"
           onclick={() => play($state.snapshot(meta), $state.snapshot(video), s)}

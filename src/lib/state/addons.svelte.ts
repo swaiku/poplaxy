@@ -1,9 +1,9 @@
 import { platform } from '$lib/platform'
 import { t } from '$lib/i18n'
-import type { Addon, Manifest } from '$lib/types'
+import type { Addon, Manifest, Screen } from '$lib/types'
 import { getJson } from '$lib/utils/http'
 import { addonBase } from '$lib/utils/protocol'
-import { app, save, setPref, tell, toast } from './app.svelte'
+import { app, KITSU, save, setPref, tell, toast } from './app.svelte'
 import { addProfile, removeProfile, updateProfile } from './profiles.svelte'
 
 type Active = Addon & { manifest: Manifest }
@@ -61,6 +61,16 @@ export function removeAddon(base: string) {
   app.addons = app.addons.filter((a) => a.base !== base)
   saveAddons()
   tell('removeAddon', base)
+}
+
+/** Shows or hides a tab of the menu. Anime Kitsu goes with the one of anime. */
+export function toggleTab(tab: Screen) {
+  const hidden = app.prefs.hiddenTabs ?? []
+  const on = hidden.includes(tab)
+  setPref('hiddenTabs', on ? hidden.filter((x) => x !== tab) : [...hidden, tab])
+  if (tab !== 'anime') return
+  if (app.addons.some((a) => a.base === KITSU)) updateAddon(KITSU, { off: !on })
+  else if (on) addAddon(KITSU).catch(() => {}) // the tab also works without it
 }
 
 // TV side of the phone settings: called by MainActivity.kt.

@@ -11,6 +11,7 @@ declare global {
       player(command: string, json: string): void
       phone(): string
       trailer(id: string): void
+      open(app: string, page: string): void
     }
     /** Bridge of the Linux app (main.rs). Only used by $lib/platform. */
     linux?: {

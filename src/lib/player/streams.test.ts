@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Stream } from '$lib/types'
-import { describe, isWebReady, pick, rank, remember, voices, type Preferences } from './streams'
+import { describe, isLink, isWebReady, pick, rank, remember, voices, type Preferences } from './streams'
 
 const sort = (list: Stream[], options: Partial<Preferences>) =>
   rank(list, {
@@ -14,6 +14,13 @@ test('rank: drops what has no link, puts CAM last, respects the screen', () => {
   const list: Stream[] = [{ name: '1080p' }, s('CAM 1080p'), s('4K'), s('720p'), s('1080p a'), s('1080p b'), s('x', 'file:///etc/passwd')]
   assert.deepEqual(sort(list, { maxHeight: 1080 }), ['1080p a', '1080p b', '720p', '4K', 'CAM 1080p'])
   assert.equal(sort(list, {})[0], '4K')
+})
+
+test('links: only secure pages, and never what can be played here', () => {
+  assert.equal(isLink({ externalUrl: 'https://www.netflix.com/title/1' }), true)
+  for (const externalUrl of ['http://x/', 'stremio:///detail', 'intent://x#Intent;end', undefined])
+    assert.equal(isLink({ externalUrl }), false)
+  assert.equal(isLink({ url: 'https://x/a.mp4', externalUrl: 'https://x/' }), false)
 })
 
 test('rank: preferred languages', () => {

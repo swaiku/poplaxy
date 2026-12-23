@@ -29,10 +29,16 @@ export function save(key: string, value: unknown) {
 export const CINEMETA = 'https://v3-cinemeta.strem.io'
 const SUBTITLES = 'https://opensubtitles-v3.strem.io'
 const TRAILERS = 'https://trailers.example' // trailers as direct links (Apple TV, Rotten Tomatoes, IMDb…)
+/** Pages of the titles on Netflix, Prime Video…, in the country of the user. */
+export const WATCHHUB = 'https://watchhub.strem.io'
+/** Gives the anime their own pages. Follows the Anime tab (addons.svelte.ts). */
+export const KITSU = 'https://anime-kitsu.strem.fun'
 const LIBRE = './libre'
 /** Catalog of the free movies: hidden and last until the user decides otherwise. */
 export const LIBRE_KEY = `${LIBRE}|movie|libre`
-const DEFAULTS = [CINEMETA, LIBRE, SUBTITLES, TRAILERS]
+const DEFAULTS = [CINEMETA, KITSU, WATCHHUB, SUBTITLES, TRAILERS, LIBRE]
+// The rows do not depend on these: the first start does not wait for them.
+const EXTRAS = [WATCHHUB, SUBTITLES, TRAILERS]
 
 interface AppState {
   addons: Addon[]
@@ -120,7 +126,7 @@ const watched = $derived(new Set(app.seen))
 export const hasSeen = (id: string) => watched.has(id)
 
 // First start: wait for every manifest, otherwise the rows change order under the focus.
-app.ready = app.addons.every((a) => a.manifest || a.off || a.base === SUBTITLES || a.base === TRAILERS)
+app.ready = app.addons.every((a) => a.manifest || a.off || EXTRAS.includes(a.base))
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
   app.prefs[key] = value
@@ -202,8 +208,11 @@ if (!phone && !flat.screens && (flat.order || flat.hidden || flat.spotlight || f
 for (const [pref, base] of [
   ['subtitlesAdded', SUBTITLES],
   ['trailersAdded', TRAILERS],
+  ['platformsAdded', WATCHHUB],
+  ['kitsuAdded', KITSU],
 ] as const) {
   if (phone || app.prefs[pref]) continue
-  if (!app.addons.some((a) => a.base === base)) app.addons.push({ base, manifest: null })
+  const unwanted = base === KITSU && app.prefs.hiddenTabs?.includes('anime')
+  if (!unwanted && !app.addons.some((a) => a.base === base)) app.addons.push({ base, manifest: null })
   setPref(pref, true)
 }

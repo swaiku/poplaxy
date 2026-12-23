@@ -17,6 +17,9 @@ const text = (s: Stream) => [s.name, s.title, s.description, s.behaviorHints?.fi
 // Only direct links can be played: no external page, no other kind of source.
 export const isPlayable = (s: Stream) => isHttp(s.url)
 
+/** Opens the title on a streaming platform instead of playing it here. */
+export const isLink = (s: Stream) => !isPlayable(s) && !!s.externalUrl?.startsWith('https://')
+
 export const isHls = (url: string) => /\.m3u8(\?|$)/i.test(url)
 
 // A browser cannot send imposed headers, cannot read most MKV files, and often stays silent or black with these codecs.

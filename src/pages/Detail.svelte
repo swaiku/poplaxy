@@ -127,10 +127,11 @@
   async function start(video: Video, from?: number) {
     if (busy) return
     busy = true
-    const { streams: list, skipped, asked } = await streams(video)
+    const { streams: list, links, skipped, asked } = await streams(video)
     busy = false
     const stream = pick(list, resume?.source)
     if (stream) return play($state.snapshot(full), $state.snapshot(video), stream, from)
+    if (links.length) return push('sources', { meta, video, request: streams(video) })
     pending.delete(video.id)
     if (skipped) toast(t('{count} source(s) found, but none with a direct link', { count: skipped }))
     else toast(asked ? t('No source found for this title') : t('No addon provides a video for this title. Add one in the settings.'))
@@ -212,6 +213,8 @@
         {:else if chosen}
           <SourceLine stream={chosen} />
           {#if found.streams.length > 1}<span class="shrink-0">{t('+{count} more', { count: found.streams.length - 1 })}</span>{/if}
+        {:else if found.links.length}
+          <span class="truncate">{t('Available on {names}', { names: [...new Set(found.links.map((s) => s.name))].join(', ') })}</span>
         {:else}
           {found.skipped
             ? t('No direct link ({count} source(s) left out)', { count: found.skipped })

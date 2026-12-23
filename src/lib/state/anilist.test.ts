@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { animeCatalogs, animeGenres, animeMeta, animeState, inReleaseOrder, watchOrder, type Media } from './anilist'
+import { animeCatalogs, animeGenres, animeMeta, animeState, inReleaseOrder, watchOrder, type Media, platformsOf } from './anilist'
 
 const media = (id: number, more: Partial<Media> = {}): Media => ({ id, format: 'TV', title: { english: `T${id}` }, ...more })
 
@@ -66,4 +66,19 @@ test('watch order: by release, seasons of the page inside it, no title that cann
     ['kitsu:14', undefined],
     ['kitsu:12', undefined],
   ])
+})
+
+test('AniList: one secure link per platform, only where it can be watched', () => {
+  const link = (site: string, url: string, type = 'STREAMING', isDisabled = false) => ({ site, url, type, isDisabled })
+  const links = [
+    link('Crunchyroll', 'http://www.crunchyroll.com/a'),
+    link('YouTube', 'https://y/1'),
+    link('YouTube', 'https://y/2'),
+    link('Twitter', 'https://t/', 'SOCIAL'),
+    link('Hulu', 'https://h/', 'STREAMING', true),
+  ]
+  assert.deepEqual(
+    platformsOf(links).map((s) => s.externalUrl),
+    ['https://www.crunchyroll.com/a', 'https://y/1'],
+  )
 })

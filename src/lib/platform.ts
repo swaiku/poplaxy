@@ -1,5 +1,5 @@
 // The only file that knows which app the interface runs in: the rest of the code asks what the platform can do.
-import type { Commands } from './types'
+import type { Commands, Stream } from './types'
 
 /** Code of the TV when this page was opened on a phone from its QR code. The page then only edits the TV's settings. */
 export const phone = new URLSearchParams(location.hash.slice(1)).get('tv')
@@ -61,6 +61,12 @@ export function openTrailer(id: string) {
 export function openLink(url: string) {
   linux?.open(url)
   return !!linux
+}
+
+/** Opens a title on a streaming platform: in its app on the TV, in the browser elsewhere. */
+export function openPlatform({ externalUrl = '', androidTvUrl }: Stream) {
+  if (android) android.open(androidTvUrl ?? externalUrl, externalUrl)
+  else if (!openLink(externalUrl)) window.open(externalUrl, '_blank', 'noopener')
 }
 
 /** Lets phones in and gives the address to open; empty without a local network. */
