@@ -9,6 +9,7 @@ permissions:
 jobs:
   review:
     name: Known vulnerabilities
+    if: ${{ !github.event.repository.private }} # GitHub only offers it to public repositories
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

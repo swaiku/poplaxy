@@ -1,7 +1,7 @@
 # Releasing
 
 1. On GitHub, **Actions → Prepare release → Run workflow**, and pick `patch`, `minor` or `major`.
-2. It opens a `🔖 Release vX.Y.Z` pull request to `main`, with the version and the changelog, and builds every package. Edit `CHANGELOG.md` on that branch if a line needs it: its section becomes the notes of the release.
+2. It opens a `🔖 Release vX.Y.Z` pull request to `main`, with the version and the changelog. **Close it and reopen it**: GitHub does not start the checks of a pull request opened by a workflow, and yours build every package. Edit `CHANGELOG.md` on that branch if a line needs it: its section becomes the notes of the release.
 3. Try the packages, attached to the CI run. The APK is only signed with the release key in step 4.
 4. Merge it, **with a merge commit**. The packages are built again, signed, then published together with the tag. If one fails, nothing is published: fix it and run the workflow again.
 5. `main` is merged back into `develop` by a pull request that merges itself.

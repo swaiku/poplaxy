@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main, develop]
-  # Started by prepare-release.yml: a pull request opened by a workflow does not start others.
+  # By hand, to get the packages of a branch. These checks do not count for a pull request.
   workflow_dispatch:
 
 permissions:
@@ -73,5 +73,5 @@ jobs:
   packages:
     name: Packages
     needs: [web, linux, android]
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/develop'
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/develop' || startsWith(github.head_ref, 'release/')
     uses: ./.github/workflows/packages.yml

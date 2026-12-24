@@ -1,7 +1,8 @@
 name: Prepare release
 
-# Manual button. Writes the version and the changelog on a release/vX.Y.Z branch taken from develop, opens its pull
-# request to main, and starts the CI on it with every package. Merging it publishes the release (release.yml).
+# Manual button. Writes the version and the changelog on a release/vX.Y.Z branch taken from develop, and opens its pull
+# request to main. GitHub does not start the CI on what a workflow opens: someone has to close and reopen it.
+# Merging it publishes the release (release.yml).
 
 on:
   workflow_dispatch:
@@ -13,7 +14,6 @@ on:
         default: minor
 
 permissions:
-  actions: write
   contents: write
   pull-requests: write
 
@@ -45,4 +45,4 @@ jobs:
           git push -u origin "$branch"
           awk '/^## /{n++} n==1' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh pr create --base main --head "$branch" --title "🔖 Release v$version" --body-file "$RUNNER_TEMP/notes.md"
-          gh workflow run ci.yml --ref "$branch"
+          echo "::notice::Close and reopen the pull request to start its checks and build the packages."
