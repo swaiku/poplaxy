@@ -51,6 +51,10 @@ Cargo needs GTK 4, WebKitGTK 6 and libmpv. Without them, `linux/Cargo.toml` only
 
 Never name, link to or add an addon, site or playlist that gives access to works without permission: not in the code, the tests, the docs, nor a commit. Tests use made-up titles, screenshots use the free Blender movies. New third-party sources are off by default.
 
+## Proof
+
+Do not say that something works because it should. Prove it the way the table of [CONTRIBUTING.md](CONTRIBUTING.md#using-ai) asks for that kind of change, and end with what was checked, how, and **what was not**. Never weaken or delete a test to make it pass. Look up an API rather than guess it.
+
 ## Git
 
 Branch from `develop` as `feat/…` or `fix/…`. Messages start with a gitmoji and say what changes for the user, in English: `✨ Reorder the profiles`. The changelog is made from them ([CONTRIBUTING.md](CONTRIBUTING.md#commit-messages)). Never push with `--mirror` or `--all`.

@@ -81,7 +81,29 @@ They start with a [gitmoji](https://gitmoji.dev), then say in English what chang
 
 The formatters decide on the style: Bun for the interface, rustfmt and ktlint for the native apps. The rest is in [AGENTS.md](AGENTS.md), for people as much as for agents, and [docs/architecture.md](docs/architecture.md).
 
-Using an AI assistant is fine. You are the author of what you send: read it, try it, and be able to explain it.
+## Using AI
+
+AI assistants are welcome, and much of Poplaxy is written with one. What matters is not who typed the code, but whether it is **checked and, as far as possible, proven**. You are the author of what you send: read all of it, and be able to explain it. "The AI says it works" proves nothing.
+
+The proof depends on what changes. Put it in the pull request:
+
+| What changes | What shows that it works |
+| --- | --- |
+| A decision: sorting, parsing, choosing | A test that fails without the change |
+| A bug | The steps that caused it, and a test when it can be caught by one |
+| The interface | A picture or a video, and a try with the arrows alone |
+| Playback | A try in each player it touches: mpv, Media3, browser |
+| Android TV | A try on a TV or its emulator. Say which one |
+| Speed | Numbers from before and after, on the same device |
+| Security: addons, addresses, the bridge, the phone server | A test with a hostile value, and a line by line review |
+| Documentation | Each statement compared with the code, each command run |
+
+- **Say what you did not check.** "Not tried on a real TV" is a good answer; silence is not.
+- **Say when an AI wrote most of it**, in the pull request, or with a `Co-Authored-By` line in the commits.
+- **Check what it takes from elsewhere.** Its code must be compatible with the GPL, and the APIs and packages it names must exist.
+- **Never give it secrets**: signing keys, API keys, private addresses of addons.
+
+A pull request that nobody read or tried is closed, whoever or whatever wrote it. Agents start from [AGENTS.md](AGENTS.md).
 
 ### Translations
 

@@ -180,7 +180,11 @@ bun install
 bun run dev # http://localhost:5173
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the native apps and send a change. Coding agents start from [AGENTS.md](AGENTS.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build the native apps and send a change.
+
+### Made with AI, and checked
+
+Poplaxy is written with the help of AI, openly, and contributions can be too. The rule is the same for everyone: a change has to be read, tried, and proven as far as possible, with a test, a picture or numbers, depending on what it touches. What was not checked has to be said. [What is expected](CONTRIBUTING.md#using-ai). Coding agents start from [AGENTS.md](AGENTS.md).
 
 ## Thanks
 
