@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Stream } from '$lib/types'
-import { describe, isLink, isWebReady, pick, rank, remember, voices, type Preferences } from './streams'
+import { describe, isFilmed, isLink, isWebReady, pick, rank, remember, voices, type Preferences } from './streams'
 
 const sort = (list: Stream[], options: Partial<Preferences>) =>
   rank(list, {
@@ -9,11 +9,29 @@ const sort = (list: Stream[], options: Partial<Preferences>) =>
     ...options,
   }).map((x) => x.name)
 
-test('rank: drops what has no link, puts CAM last, respects the screen', () => {
+test('rank: drops what has no link, respects the screen', () => {
   const s = (name: string, url = 'https://x/' + name): Stream => ({ name, url })
-  const list: Stream[] = [{ name: '1080p' }, s('CAM 1080p'), s('4K'), s('720p'), s('1080p a'), s('1080p b'), s('x', 'file:///etc/passwd')]
-  assert.deepEqual(sort(list, { maxHeight: 1080 }), ['1080p a', '1080p b', '720p', '4K', 'CAM 1080p'])
+  const list: Stream[] = [{ name: '1080p' }, s('4K'), s('720p'), s('1080p a'), s('1080p b'), s('x', 'file:///etc/passwd')]
+  assert.deepEqual(sort(list, { maxHeight: 1080 }), ['1080p a', '1080p b', '720p', '4K'])
   assert.equal(sort(list, {})[0], '4K')
+})
+
+test('filmed in a cinema: known by its tags, not by a title', () => {
+  const filmed = (title: string) => isFilmed({ title })
+  for (const title of ['Film.2026.HDCAM.1080p', 'Film CAMRip', 'Film.2026.HD-TS.x264', 'Film.2026.HDTC.1080p', 'Film 2026 TELESYNC'])
+    assert.equal(filmed(title), true, title)
+  for (const title of ['CAM 1080p', 'Film.2026.Cam.x264', 'Film (2026) [TS] 1080p', 'My.Cam.2026.CAM.720p'])
+    assert.equal(filmed(title), true, title)
+  for (const title of [
+    'My.Cam.2026.1080p.WEB',
+    'MY CAM (2026) 1080p',
+    'My Cam 1080p',
+    'Film.2026.1080p.WEB.DTS-HD',
+    'Film.2026.1080i.HDTV.ts',
+    'Camp 2026',
+  ])
+    assert.equal(filmed(title), false, title)
+  assert.equal(isFilmed({ name: '1080p', behaviorHints: { filename: 'Film.2026.HDCAM.mkv' } }), true)
 })
 
 test('links: only secure pages, and never what can be played here', () => {
@@ -25,16 +43,10 @@ test('links: only secure pages, and never what can be played here', () => {
 
 test('rank: preferred languages', () => {
   const s = (name: string, title: string): Stream => ({ name, title, url: 'https://x/' + name })
-  const list = [
-    s('4K a', 'Film.2160p\n🇷🇺'),
-    s('1080p a', 'Film'),
-    s('CAM', 'Film\n🇫🇷'),
-    s('720p a', 'Film\n🇬🇧 / 🇫🇷'),
-    s('1080p b', 'Film.MULTi.VFF'),
-  ]
+  const list = [s('4K a', 'Film.2160p\n🇷🇺'), s('1080p a', 'Film'), s('720p a', 'Film\n🇬🇧 / 🇫🇷'), s('1080p b', 'Film.MULTi.VFF')]
   const names = (audio: string[]) => sort(list, { audio })
-  assert.deepEqual(names(['fr', 'en']), ['1080p b', '720p a', '1080p a', '4K a', 'CAM'])
-  assert.deepEqual(names(['ja']), ['4K a', '1080p a', '1080p b', '720p a', 'CAM'])
+  assert.deepEqual(names(['fr', 'en']), ['1080p b', '720p a', '1080p a', '4K a'])
+  assert.deepEqual(names(['ja']), ['4K a', '1080p a', '1080p b', '720p a'])
   const of = (title: string) => voices({ title }).audio
   assert.deepEqual(of('🇬🇧 / 🇯🇵 / 🇲🇽 / 🇺🇦 / 🇨🇿'), ['en', 'ja', 'es', 'uk', 'cs'])
   assert.deepEqual([of('The French Lesson'), of('Film VOSTFR 🇫🇷'), of('VOSTFR + FRENCH')], [[], [], ['fr']])

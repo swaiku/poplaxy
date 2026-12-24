@@ -2,7 +2,7 @@
 import { platform } from '$lib/platform'
 import { t } from '$lib/i18n'
 import { fromTheIntroDB } from '$lib/player/segments'
-import { isLink, isWebReady, rank } from '$lib/player/streams'
+import { isFilmed, isLink, isWebReady, rank } from '$lib/player/streams'
 import type {
   AnimeInfo,
   Catalog,
@@ -287,7 +287,7 @@ export async function fetchStreams(type: string, id: string): Promise<StreamResu
   )
   // WatchHub only knows the ids of IMDb: AniList takes over for the others, as long as these links are wanted.
   const elsewhere = isAnimeId(id) && active().some((a) => a.base === WATCHHUB) ? fetchPlatforms(id).catch(() => []) : []
-  const all = [...(await answers), ...(await elsewhere)]
+  const all = [...(await answers), ...(await elsewhere)].filter((s) => !isFilmed(s))
   const { maxQuality, version, criteria, audio, subs, sources = [] } = app.prefs
   // On Android TV the interface is drawn in 1080p even on a 4K TV: 4K has to be chosen in the settings.
   const maxHeight = maxQuality || Math.round(screen.height * devicePixelRatio)

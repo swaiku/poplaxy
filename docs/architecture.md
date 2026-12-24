@@ -64,15 +64,14 @@ What each service receives is listed in [PRIVACY.md](../PRIVACY.md): update it w
 
 Addons describe their sources in free text, each in its own way. `player/streams.ts` only holds pure functions, tested on such texts:
 
-1. `isPlayable` keeps the direct http and https links.
+1. `isFilmed` leaves out the recordings made in a cinema, from the tags in their name, and `isPlayable` keeps the direct http and https links.
 2. `voices` finds the languages of the audio and of the subtitles, from the flags, the codes and the usual tags. It tells what is written from what a flag alone suggests, since a flag may be about the subtitles.
 3. `score` gives the quality. Above the maximum, a source goes to the end, except a 4K on a screen larger than 1080p, which stays before a 720p.
 4. `rank` sorts by these keys, each one only used between equals:
-   1. poor recordings last;
-   2. the groups an addon made with a `[Label]`, in its own order;
-   3. language, quality and addon, in the order of the settings;
-   4. the file of the episode before that of a whole season;
-   5. the order of the addon.
+   1. the groups an addon made with a `[Label]`, in its own order;
+   2. language, quality and addon, in the order of the settings;
+   3. the file of the episode before that of a whole season;
+   4. the order of the addon.
 5. `pick` takes the source used last time if it is still there, then one of the same group for the next episode, otherwise the first of the list.
 
 What is remembered of a source never includes its address, which expires and may hold a personal key.
