@@ -158,7 +158,6 @@ No dates, and the order may change. Vote with 👍 on the [issues](https://githu
 
 **More to watch**
 
-- [ ] Live TV and video on demand from your own IPTV subscription: M3U and Xtream Codes, TV guide (XMLTV), favorites, catch-up
 - [ ] Your own library, from Jellyfin or a local folder
 
 **More comfort**

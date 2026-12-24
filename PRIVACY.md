@@ -9,7 +9,7 @@ To show and play something, the app contacts the services below. Like any websit
 | Cinemeta and its pictures (metahub.space) | On, can be turned off | Titles opened, searches |
 | WatchHub | On, can be turned off | Title whose page is open |
 | Anime Kitsu | On, goes with the Anime tab | Anime opened, searches |
-| OpenSubtitles, Trailers | **Off** until you turn them on. Contacted once for their name | Title played, or whose page is open |
+| OpenSubtitles | **Off** until you turn it on. Contacted once for its name | Title played |
 | Free movies (archive.org, mux.dev, unified-streaming.com) | **Off** until you turn it on | Movie played |
 | Addons you install | Until you turn them off | Titles opened, searches. The address of an addon may hold your personal settings |
 | Wikidata | Page of a title, without an MDBList key | IMDb id of the title |

@@ -11,7 +11,6 @@
   const SERVICES = [
     ['Cinemeta, WatchHub, OpenSubtitles', t('Addons of Stremio: titles, streaming platforms, subtitles'), 'https://www.stremio.com'],
     ['Anime Kitsu', t('Addon: anime, from Kitsu'), 'https://anime-kitsu.strem.fun'],
-    ['Trailers', t('Addon: trailers'), 'https://trailers.example'],
     ['TMDB', t('Titles, actors and sagas, with your key'), 'https://www.themoviedb.org'],
     ['MDBList', t('Ratings and lists, with your key'), 'https://mdblist.com'],
     ['AniList', t('Anime, characters and watch order'), 'https://anilist.co'],

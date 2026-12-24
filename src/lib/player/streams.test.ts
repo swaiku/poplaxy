@@ -66,13 +66,13 @@ test('rank: the labels of an addon keep its order, the preferences sort inside',
   assert.deepEqual(sort(mixed, { audio: ['fr'] }), ['[B] 2', '[A] 1', '[A] 3', '[C] 4'])
 })
 
-test('rank: mistakes easy to make', () => {
+test('rank: names that are easy to get wrong', () => {
   const first = (names: [string, string][], options: Partial<Preferences> = {}) =>
     sort(
       names.map(([name, title]) => ({ name, title, url: 'https://x/' })),
       { audio: ['fr'], subs: ['fr'], ...options },
     )[0]
-  const italian: [string, string] = ['wrong', "La nave di carta - Torno fra 2000 anni 1080p\n🇫🇷"]
+  const italian: [string, string] = ['wrong', 'La nave di carta - Torno fra 2000 anni 1080p\n🇫🇷']
   assert.equal(first([italian, ['right', 'Show MULTi VFF 720p\n🇫🇷']]), 'right')
   assert.equal(
     first([
@@ -157,7 +157,7 @@ test('source: summary and memory', () => {
   const s: Stream = {
     addon: 'X',
     name: 'X 4K',
-    title: 'Film.2024.2160p.HDR.x265\n👤 12 💾 14.2 GB',
+    title: 'Film.2024.2160p.HDR.x265\n💾 14.2 GB',
     url: 'https://x/secret',
     behaviorHints: { bingeGroup: 'g1' },
   }

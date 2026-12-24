@@ -11,7 +11,7 @@ const RES: [RegExp, number][] = [
 ]
 const UNKNOWN_RES = 600 // between 480p and 720p
 const FILMED = /\b(cam-?rip|hd-?cam|telesync|hd-?t[sc]|ts-?rip)\b/i
-// Alone, these are only tags in upper case or after the year: "Cam" is also a movie, and ".ts" a video file.
+// Alone, these are only tags in upper case or after the year: "Cam" may be in a title, and ".ts" a video file.
 const FILMED_TAG = /\bCAM\b(?![ ._([-]*(19|20)\d\d\b)|\b(19|20)\d\d[ ._)[\]-]+(TS|TC|[Cc]am)\b/
 
 const text = (s: Stream) => [s.name, s.title, s.description, s.behaviorHints?.filename].filter(Boolean).join('\n')

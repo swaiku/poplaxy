@@ -105,8 +105,8 @@ export const fr: Record<string, string> = {
   'Poplaxy picks the source, the audio and the subtitles from this.':
     "Poplaxy choisit la source, l'audio et les sous-titres d'après ces réglages.",
   'Your addons': 'Tes extensions',
-  'WatchHub opens a title on Netflix, Prime Video and others. Subtitles, trailers and Free movies are included but off: turn on the ones you want. You can also add your own addons, for videos you have the right to watch.':
-    'WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Les sous-titres, les bandes-annonces et Free movies sont inclus mais éteints : active ceux que tu veux. Tu peux aussi ajouter tes propres extensions, pour des vidéos que tu as le droit de regarder.',
+  'WatchHub opens a title on Netflix, Prime Video and others. Subtitles and Free movies are included but off: turn on the ones you want. You can also add your own addons, for videos you have the right to watch.':
+    'WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Les sous-titres et Free movies sont inclus mais éteints : active ceux que tu veux. Tu peux aussi ajouter tes propres extensions, pour des vidéos que tu as le droit de regarder.',
   'To go further': 'Pour aller plus loin',
   'Your profile': 'Ton profil',
   'Give it a name and a picture, and add one for each person who watches here. Guests always have theirs.':
@@ -516,7 +516,6 @@ export const fr: Record<string, string> = {
     "Poplaxy n'est affilié à aucun d'eux. Il utilise TMDB et ses API, mais n'est ni soutenu, ni certifié, ni approuvé par TMDB.",
   'Addons of Stremio: titles, streaming platforms, subtitles': 'Extensions de Stremio : titres, plateformes de streaming, sous-titres',
   'Addon: anime, from Kitsu': 'Extension : les animés, depuis Kitsu',
-  'Addon: trailers': 'Extension : les bandes-annonces',
   'Titles, actors and sagas, with your key': 'Titres, acteurs et sagas, avec ta clé',
   'Ratings and lists, with your key': 'Notes et listes, avec ta clé',
   'Anime, characters and watch order': 'Animés, personnages et ordre de visionnage',

@@ -1,5 +1,5 @@
 // Gives the interface its version and what it is made of (`virtual:about`), read from the files that install them, so
-// that the About screen is never out of date. Also ships the license texts of what goes into the page.
+// that the About screen is never out of date. Also ships the license texts of Poplaxy, of the page and of the Android app.
 import { readdirSync, readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
 
@@ -18,14 +18,26 @@ const web = Object.keys(dependencies).map((name): Component => {
   return { name, version, license, url: `https://www.npmjs.com/package/${name}` }
 })
 
-const licenses = () =>
-  web
-    .map(({ name, version, license }) => {
-      const file = readdirSync(new URL(`./node_modules/${name}/`, import.meta.url)).find((f) => /^licen[sc]e/i.test(f))
-      if (!file) throw new Error(`${name} has no license file`)
-      return `${name} ${version} (${license})\n\n${read(`./node_modules/${name}/${file}`).trim()}`
-    })
-    .join(`\n\n${'-'.repeat(80)}\n\n`)
+function licenseText(name: string) {
+  const file = readdirSync(new URL(`./node_modules/${name}/`, import.meta.url)).find((f) => /^licen[sc]e/i.test(f))
+  if (!file) throw new Error(`${name} has no license file`)
+  return read(`./node_modules/${name}/${file}`).trim()
+}
+
+const APACHE = '@bbc/tv-lrud-spatial' // the Gradle libraries come without the text of their license, this package has it
+
+/** The Linux packages add those of their own libraries (linux/). */
+function licenses() {
+  const libraries = android()
+  const other = libraries.find(({ license }) => license !== 'Apache-2.0')
+  if (other) throw new Error(`about.plugin.ts: the license text of ${other.name} is missing`)
+  const names = libraries.map(({ name, version }) => `${name} ${version}`).join('\n')
+  return [
+    `Poplaxy ${version} (GPL-3.0-or-later)\n\n${read('./LICENSE').trim()}`,
+    ...web.map(({ name, version, license }) => `${name} ${version} (${license})\n\n${licenseText(name)}`),
+    `Android TV app (Apache-2.0)\n\n${names}\nand what they need: AndroidX, Guava, Kotlin, JSpecify\n\n${licenseText(APACHE)}`,
+  ].join(`\n\n${'-'.repeat(80)}\n\n`)
+}
 
 /** Neither Cargo.lock nor Gradle gives the licenses: a new native dependency has to be added here, or the build fails. */
 const NATIVE: Record<string, [license: string, url: string]> = {
