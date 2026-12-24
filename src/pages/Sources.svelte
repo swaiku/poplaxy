@@ -76,7 +76,7 @@
         </button>
       {:else}
         <p>
-          {result.asked ? t('No playable source for this title.') : t('No addon provides a video for this title. Add one in the settings.')}
+          {result.asked ? t('No playable source for this title.') : t('None of your addons has a video for this title.')}
         </p>
       {/each}
     {/if}

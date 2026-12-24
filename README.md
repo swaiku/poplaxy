@@ -79,7 +79,7 @@ flowchart LR
 | **Quality** | The best your screen can show, or the maximum you choose |
 | **Addon** | Those you trust most first |
 
-You decide which of the three matters most. Poor recordings always come last, the file of the right episode goes before a whole season, and a series keeps the same source from one episode to the next when it can. The full list is one press away. [The details](docs/architecture.md#choosing-a-source).
+You decide which of the three matters most. The file of the right episode goes before a whole season, and a series keeps the same source from one episode to the next when it can. The full list is one press away. [The details](docs/architecture.md#choosing-a-source).
 
 ## Install
 

@@ -128,7 +128,7 @@
     if (links.length) return push('sources', { meta, video, request: streams(video) })
     pending.delete(video.id)
     if (skipped) toast(t('{count} source(s) found, but none with a direct link', { count: skipped }))
-    else toast(asked ? t('No source found for this title') : t('No addon provides a video for this title. Add one in the settings.'))
+    else toast(asked ? t('No source found for this title') : t('None of your addons has a video for this title.'))
   }
 
   // The episode becomes the one "Play" starts, and the selection goes there.

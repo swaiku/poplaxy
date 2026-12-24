@@ -105,8 +105,8 @@ export const fr: Record<string, string> = {
   'Poplaxy picks the source, the audio and the subtitles from this.':
     "Poplaxy choisit la source, l'audio et les sous-titres d'après ces réglages.",
   'Your addons': 'Tes extensions',
-  'WatchHub opens a title on Netflix, Prime Video and others. Subtitles, trailers and Free movies are included but off: turn on the ones you want. To watch here, add an addon that gives sources.':
-    'WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Les sous-titres, les bandes-annonces et Free movies sont inclus mais éteints : active ceux que tu veux. Pour regarder ici, ajoute une extension qui donne des sources.',
+  'WatchHub opens a title on Netflix, Prime Video and others. Subtitles, trailers and Free movies are included but off: turn on the ones you want. You can also add your own addons, for videos you have the right to watch.':
+    'WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Les sous-titres, les bandes-annonces et Free movies sont inclus mais éteints : active ceux que tu veux. Tu peux aussi ajouter tes propres extensions, pour des vidéos que tu as le droit de regarder.',
   'To go further': 'Pour aller plus loin',
   'Your profile': 'Ton profil',
   'Give it a name and a picture, and add one for each person who watches here. Guests always have theirs.':
@@ -182,8 +182,7 @@ export const fr: Record<string, string> = {
   'No source found for this title': 'Aucune source trouvée pour ce titre',
   'No source available for this title right now': 'Aucune source disponible pour ce titre en ce moment',
   'No video addon for this title': 'Aucune extension de vidéo pour ce titre',
-  'No addon provides a video for this title. Add one in the settings.':
-    'Aucune extension ne fournit de vidéo pour ce titre. Ajoutes-en une dans les paramètres.',
+  'None of your addons has a video for this title.': "Aucune de tes extensions n'a de vidéo pour ce titre.",
   '{count} source(s) found, but none with a direct link': '{count} source(s) trouvée(s), mais aucune en lien direct',
   '{count} playable source(s)': '{count} source(s) lisible(s)',
   ', {count} left out (no direct link)': ', {count} ignorée(s) car sans lien direct',
@@ -264,8 +263,8 @@ export const fr: Record<string, string> = {
     'Pour modifier ses réglages, passe par ton téléphone : rubrique Téléphone, à gauche.',
   'Once you are done, copy the installation address the page gives you and paste it here.':
     "Une fois tes choix faits, copie l'adresse d'installation que la page te donne et colle-la ici.",
-  'Paste the address of a Stremio addon. It sees the titles you open: only install the ones you trust.':
-    "Colle l'adresse d'une extension compatible Stremio. Elle voit les titres que tu ouvres : n'installe que celles en qui tu as confiance.",
+  'Paste the address of a Stremio addon. It sees the titles you open: only install the ones you trust, for videos you have the right to watch.':
+    "Colle l'adresse d'une extension compatible Stremio. Elle voit les titres que tu ouvres : n'installe que celles en qui tu as confiance, pour des vidéos que tu as le droit de regarder.",
   'No addon can be reached. Check the connection.': 'Aucune extension joignable. Vérifie la connexion.',
   'The address must start with https:// and end with /manifest.json': "L'adresse doit commencer par https:// et finir par /manifest.json",
   'This addon is already installed': 'Cette extension est déjà installée',

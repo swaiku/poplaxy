@@ -10,7 +10,7 @@
   </developer>
   <description>
     <p>Poplaxy is a fast movie and series player for the couch and the desktop. Search a title, open it on the streaming platform that has it, or play it in the app with the addons of your choice.</p>
-    <p>It comes without any content: what you can watch depends on the addons you install.</p>
+    <p>It comes without any content: what you can play depends on the addons you install. Only use sources you have the right to watch.</p>
   </description>
   <launchable type="desktop-id">ch.jrmy.poplaxy.desktop</launchable>
   <url type="homepage">https://github.com/swaiku/poplaxy</url>
