@@ -38,7 +38,7 @@ scripts/                          release and commit checks
 
 - **Navigation.** `state/navigation.ts` keeps a stack of screens. Those below stay mounted: going back is instant and finds its place again. The remote uses `@bbc/tv-lrud-spatial`, with the rules of the app in `utils/remote.ts`.
 - **Addons.** `utils/protocol.ts` speaks the [protocol of Stremio](https://github.com/Stremio/stremio-addon-sdk/blob/master/docs/protocol.md). `state/defaults.ts` lists those of a new installation; third-party links are off.
-- **Sources.** `player/streams.ts` reads the languages and the quality of each source from its text, and sorts them by the preferences of the user.
+- **Sources.** `player/streams.ts` reads the languages and the quality of each source from its text, and sorts them. See [below](#choosing-a-source).
 - **Web formats.** A browser only plays HLS and common MP4 files: no MKV, AC3 or DTS. The web version is meant for development and as a demo.
 - **Intros and credits.** Chapters of the file, otherwise TheIntroDB.
 - **Ratings.** IMDb from the catalog addon, Rotten Tomatoes and Metacritic from Wikidata. With an MDBList key, all of them come from there.
@@ -50,3 +50,29 @@ scripts/                          release and commit checks
 - **Icons.** `linux/icon.png` and the images in `android/app/src/main/res/drawable-nodpi/` are exports of the SVG files in `src/assets/`.
 
 What each service receives is listed in [PRIVACY.md](../PRIVACY.md): update it when a request is added.
+
+## Searching
+
+`search` in `state/catalog.ts` asks the addons, and `mergeResults` in `utils/search.ts` mixes their answers:
+
+1. One title of each addon in turn, in the order of relevance of that addon.
+2. A title already met is dropped, as is an anime that is also there under its IMDb id.
+3. The titles equal to the search go first. Accents, case, and the English or French article are ignored.
+4. `realFirst` puts the titles without a poster last, and leaves out those without a year either: they never came out.
+
+## Choosing a source
+
+Addons describe their sources in free text, each in its own way. `player/streams.ts` only holds pure functions, tested on such texts:
+
+1. `isPlayable` keeps the direct http and https links.
+2. `voices` finds the languages of the audio and of the subtitles, from the flags, the codes and the usual tags. It tells what is written from what a flag alone suggests, since a flag may be about the subtitles.
+3. `score` gives the quality. Above the maximum, a source goes to the end, except a 4K on a screen larger than 1080p, which stays before a 720p.
+4. `rank` sorts by these keys, each one only used between equals:
+   1. poor recordings last;
+   2. the groups an addon made with a `[Label]`, in its own order;
+   3. language, quality and addon, in the order of the settings;
+   4. the file of the episode before that of a whole season;
+   5. the order of the addon.
+5. `pick` takes the source used last time if it is still there, then one of the same group for the next episode, otherwise the first of the list.
+
+What is remembered of a source never includes its address, which expires and may hold a personal key.

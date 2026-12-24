@@ -57,6 +57,30 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 - **No account, no ads, no tracking.** What you watch stays on your device. [See what is sent to whom](PRIVACY.md).
 - **English and French.**
 
+## Search once, press Play
+
+Nobody wants to type and compare long lists with a remote. Poplaxy does the sorting.
+
+**Search.** Every addon is asked at the same time, as you type. Their answers are merged into one list: the exact title comes first, even without its accents or its article, duplicates disappear, and fan-made entries sink to the bottom.
+
+**Best source.** The sources are looked for as soon as the page of a title opens. Poplaxy reads what each one says about itself, sorts them, and "Play" starts the best one:
+
+```mermaid
+flowchart LR
+  A["Sources of<br>your addons"] --> B["Read the languages,<br>subtitles, quality"]
+  B --> C["Sort by your<br>preferences"]
+  C --> D(["Play"])
+  D -. "next episode,<br>same source" .-> D
+```
+
+| | |
+| --- | --- |
+| **Language** | Yours first, in your order, dubbed or subtitled as you like |
+| **Quality** | The best your screen can show, or the maximum you choose |
+| **Addon** | Those you trust most first |
+
+You decide which of the three matters most. Poor recordings always come last, the file of the right episode goes before a whole season, and a series keeps the same source from one episode to the next when it can. The full list is one press away. [The details](docs/architecture.md#choosing-a-source).
+
 ## Install
 
 Everything is on the [releases page](https://github.com/swaiku/poplaxy/releases/latest).
