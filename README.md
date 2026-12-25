@@ -53,7 +53,7 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 - **Skips and next episodes.** Intros, recaps and credits, then the next episode counts down.
 - **Profiles.** Each person has their own progress, lists and languages, and guests leave no trace.
 - **Anime.** Its own tab, with the watch order and the date of the next episode.
-- **Set up from a phone.** Scan a code on the TV, and type on a real keyboard.
+- **Set up from a phone.** Scan a code on the TV, and type on a real keyboard. Save everything to a file from there too.
 - **No account, no ads, no tracking.** What you watch stays on your device. [See what is sent to whom](PRIVACY.md).
 - **English and French.**
 
@@ -163,7 +163,6 @@ No dates, and the order may change. Vote with 👍 on the [issues](https://githu
 **More comfort**
 
 - [ ] Progress and lists synced with Trakt, Simkl or AniList
-- [ ] Back up the settings and move them to another device
 - [ ] Tell when a followed series has a new episode
 - [ ] Picture in picture, and casting to another screen
 - [ ] More languages

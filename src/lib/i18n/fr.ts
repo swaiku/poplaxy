@@ -236,6 +236,7 @@ export const fr: Record<string, string> = {
   'Picture format': "Format de l'image",
   Original: 'Original',
   'Fill the screen': "Remplir l'écran",
+  'Correct the proportions': 'Corriger les proportions',
   Stretch: 'Étirer',
   'Cinema 2.39:1': 'Cinéma 2.39:1',
   'Full screen (F)': 'Plein écran (F)',
@@ -409,13 +410,32 @@ export const fr: Record<string, string> = {
   'Navigation sounds': 'Sons de navigation',
   'Never during playback.': 'Jamais pendant la lecture.',
 
+  // Settings: backup
+  Backup: 'Sauvegarde',
+  'Addons, settings, profiles, lists and progress in one file, to keep them safe or move them to another device.':
+    'Extensions, paramètres, profils, listes et progression dans un seul fichier, pour les garder en sécurité ou les passer sur un autre appareil.',
+  'Save to a file': 'Enregistrer dans un fichier',
+  'Restore a file': 'Restaurer un fichier',
+  'The file holds your keys and the private addresses of your addons: do not share it.':
+    'Le fichier contient tes clés et les adresses privées de tes extensions : ne le partage pas.',
+  'The TV does not answer.': 'La TV ne répond pas.',
+  'This file is not a backup of Poplaxy.': "Ce fichier n'est pas une sauvegarde de Poplaxy.",
+  'Replace all the settings, profiles, lists and progress with those of this file?':
+    'Remplacer tous les paramètres, profils, listes et progressions par ceux de ce fichier ?',
+  'Restored. Poplaxy restarts with this data.': 'Restauré. Poplaxy redémarre avec ces données.',
+  'The backup could not be restored. Nothing was changed.': "La sauvegarde n'a pas pu être restaurée. Rien n'a été modifié.",
+  'This is also where your data can be saved to a file, or restored.':
+    "C'est aussi là que tes données peuvent être enregistrées dans un fichier, ou restaurées.",
+
   // Settings: posters
   Posters: 'Affiches',
   'Shown on the posters': 'Infos à afficher',
   Rank: 'Classement',
   'On the first 10 titles of the popular catalogs.': 'Sur les 10 premiers titres des catalogues populaires.',
-  'New and coming soon': 'Nouveautés et sorties à venir',
-  'Released less than 45 days ago, or not yet.': 'Sorti depuis moins de 45 jours, ou pas encore.',
+  'New, in cinemas, coming soon': 'Nouveau, au cinéma, bientôt',
+  'In cinemas: not yet available at home, known with a TMDB key.':
+    'Au cinéma : pas encore disponible à la maison, connu avec une clé TMDB.',
+  'In cinemas': 'Au cinéma',
   'IMDb rating': 'Note IMDb',
   'When the catalog knows it.': 'Quand le catalogue la connaît.',
   Genre: 'Genre',

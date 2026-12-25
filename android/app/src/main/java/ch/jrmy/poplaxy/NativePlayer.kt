@@ -123,7 +123,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setDefaultRequestProperties(headers.keys().asSequence().associateWith { headers.getString(it) })
-        player = ExoPlayer.Builder(context)
+        player = ExoPlayer.Builder(context, SoundRenderers(context))
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build().apply {

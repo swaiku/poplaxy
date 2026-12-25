@@ -9,6 +9,9 @@
   const FORMATS = [
     ['fit', t('Original')],
     ['fill', t('Fill the screen')],
+  ]
+  /** For badly encoded files: these force the proportions, and distort the others. */
+  const CORRECTIONS = [
     ['stretch', t('Stretch')],
     ['16:9', '16:9'],
     ['4:3', '4:3'],
@@ -16,8 +19,8 @@
   ]
 </script>
 
-<Panel label={t('Picture format')}>
-  {#each FORMATS as [value, label] (value)}<Choice
+{#snippet choices(formats: string[][])}
+  {#each formats as [value, label] (value)}<Choice
       {label}
       checked={aspect === value}
       onclick={() => {
@@ -25,4 +28,10 @@
         send('aspect', value)
       }}
     />{/each}
+{/snippet}
+
+<Panel label={t('Picture format')}>
+  {@render choices(FORMATS)}
+  <p class="px-4 pt-3 pb-1 text-sm text-white/60">{t('Correct the proportions')}</p>
+  {@render choices(CORRECTIONS)}
 </Panel>

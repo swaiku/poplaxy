@@ -95,7 +95,8 @@
 
   // Played in the app when an addon gives a direct link, otherwise by YouTube.
   let trailers = $state.raw<string[]>([])
-  const youtube = $derived(trailer(meta))
+  let given = $state<string>() // by a trailer addon, in the language chosen there
+  const youtube = $derived(given ?? trailer(meta))
   fetchTrailers(preview.type, preview.id).then((found) => (trailers = found))
   function showTrailer() {
     if (trailers.length) push('player', { meta: $state.snapshot(meta), video: { id: '' }, stream: { url: trailers[0] }, trailers })
@@ -105,7 +106,7 @@
   // The sources are asked for as soon as the page opens: "Play" starts without waiting.
   const pending = new Map<string, Promise<StreamResult>>()
   function streams(video: Video) {
-    const request = pending.get(video.id) ?? fetchStreams(meta.type, video.id)
+    const request = pending.get(video.id) ?? fetchStreams(meta.type, video.id, (id) => (given = id))
     pending.set(video.id, request)
     return request
   }

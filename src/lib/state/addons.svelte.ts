@@ -2,6 +2,8 @@ import { platform } from '$lib/platform'
 import { t } from '$lib/i18n'
 import type { Addon, Manifest, Screen } from '$lib/types'
 import { getJson } from '$lib/utils/http'
+import { collect, readBackup, replace } from '$lib/utils/backup'
+import { GUEST } from '$lib/utils/profiles'
 import { addonBase } from '$lib/utils/protocol'
 import { app, save, setPref, tell, toast } from './app.svelte'
 import { KITSU } from './defaults'
@@ -74,6 +76,20 @@ export function toggleTab(tab: Screen) {
   else if (on) addAddon(KITSU).catch(() => {}) // the tab also works without it
 }
 
+/** Replaces everything with the content of a backup, then starts again. False when nothing was changed. */
+export function restore(file: string) {
+  const saved = readBackup(file)
+  if (!saved) return false
+  try {
+    replace(localStorage, saved)
+  } catch {
+    return false
+  }
+  sessionStorage.removeItem(GUEST)
+  setTimeout(() => location.reload()) // after the answer to a phone
+  return true
+}
+
 // TV side of the phone settings: called by MainActivity.kt.
 const commands = { read() {}, setPref, addProfile, updateProfile, removeProfile, install, updateAddon, removeAddon } as unknown as Record<
   string,
@@ -81,6 +97,8 @@ const commands = { read() {}, setPref, addProfile, updateProfile, removeProfile,
 >
 if (platform.phoneSetup) {
   window.settings = (name, ...args) => {
+    if (name === 'backup') return collect(localStorage)
+    if (name === 'restore') return restore(String(args[0]))
     if (Object.hasOwn(commands, name)) commands[name](...args)
     return $state.snapshot({ addons: app.addons, prefs: app.prefs, profiles: app.profiles, profile: app.profile, together: app.together }) // a proxy would send its lists as objects
   }

@@ -19,6 +19,14 @@ const text = (s: Stream) => [s.name, s.title, s.description, s.behaviorHints?.fi
 /** Filmed in a cinema, from what its name says: never offered. */
 export const isFilmed = (s: Stream) => FILMED.test(text(s)) || FILMED_TAG.test(text(s))
 
+const YOUTUBE_ID = /^[\w-]{11}$/
+/** YouTube id of a trailer that an addon lists among its sources. The other YouTube videos may be the movie itself. */
+export function trailerId(s: Stream) {
+  if (s.behaviorHints?.bingeGroup !== 'trailer' && !/\btrailer\b/i.test(s.name ?? '')) return
+  const id = s.ytId ?? s.externalUrl?.match(/\byoutube\.com\/watch\?v=([\w-]{11})(?![\w-])/)?.[1]
+  return id && YOUTUBE_ID.test(id) ? id : undefined
+}
+
 // Only direct links can be played: no external page, no other kind of source.
 export const isPlayable = (s: Stream) => isHttp(s.url)
 
@@ -48,6 +56,13 @@ export function score(stream: Stream, maxHeight: number) {
 }
 
 const FLAG_LETTERS = 0x1f1a5 // distance between the letter A and its flag symbol
+// Kept: asked for every flag of every source, it took half of the time spent sorting them.
+const languages = new Map<string, string>()
+function languageOf(country: string) {
+  const known = languages.get(country) ?? new Intl.Locale(`und-${country}`).maximize().language
+  languages.set(country, known)
+  return known
+}
 
 const SPOKEN: Record<string, string> = {
   ...{ eng: 'en', en: 'en', fre: 'fr', fra: 'fr', fr: 'fr', ita: 'it', spa: 'es', esp: 'es', por: 'pt', ger: 'de', deu: 'de', rus: 'ru' },
@@ -56,6 +71,7 @@ const SPOKEN: Record<string, string> = {
 const SUBBED = new RegExp(`\\b(${Object.keys(SPOKEN).join('|')})[ ._-]?subs?\\b`, 'gi') // "ITASUB", "Eng Sub"
 const CODE = `(?:${Object.keys(SPOKEN).join('|')})\\b`
 const SUBS_LIST = new RegExp(`\\b(?:subs?|pgs)(?: ?\\(([^)]*)\\)|[ ._:-]+(${CODE}(?:[ ._,/&+-]+${CODE})*)(?![ ._-]?dub))`, 'gi') // "Subs.Ita.Eng.Fra", "Sub(Ita,Eng)"
+const CODES = new RegExp(`\\b${CODE}`, 'gi')
 const MULTI_SUBS = /\bmulti(ple)?[ ._-]?subs?(titles?)?\b|\bm-?subs\b|dub\/sub\b/i
 const DUAL = /\bdual[ ._-]?audio\b|\bmulti[ ._-]?(audios?|dub)\b|\bmulti\b(?![ ._-]?subs?\b)/i
 const MULTI = /\bMULT[iI]\b(?![ ._-]?(audios?|dub|subs?)\b)/
@@ -88,7 +104,7 @@ export function voices(stream: Stream): Voices {
   const all = text(stream)
   const flags = (all.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu) ?? []).map((flag) => {
     const country = [...flag].map((c) => String.fromCharCode((c.codePointAt(0) ?? 0) - FLAG_LETTERS)).join('')
-    return new Intl.Locale(`und-${country}`).maximize().language
+    return languageOf(country)
   })
   const french = /\b(TRUEFRENCH|FRENCH|VOF|VFF|VFQ|VFI|VF2?)\b/.test(all)
   const dual = DUAL.test(all)
@@ -99,13 +115,13 @@ export function voices(stream: Stream): Voices {
   if (/(?<![a-z])(VOST[ ._-]?FR|SUBFRENCH)\b/i.test(all)) named.push('fr')
 
   // Listed after "Subs", and nowhere else as a language: its flag is about the subtitles.
-  const codes = (list: string) => (list.match(new RegExp(`\\b${CODE}`, 'gi')) ?? []).map((code) => SPOKEN[code.toLowerCase()])
+  const codes = (list: string) => (list.match(CODES) ?? []).map((code) => SPOKEN[code.toLowerCase()])
   const listed = [...all.matchAll(SUBS_LIST)].flatMap((m) => codes(m[1] ?? m[2]))
   const elsewhere = codes(rest.replace(SUBBED, ' '))
   const flagged = flags.filter((l) => !listed.includes(l) || elsewhere.includes(l))
 
   // "Fra", not the "fra" of an Italian title.
-  const written = [...rest.replace(SUBBED, ' ').matchAll(new RegExp(`\\b${CODE}`, 'gi'))]
+  const written = [...rest.replace(SUBBED, ' ').matchAll(CODES)]
     .filter(([code]) => /^[A-Z]/.test(code))
     .map(([code]) => SPOKEN[code.toLowerCase()])
 

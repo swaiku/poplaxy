@@ -96,7 +96,7 @@ class PhoneServer(context: Context, private val settings: (String) -> String) {
         const val TIMEOUT = 5000 // ms
         const val MAX_HEADERS = 100
         const val MAX_LINE = 8192
-        const val MAX_BODY = 2_000_000
+        const val MAX_BODY = 12_000_000 // a backup: the page keeps 5 million characters at most
     }
 
     private fun line(input: InputStream): String {
