@@ -75,6 +75,8 @@ export function pressRatings(result: SparqlResult | null): Ratings {
   return { tomatoes: find('Q105584', /^(\d{1,3})\s?%$/), metacritic: find('Q150248', /^(\d{1,3})\/100$/) }
 }
 
+export const imdbId = (meta: Pick<Meta, 'id' | 'imdb_id'>) => (meta.imdb_id ?? meta.id).match(/^tt\d+/)?.[0]
+
 /** The pictures are those of Cinemeta. */
 export const picture = (kind: string, id: string) => `https://images.metahub.space/${kind}/${id}/img`
 

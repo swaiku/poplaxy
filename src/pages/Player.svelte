@@ -13,6 +13,7 @@
   import { nextEpisode } from '$lib/utils/progress'
   import { createSeeker } from '$lib/player/seeker.svelte'
   import { followLanguages } from '$lib/player/languages.svelte'
+  import { tellDiscord } from '$lib/player/discord.svelte'
   import { offerNext } from '$lib/player/next.svelte'
   import { clamp } from '$lib/utils/math'
   import { timer } from '$lib/utils/timer'
@@ -66,6 +67,7 @@
   const SKIP = { intro: t('Skip the intro'), recap: t('Skip the recap'), credits: t('Skip the credits') }
   const offer = offerNext({ hasNext: () => !!next, credits: () => credits, pos: () => pos, onnext: () => playNext() })
   const skipLabel = $derived(!offer.active && segment ? SKIP[segment.type] : undefined)
+  if (!others) tellDiscord(meta, () => video)
   const parts = $derived(splitTimeline(player.dur, player.chapters, segments, video.episode ? 'Episode' : 'Movie'))
   const NAMES = { intro: 'Intro', recap: 'Recap', credits: 'Credits', '': '' }
   const partName = (p?: TimelinePart) => (p ? t(p.title || NAMES[p.type]) : '')

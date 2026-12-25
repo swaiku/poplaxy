@@ -7,6 +7,7 @@
   import { ArrowLeft } from '@lucide/svelte'
   import { refreshAddons } from '$lib/state/addons.svelte'
   import { phone, platform } from '$lib/platform'
+  import { tellDiscordBrowsing } from '$lib/player/discord.svelte'
   import { app, tell, toast } from '$lib/state/app.svelte'
   import { back } from '$lib/state/navigation'
   import { startRemote, focus, focusFirst } from '$lib/utils/remote'
@@ -47,6 +48,8 @@
     startRemote()
     refreshAddons()
   }
+
+  tellDiscordBrowsing()
 
   // Before painting: the menu changes side without a jump.
   $effect.pre(() => void document.documentElement.classList.toggle('side', !phone && app.prefs.menu === 'side'))

@@ -11,6 +11,10 @@ finish-args:
   - --socket=fallback-x11
   - --socket=pulseaudio
   - --device=dri
+  # Discord, for those who turn it on: installed on the system, and from Flathub.
+  # shortcut: the first one has to run before Poplaxy, sharing the whole folder would give access to every other socket.
+  - --filesystem=xdg-run/discord-ipc-0
+  - --filesystem=xdg-run/app/com.discordapp.Discord:create
   # GTK's Vulkan renderer copies every mpv frame through the processor: 62% of a core instead of 6%.
   - --env=GSK_RENDERER=gl
 cleanup: [/include, /lib/pkgconfig, '*.a', '*.la', /share/man, /share/doc]

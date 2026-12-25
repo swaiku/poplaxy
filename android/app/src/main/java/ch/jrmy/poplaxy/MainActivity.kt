@@ -59,6 +59,7 @@ class MainActivity : Activity() {
             }
         }
         val video = PlayerView(this).apply {
+            setBackgroundColor(Color.BLACK) // around the picture, instead of the color of the window
             useController = false
             visibility = View.GONE
             isFocusable = false

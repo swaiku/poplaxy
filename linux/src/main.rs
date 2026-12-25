@@ -1,5 +1,6 @@
 //! Linux shell: the web interface in WebKitGTK, laid over the video mpv draws in the same window.
 
+mod discord;
 mod mpv;
 mod player;
 mod web;
