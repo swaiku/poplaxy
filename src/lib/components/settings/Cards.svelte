@@ -12,7 +12,7 @@
   const catalog = $derived(catalogs().find((c) => c.ranked) ?? catalogs()[0])
   const infos: { id: CardInfo; label: string; hint: string }[] = [
     { id: 'rank', label: t('Rank'), hint: t('On the first 10 titles of the popular catalogs.') },
-    { id: 'release', label: t('New and coming soon'), hint: t('Released less than 45 days ago, or not yet.') },
+    { id: 'release', label: t('New, in cinemas, coming soon'), hint: t('In cinemas: not yet available at home, known with a TMDB key.') },
     { id: 'rating', label: t('IMDb rating'), hint: t('When the catalog knows it.') },
     { id: 'genre', label: t('Genre'), hint: t('The main one.') },
     { id: 'year', label: t('Year'), hint: t('Of release.') },

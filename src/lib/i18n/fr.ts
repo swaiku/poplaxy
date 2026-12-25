@@ -415,8 +415,10 @@ export const fr: Record<string, string> = {
   'Shown on the posters': 'Infos à afficher',
   Rank: 'Classement',
   'On the first 10 titles of the popular catalogs.': 'Sur les 10 premiers titres des catalogues populaires.',
-  'New and coming soon': 'Nouveautés et sorties à venir',
-  'Released less than 45 days ago, or not yet.': 'Sorti depuis moins de 45 jours, ou pas encore.',
+  'New, in cinemas, coming soon': 'Nouveau, au cinéma, bientôt',
+  'In cinemas: not yet available at home, known with a TMDB key.':
+    'Au cinéma : pas encore disponible à la maison, connu avec une clé TMDB.',
+  'In cinemas': 'Au cinéma',
   'IMDb rating': 'Note IMDb',
   'When the catalog knows it.': 'Quand le catalogue la connaît.',
   Genre: 'Genre',

@@ -34,3 +34,13 @@ test('new and coming soon', () => {
 test('only the first ten of a popular catalog are ranked', () => {
   assert.deepEqual([rankAt(0, true), rankAt(9, true), rankAt(10, true), rankAt(0)], [1, 10, undefined, undefined])
 })
+
+test('in cinemas: until it can be watched at home', () => {
+  const release = (cinema: Meta['cinema']) => cardInfo({ ...meta, released: '2026-12-01', cinema }, ['release'], undefined, now).release
+  assert.equal(release({ from: '2026-12-01' }), 'cinema')
+  assert.equal(release({ from: '2026-10-01', until: '2027-01-05' }), 'cinema')
+  assert.equal(release({ from: '2026-12-01', until: '2026-12-20' }), 'new')
+  assert.equal(release({ from: '2027-01-05' }), 'new') // not there yet
+  assert.equal(release({ from: '2026-01-01' }), 'new') // too long ago to still be shown
+  assert.equal(cardInfo({ ...meta, cinema: { from: '2026-12-01' } }, [], undefined, now).release, undefined)
+})

@@ -37,6 +37,7 @@ export interface Movie {
   release_date?: string
   poster_path?: string | null
   belongs_to_collection?: { id: number } | null
+  release_dates?: { results: { release_dates: { type: number; release_date: string }[] }[] }
 }
 
 interface Actor {
@@ -169,13 +170,27 @@ export async function fetchTitles(url: string) {
   const answers = await Promise.allSettled(
     results.map(async ({ id, media_type: own = media }) =>
       titleMetas(
-        [await getJson<Title>(address(`${own}/${id}`, key, '&append_to_response=external_ids'))],
+        [await getJson<Title>(address(`${own}/${id}`, key, `&append_to_response=external_ids${own === 'movie' ? ',release_dates' : ''}`))],
         own === 'tv' ? 'series' : 'movie',
       ),
     ),
   )
   if (results.length && answers.every((a) => a.status === 'rejected')) throw new Error('TMDB does not answer')
   return answers.flatMap((a) => (a.status === 'fulfilled' ? a.value : []))
+}
+
+const CINEMA = [2, 3] // limited, then everywhere; 1 is a premiere
+const HOME = [4, 5, 6] // digital, disc, television
+/** The first day in cinemas and the first at home, in any country. */
+export function cinemaDates({ release_dates: dates }: Pick<Movie, 'release_dates'>): Meta['cinema'] {
+  const all = dates?.results.flatMap((country) => country.release_dates) ?? []
+  const first = (types: number[]) =>
+    all
+      .filter((x) => types.includes(x.type))
+      .map((x) => x.release_date)
+      .sort()[0]
+  const from = first(CINEMA)
+  return from ? { from, until: first(HOME) } : undefined
 }
 
 export const titleMetas = (titles: Title[], type: string): Meta[] =>
@@ -187,6 +202,7 @@ export const titleMetas = (titles: Title[], type: string): Meta[] =>
     return {
       ...{ id, type, name: title.title ?? title.name ?? '', description: overview || undefined, genres: named(type, genres) },
       ...{ releaseInfo: released?.slice(0, 4), released, runtime: runtime ? `${runtime} min` : undefined },
+      cinema: cinemaDates(title),
       poster: poster ? `https://image.tmdb.org/t/p/w342${poster}` : picture('poster/small', id),
       background: backdrop ? `https://image.tmdb.org/t/p/w1280${backdrop}` : picture('background/medium', id),
       logo: picture('logo/medium', id),
@@ -225,7 +241,9 @@ export async function fetchTitle(type: string, imdb: string, key: string): Promi
 export async function fetchCollection(url: string) {
   const key = new URL(url).searchParams.get('api_key')!
   const { parts } = await getJson<{ parts: Movie[] }>(url)
-  return collectionMetas(await Promise.all(parts.map((m) => getJson<Movie>(address(`movie/${m.id}`, key)))))
+  return collectionMetas(
+    await Promise.all(parts.map((m) => getJson<Movie>(address(`movie/${m.id}`, key, '&append_to_response=release_dates')))),
+  )
 }
 
 /** In the order of release, those without a date last. */

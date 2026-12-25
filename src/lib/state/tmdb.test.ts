@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { collectionMetas, fetchTitles, genreNames, knownFor, readKey, titleInfo, titleMetas, tmdbCatalogs } from './tmdb'
+import { cinemaDates, collectionMetas, fetchTitles, genreNames, knownFor, readKey, titleInfo, titleMetas, tmdbCatalogs } from './tmdb'
 
 test('collections: in the order of release, without the movies IMDb does not know', () => {
   const metas = collectionMetas([
@@ -132,4 +132,18 @@ test('TMDB actors: movies and series are each asked at their own address', async
 
 test('TMDB catalogs: every genre at once', () => {
   assert.equal(new URL(tmdbCatalogs('k', 'movie', '')[0].url).searchParams.has('with_genres'), false)
+})
+
+test('TMDB dates: first in cinemas and first at home, of all countries, without the premieres', () => {
+  const on = (type: number, day: string) => ({ type, release_date: `${day}T00:00:00.000Z` })
+  const results = [
+    { release_dates: [on(1, '2026-10-01'), on(3, '2026-12-10')] },
+    { release_dates: [on(4, '2027-02-01'), on(2, '2026-12-03')] },
+  ]
+  assert.deepEqual(cinemaDates({ release_dates: { results } }), {
+    from: on(2, '2026-12-03').release_date,
+    until: on(4, '2027-02-01').release_date,
+  })
+  assert.equal(cinemaDates({ release_dates: { results: [{ release_dates: [on(4, '2026-12-03')] }] } }), undefined)
+  assert.equal(cinemaDates({}), undefined)
 })
