@@ -12,7 +12,8 @@ export const player: PlayerState = $state({ ...EMPTY })
 window.__player = (patch) => Object.assign(player, patch)
 
 export function send<C extends keyof Commands>(command: C, value: Commands[C]) {
-  if (command === 'load') Object.assign(player, EMPTY)
+  // On stop too: an error left here would close the next video before it loads.
+  if (command === 'load' || command === 'stop') Object.assign(player, EMPTY)
   if (!sendNative(command, value)) handle(command, value)
 }
 
