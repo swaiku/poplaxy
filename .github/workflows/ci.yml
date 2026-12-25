@@ -68,6 +68,8 @@ jobs:
           java -jar ktlint 'android/**/*.kt' 'android/**/*.kts'
       - run: bun install --frozen-lockfile
       - run: bun run android
+      - run: ./gradlew testDebugUnitTest
+        working-directory: android
 
   # Slow, so not on every pull request: once merged into develop, and before a release.
   packages:
