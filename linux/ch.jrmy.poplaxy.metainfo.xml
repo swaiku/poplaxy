@@ -3,6 +3,7 @@
   <id>ch.jrmy.poplaxy</id>
   <name>Poplaxy</name>
   <summary>Find a movie, then watch it where it is</summary>
+  <summary xml:lang="fr">Trouvez un film, regardez-le là où il est</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="ch.jrmy">
@@ -10,14 +11,91 @@
   </developer>
   <description>
     <p>Poplaxy is a fast movie and series player for the couch and the desktop. Search a title, open it on the streaming platform that has it, or play it in the app with the addons of your choice.</p>
+    <p xml:lang="fr">Poplaxy est un lecteur de films et de séries rapide, pour le canapé comme pour le bureau. Cherchez un titre, ouvrez-le sur la plateforme de streaming qui le propose, ou lisez-le dans l'application avec les addons de votre choix.</p>
+    <ul>
+      <li>Made for the remote: everything can be reached with four arrows and OK, and with a mouse and a keyboard too</li>
+      <li xml:lang="fr">Pensé pour la télécommande : tout s'atteint avec quatre flèches et OK, mais aussi à la souris et au clavier</li>
+      <li>Compatible with Stremio addons: catalogs, sources and subtitles</li>
+      <li xml:lang="fr">Compatible avec les addons Stremio : catalogues, sources et sous-titres</li>
+      <li>One search for every addon, and the best source chosen from your languages and your screen</li>
+      <li xml:lang="fr">Une seule recherche pour tous les addons, et la meilleure source choisie selon vos langues et votre écran</li>
+      <li>A real player, mpv: MKV, 4K and surround sound, where the device allows it</li>
+      <li xml:lang="fr">Un vrai lecteur, mpv : MKV, 4K et son surround, quand l'appareil le permet</li>
+      <li>Skips intros, recaps and credits, then starts the next episode</li>
+      <li xml:lang="fr">Passe les intros, les résumés et les génériques, puis lance l'épisode suivant</li>
+      <li>Profiles, each with their own progress, lists and languages</li>
+      <li xml:lang="fr">Des profils, chacun avec sa progression, ses listes et ses langues</li>
+      <li>No account, no ads, no tracking: what you watch stays on your device</li>
+      <li xml:lang="fr">Sans compte, sans publicité, sans pistage : ce que vous regardez reste sur votre appareil</li>
+    </ul>
     <p>It comes without any content: what you can play depends on the addons you install. Only use sources you have the right to watch.</p>
+    <p xml:lang="fr">L'application est fournie sans aucun contenu : ce que vous pouvez lire dépend des addons que vous installez. N'utilisez que des sources que vous avez le droit de regarder.</p>
   </description>
   <launchable type="desktop-id">ch.jrmy.poplaxy.desktop</launchable>
+  <!-- Pinned to a tag, so that the pictures of a version never change. They are those of the README. -->
+  <screenshots>
+    <screenshot type="default">
+      <caption>Find something to watch from the home page</caption>
+      <caption xml:lang="fr">Trouver quoi regarder depuis l'accueil</caption>
+      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/swaiku/poplaxy/v0.3.0/docs/images/home.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Everything about a title, one press away from playing</caption>
+      <caption xml:lang="fr">Tout savoir sur un titre, à un clic de la lecture</caption>
+      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/swaiku/poplaxy/v0.3.0/docs/images/detail.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>Play it in the app, with your audio and subtitles</caption>
+      <caption xml:lang="fr">Le lire dans l'application, avec votre audio et vos sous-titres</caption>
+      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/swaiku/poplaxy/v0.3.0/docs/images/player.webp</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#ffd75e</color>
+    <color type="primary" scheme_preference="dark">#141a2e</color>
+  </branding>
   <url type="homepage">https://github.com/swaiku/poplaxy</url>
   <url type="bugtracker">https://github.com/swaiku/poplaxy/issues</url>
   <url type="vcs-browser">https://github.com/swaiku/poplaxy</url>
+  <url type="help">https://github.com/swaiku/poplaxy#readme</url>
+  <url type="contribute">https://github.com/swaiku/poplaxy/blob/main/CONTRIBUTING.md</url>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>tv-remote</control>
+  </supports>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.3.0" date="2026-12-25"/>
+    <release version="0.3.0" date="2026-12-25">
+      <description>
+        <p>Features</p>
+        <ul>
+          <li>Play movies and series from Stremio addons, on Linux and Android TV</li>
+          <li>Rework the interface and move the code base to TypeScript</li>
+          <li>Choose an episode before playing it, with calmer cards and an on-demand keyboard</li>
+          <li>Add profiles, integrations, a welcome guide and native window behavior</li>
+          <li>Choose what to watch in the welcome guide</li>
+          <li>Open titles on their streaming platforms</li>
+          <li>Always keep a profile, and show where the settings go on in a phone</li>
+          <li>Leave the third-party subtitles and trailers off until they are wanted</li>
+          <li>Show the version, the services and the components in the settings</li>
+          <li>Never offer recordings made in a cinema</li>
+          <li>Back up everything, show movies in cinemas, and play better on TV</li>
+        </ul>
+        <p>Fixes</p>
+        <ul>
+          <li>Show the SVG images in the Linux app</li>
+          <li>Reach the whole welcome guide with a remote</li>
+          <li>Open the settings at their top</li>
+        </ul>
+        <p>Interface</p>
+        <ul>
+          <li>Animate the logo when the app opens</li>
+          <li>Pick up the sliders of the settings with OK, and fade the pages on Linux</li>
+          <li>Say that addons are for videos you have the right to watch</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.3.0</url>
+    </release>
   </releases>
 </component>

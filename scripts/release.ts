@@ -1,6 +1,7 @@
 // Writes the next version everywhere it is needed: `bun scripts/release.ts patch|minor|major`. Prints the new version.
 // Run by the "Prepare release" workflow (docs/releasing.md).
 import { $ } from 'bun'
+import { releaseEntry } from './release-notes'
 
 const PARTS = ['major', 'minor', 'patch']
 const CLIFF = 'git-cliff@2.14.2'
@@ -17,10 +18,15 @@ const version = current
   .join('.')
 await Bun.write('package.json', manifest.replace(`"version": "${current}"`, `"version": "${version}"`))
 
+await $`bunx ${CLIFF} --config .github/cliff.toml --tag v${version} --output CHANGELOG.md`.quiet()
+
 // Software centers show the releases of this file.
 const metainfo = await Bun.file(METAINFO).text()
 const date = new Date().toISOString().slice(0, 10)
-await Bun.write(METAINFO, metainfo.replace('<releases>', `<releases>\n    <release version="${version}" date="${date}"/>`))
+const entry = releaseEntry(await Bun.file('CHANGELOG.md').text(), version, date)
+await Bun.write(
+  METAINFO,
+  metainfo.replace('<releases>', () => `<releases>\n${entry}`),
+)
 
-await $`bunx ${CLIFF} --config .github/cliff.toml --tag v${version} --output CHANGELOG.md`.quiet()
 console.log(version)
