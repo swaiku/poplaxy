@@ -236,6 +236,7 @@ export const fr: Record<string, string> = {
   'Picture format': "Format de l'image",
   Original: 'Original',
   'Fill the screen': "Remplir l'écran",
+  'Correct the proportions': 'Corriger les proportions',
   Stretch: 'Étirer',
   'Cinema 2.39:1': 'Cinéma 2.39:1',
   'Full screen (F)': 'Plein écran (F)',
