@@ -3,6 +3,7 @@
   import { tick, untrack } from 'svelte'
   import Shelf from '$lib/components/Shelf.svelte'
   import { t } from '$lib/i18n'
+  import { platform } from '$lib/platform'
   import type { Episode, Video } from '$lib/types'
   import { app } from '$lib/state/app.svelte'
   import { episodeNumber, isSeen, toVideo } from '$lib/utils/progress'
@@ -26,10 +27,14 @@
   const seasons = $derived([...new Set(episodes.map((v) => v.season))])
   untrack(() => (season ??= first ?? seasons[0]))
   let episodesEl = $state<HTMLElement>()
+  // TV: some anime have a thousand episodes in one season, they arrive ahead of the selection.
+  const AHEAD = 12
+  let limit = $state(platform.slow ? AHEAD : Infinity)
 
   // It may also change from the watch order.
   $effect(() => {
     void season
+    if (platform.slow) limit = AHEAD
     tick().then(() => episodesEl?.scrollTo({ left: 0 }))
   })
 </script>
@@ -48,7 +53,7 @@
 </section>
 <section class="shrink-0" data-block-exit="left right">
   <Shelf bind:el={episodesEl}>
-    {#each episodes.filter((v) => v.season === season) as v, i (v.id)}
+    {#each episodes.filter((v) => v.season === season).slice(0, limit) as v, i (v.id)}
       {const seen = $derived(isSeen(v.id, episodes, app.seen, current))}
       <div class="enter w-64 shrink-0" style:--i={Math.min(i, 9)}>
         <button
@@ -57,6 +62,7 @@
           aria-label={t('Episode {episode}, {name}', { episode: episodeNumber(v), name: v.name ?? v.title ?? '' }) +
             (seen ? `, ${t('Watched')}` : '')}
           aria-pressed={v.id === target?.id}
+          onfocus={() => (limit = Math.max(limit, i + AHEAD))}
           onclick={() => onselect(toVideo(v))}
         >
           {#if v.thumbnail}<img

@@ -5,7 +5,7 @@
   import VoiceBadges from '$lib/components/VoiceBadges.svelte'
   import Backdrop from '$lib/components/Backdrop.svelte'
   import { ExternalLink } from '@lucide/svelte'
-  import { openPlatform } from '$lib/platform'
+  import { openPlatform, platform } from '$lib/platform'
   import { app } from '$lib/state/app.svelte'
   import { play } from '$lib/state/playback'
   import { focusFirst } from '$lib/utils/remote'
@@ -13,6 +13,9 @@
   import { episodeTag } from '$lib/i18n/format'
   import { pick, describe } from '$lib/player/streams'
   let result = $state.raw<StreamResult>()
+  // TV: laying out a hundred sources at once takes a second, they arrive ahead of the selection.
+  const AHEAD = 12
+  let limit = $state(platform.slow ? AHEAD : Infinity)
   // "Subscription, Rent, Buy"
   const offers = (s: Stream) =>
     (s.title ?? '')
@@ -58,12 +61,13 @@
           ? t(', {count} left out (no direct link)', { count: result.skipped })
           : ''}
       </p>
-      {#each result.streams as s, i (i)}
+      {#each result.streams.slice(0, limit) as s, i (i)}
         <button
           id="source-{i}"
           data-first={!i || undefined}
           style:--i={Math.min(i, 9)}
           class="tile enter relative shrink-0 overflow-hidden cursor-pointer rounded-box border border-white/10 bg-base-200 p-4 text-left"
+          onfocus={() => (limit = Math.max(limit, i + AHEAD))}
           onclick={() => play($state.snapshot(meta), $state.snapshot(video), s)}
         >
           <span class="flex flex-wrap items-center gap-2 font-semibold"
