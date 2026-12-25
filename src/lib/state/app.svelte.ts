@@ -47,7 +47,7 @@ interface AppState {
 }
 
 const DEFAULT_PREFS: Prefs = {
-  ...{ skip: false, sounds: true, volume: 100, audio: [] },
+  ...{ skip: true, sounds: true, volume: 100, audio: [] },
   ...{ subMode: 'foreign', subs: [locale], subStyle: DEFAULT_STYLE },
   ...{ maxQuality: 0, version: 'dub', criteria: ['language', 'quality', 'addon'] },
   ...{ zoom: 1, blurUnseen: false, card: ['release'] },

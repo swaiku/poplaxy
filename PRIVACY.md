@@ -14,7 +14,7 @@ To show and play something, the app contacts the services below. Like any websit
 | Addons you install | Until you turn them off | Titles opened, searches. The address of an addon may hold your personal settings |
 | Wikidata | Page of a title, without an MDBList key | IMDb id of the title |
 | AniList, ARM | Anime tab, page of an anime | Id of the anime |
-| TheIntroDB | During playback, when "skip" is on in the settings | IMDb id, episode and duration |
+| TheIntroDB | On, can be turned off in Settings, Player. During playback | IMDb id, episode and duration |
 | TMDB | Only with your key | Your key, titles opened, genres browsed |
 | MDBList | Only with your key | Your key, titles opened |
 | YouTube and streaming platforms | When you open a trailer or a title there | Handled by their own app or website |

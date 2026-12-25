@@ -204,6 +204,7 @@ export interface ScreenCatalogs {
 }
 
 export interface Prefs {
+  /** Asks TheIntroDB for the marks the file does not have. */
   skip: boolean
   sounds: boolean
   volume: number
