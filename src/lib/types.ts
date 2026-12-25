@@ -230,6 +230,8 @@ export interface Prefs {
   surround: boolean
   /** Hardware decoding. */
   hwdec: boolean
+  /** Shows what is being watched on Discord. */
+  discord?: boolean
   menu?: 'top' | 'side'
   /** Tabs removed from the menu; the home page always stays. */
   hiddenTabs?: Screen[]

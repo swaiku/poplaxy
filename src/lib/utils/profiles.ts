@@ -2,7 +2,7 @@
 import type { Prefs, Profile } from '$lib/types'
 
 export const DATA = ['progress', 'seen', 'searches', 'watchlist', 'liked'] as const
-const PERSONAL: (keyof Prefs)[] = ['version', 'audio', 'subMode', 'subs', 'subStyle', 'hiddenTabs', 'screens']
+const PERSONAL: (keyof Prefs)[] = ['version', 'audio', 'subMode', 'subs', 'subStyle', 'hiddenTabs', 'screens', 'discord']
 
 /** Nothing they watch or change for themselves is kept. */
 export const GUEST = 'guest'

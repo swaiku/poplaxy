@@ -55,6 +55,7 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 - **Anime.** Its own tab, with the watch order and the date of the next episode.
 - **Set up from a phone.** Scan a code on the TV, and type on a real keyboard. Save everything to a file from there too.
 - **No account, no ads, no tracking.** What you watch stays on your device. [See what is sent to whom](PRIVACY.md).
+- **On your Discord profile, if you want.** On Linux, your contacts see what you are watching, or that you cannot choose. Off by default.
 - **English and French.**
 
 ## Search once, press Play
