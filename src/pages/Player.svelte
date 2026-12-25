@@ -66,7 +66,7 @@
   const segment = $derived(player.dur > 0 ? segments.find((s) => pos >= s.start && pos < (s.end ?? player.dur) - 1) : undefined)
   const SKIP = { intro: t('Skip the intro'), recap: t('Skip the recap'), credits: t('Skip the credits') }
   const offer = offerNext({ hasNext: () => !!next, credits: () => credits, pos: () => pos, onnext: () => playNext() })
-  const skipLabel = $derived(!offer.active && segment && app.prefs.skip ? SKIP[segment.type] : undefined)
+  const skipLabel = $derived(!offer.active && segment ? SKIP[segment.type] : undefined)
   if (!others) tellDiscord(meta, () => video)
   const parts = $derived(splitTimeline(player.dur, player.chapters, segments, video.episode ? 'Episode' : 'Movie'))
   const NAMES = { intro: 'Intro', recap: 'Recap', credits: 'Credits', '': '' }

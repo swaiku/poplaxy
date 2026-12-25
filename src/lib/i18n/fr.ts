@@ -389,9 +389,9 @@ export const fr: Record<string, string> = {
   'From the start of the credits, or just before the end when it is unknown.':
     'Dès le début du générique, ou juste avant la fin si on ne sait pas où il commence.',
   'Otherwise, the player closes at the end.': 'Sinon, le lecteur se ferme à la fin.',
-  'Offer to skip the intro and the credits': "Proposer de passer l'intro et le générique",
-  'With a button. Asks TheIntroDB for the marks, so it receives the title you are watching.':
-    'Avec un bouton. Les repères viennent de TheIntroDB, qui reçoit donc le titre que tu regardes.',
+  'Look for the intros and the credits online': 'Chercher en ligne les intros et les génériques',
+  'Those marked in the file can always be skipped. For the others, TheIntroDB receives the title you are watching.':
+    'Ceux indiqués dans le fichier peuvent toujours être passés. Pour les autres, TheIntroDB reçoit le titre que tu regardes.',
 
   // Settings: interface
   Interface: 'Interface',
