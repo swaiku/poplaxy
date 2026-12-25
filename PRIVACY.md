@@ -9,7 +9,7 @@ To show and play something, the app contacts the services below. Like any websit
 | Cinemeta and its pictures (metahub.space) | On, can be turned off | Titles opened, searches |
 | WatchHub | On, can be turned off | Title whose page is open |
 | Anime Kitsu | On, goes with the Anime tab | Anime opened, searches |
-| OpenSubtitles, Trailers | **Off** until you turn them on. Contacted once for their name | Title played, or whose page is open |
+| OpenSubtitles | **Off** until you turn it on. Contacted once for its name | Title played |
 | Free movies (archive.org, mux.dev, unified-streaming.com) | **Off** until you turn it on | Movie played |
 | Addons you install | Until you turn them off | Titles opened, searches. The address of an addon may hold your personal settings |
 | Wikidata | Page of a title, without an MDBList key | IMDb id of the title |
@@ -20,5 +20,7 @@ To show and play something, the app contacts the services below. Like any websit
 | YouTube and streaming platforms | When you open a trailer or a title there | Handled by their own app or website |
 
 **Settings from a phone (Android TV).** Opening Settings, Phone starts a small server on the TV, for the local network only, until the app is closed. It is protected by the code of the QR shown on screen, but it uses plain http: do this on a network you trust.
+
+**Backup.** The file made in Settings, Backup holds your keys, the addresses of your addons and what you watched. It only goes where you put it.
 
 **Remove everything.** Uninstall the app, with its data. For the AppImage, also delete `~/.local/share/poplaxy` and `~/.cache/poplaxy`.

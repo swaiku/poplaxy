@@ -95,7 +95,8 @@
 
   // Played in the app when an addon gives a direct link, otherwise by YouTube.
   let trailers = $state.raw<string[]>([])
-  const youtube = $derived(trailer(meta))
+  let given = $state<string>() // by a trailer addon, in the language chosen there
+  const youtube = $derived(given ?? trailer(meta))
   fetchTrailers(preview.type, preview.id).then((found) => (trailers = found))
   function showTrailer() {
     if (trailers.length) push('player', { meta: $state.snapshot(meta), video: { id: '' }, stream: { url: trailers[0] }, trailers })
@@ -105,7 +106,7 @@
   // The sources are asked for as soon as the page opens: "Play" starts without waiting.
   const pending = new Map<string, Promise<StreamResult>>()
   function streams(video: Video) {
-    const request = pending.get(video.id) ?? fetchStreams(meta.type, video.id)
+    const request = pending.get(video.id) ?? fetchStreams(meta.type, video.id, (id) => (given = id))
     pending.set(video.id, request)
     return request
   }
@@ -128,7 +129,7 @@
     if (links.length) return push('sources', { meta, video, request: streams(video) })
     pending.delete(video.id)
     if (skipped) toast(t('{count} source(s) found, but none with a direct link', { count: skipped }))
-    else toast(asked ? t('No source found for this title') : t('No addon provides a video for this title. Add one in the settings.'))
+    else toast(asked ? t('No source found for this title') : t('None of your addons has a video for this title.'))
   }
 
   // The episode becomes the one "Play" starts, and the selection goes there.

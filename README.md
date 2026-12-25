@@ -53,7 +53,7 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 - **Skips and next episodes.** Intros, recaps and credits, then the next episode counts down.
 - **Profiles.** Each person has their own progress, lists and languages, and guests leave no trace.
 - **Anime.** Its own tab, with the watch order and the date of the next episode.
-- **Set up from a phone.** Scan a code on the TV, and type on a real keyboard.
+- **Set up from a phone.** Scan a code on the TV, and type on a real keyboard. Save everything to a file from there too.
 - **No account, no ads, no tracking.** What you watch stays on your device. [See what is sent to whom](PRIVACY.md).
 - **English and French.**
 
@@ -79,7 +79,7 @@ flowchart LR
 | **Quality** | The best your screen can show, or the maximum you choose |
 | **Addon** | Those you trust most first |
 
-You decide which of the three matters most. Poor recordings always come last, the file of the right episode goes before a whole season, and a series keeps the same source from one episode to the next when it can. The full list is one press away. [The details](docs/architecture.md#choosing-a-source).
+You decide which of the three matters most. The file of the right episode goes before a whole season, and a series keeps the same source from one episode to the next when it can. The full list is one press away. [The details](docs/architecture.md#choosing-a-source).
 
 ## Install
 
@@ -158,13 +158,11 @@ No dates, and the order may change. Vote with 👍 on the [issues](https://githu
 
 **More to watch**
 
-- [ ] Live TV and video on demand from your own IPTV subscription: M3U and Xtream Codes, TV guide (XMLTV), favorites, catch-up
 - [ ] Your own library, from Jellyfin or a local folder
 
 **More comfort**
 
 - [ ] Progress and lists synced with Trakt, Simkl or AniList
-- [ ] Back up the settings and move them to another device
 - [ ] Tell when a followed series has a new episode
 - [ ] Picture in picture, and casting to another screen
 - [ ] More languages

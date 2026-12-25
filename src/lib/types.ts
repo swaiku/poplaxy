@@ -67,6 +67,8 @@ export interface Meta {
   description?: string
   releaseInfo?: string | number
   released?: string
+  /** First day in cinemas, and at home if it is known. */
+  cinema?: { from: string; until?: string }
   runtime?: string
   status?: string
   country?: string
@@ -90,6 +92,8 @@ export interface Meta {
 
 export interface Stream {
   url?: string
+  /** Video on YouTube, instead of an address. */
+  ytId?: string
   name?: string
   title?: string
   description?: string

@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    Archive,
     AudioLines,
     Captions,
     ChevronLeft,
@@ -19,6 +20,7 @@
   import About from '$lib/components/settings/About.svelte'
   import Addons from '$lib/components/settings/Addons.svelte'
   import Audio from '$lib/components/settings/Audio.svelte'
+  import Backup from '$lib/components/settings/Backup.svelte'
   import Cards from '$lib/components/settings/Cards.svelte'
   import Catalogs from '$lib/components/settings/Catalogs.svelte'
   import Integrations from '$lib/components/settings/Integrations.svelte'
@@ -46,6 +48,7 @@
     { id: 'profiles', label: t('Profiles'), icon: Users, content: Profiles },
   ]
   if (platform.phoneSetup) sections.push({ id: 'phone', label: t('Phone'), icon: Smartphone, content: Phone })
+  if (platform.files) sections.push({ id: 'backup', label: t('Backup'), icon: Archive, content: Backup })
   sections.push({ id: 'about', label: t('About'), icon: Info, content: About })
   let section = $state(sessionStorage.getItem('settings') ?? 'addons')
   sessionStorage.removeItem('settings')

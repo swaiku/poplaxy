@@ -34,7 +34,7 @@
       id: 'addons',
       title: t('Your addons'),
       text: t(
-        'WatchHub opens a title on Netflix, Prime Video and others. Subtitles, trailers and Free movies are included but off: turn on the ones you want. To watch here, add an addon that gives sources.',
+        'WatchHub opens a title on Netflix, Prime Video and others. Subtitles and Free movies are included but off: turn on the ones you want. You can also add your own addons, for videos you have the right to watch.',
       ),
     },
     {

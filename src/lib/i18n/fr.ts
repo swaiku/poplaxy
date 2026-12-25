@@ -105,8 +105,8 @@ export const fr: Record<string, string> = {
   'Poplaxy picks the source, the audio and the subtitles from this.':
     "Poplaxy choisit la source, l'audio et les sous-titres d'après ces réglages.",
   'Your addons': 'Tes extensions',
-  'WatchHub opens a title on Netflix, Prime Video and others. Subtitles, trailers and Free movies are included but off: turn on the ones you want. To watch here, add an addon that gives sources.':
-    'WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Les sous-titres, les bandes-annonces et Free movies sont inclus mais éteints : active ceux que tu veux. Pour regarder ici, ajoute une extension qui donne des sources.',
+  'WatchHub opens a title on Netflix, Prime Video and others. Subtitles and Free movies are included but off: turn on the ones you want. You can also add your own addons, for videos you have the right to watch.':
+    'WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Les sous-titres et Free movies sont inclus mais éteints : active ceux que tu veux. Tu peux aussi ajouter tes propres extensions, pour des vidéos que tu as le droit de regarder.',
   'To go further': 'Pour aller plus loin',
   'Your profile': 'Ton profil',
   'Give it a name and a picture, and add one for each person who watches here. Guests always have theirs.':
@@ -182,8 +182,7 @@ export const fr: Record<string, string> = {
   'No source found for this title': 'Aucune source trouvée pour ce titre',
   'No source available for this title right now': 'Aucune source disponible pour ce titre en ce moment',
   'No video addon for this title': 'Aucune extension de vidéo pour ce titre',
-  'No addon provides a video for this title. Add one in the settings.':
-    'Aucune extension ne fournit de vidéo pour ce titre. Ajoutes-en une dans les paramètres.',
+  'None of your addons has a video for this title.': "Aucune de tes extensions n'a de vidéo pour ce titre.",
   '{count} source(s) found, but none with a direct link': '{count} source(s) trouvée(s), mais aucune en lien direct',
   '{count} playable source(s)': '{count} source(s) lisible(s)',
   ', {count} left out (no direct link)': ', {count} ignorée(s) car sans lien direct',
@@ -237,6 +236,7 @@ export const fr: Record<string, string> = {
   'Picture format': "Format de l'image",
   Original: 'Original',
   'Fill the screen': "Remplir l'écran",
+  'Correct the proportions': 'Corriger les proportions',
   Stretch: 'Étirer',
   'Cinema 2.39:1': 'Cinéma 2.39:1',
   'Full screen (F)': 'Plein écran (F)',
@@ -264,8 +264,8 @@ export const fr: Record<string, string> = {
     'Pour modifier ses réglages, passe par ton téléphone : rubrique Téléphone, à gauche.',
   'Once you are done, copy the installation address the page gives you and paste it here.':
     "Une fois tes choix faits, copie l'adresse d'installation que la page te donne et colle-la ici.",
-  'Paste the address of a Stremio addon. It sees the titles you open: only install the ones you trust.':
-    "Colle l'adresse d'une extension compatible Stremio. Elle voit les titres que tu ouvres : n'installe que celles en qui tu as confiance.",
+  'Paste the address of a Stremio addon. It sees the titles you open: only install the ones you trust, for videos you have the right to watch.':
+    "Colle l'adresse d'une extension compatible Stremio. Elle voit les titres que tu ouvres : n'installe que celles en qui tu as confiance, pour des vidéos que tu as le droit de regarder.",
   'No addon can be reached. Check the connection.': 'Aucune extension joignable. Vérifie la connexion.',
   'The address must start with https:// and end with /manifest.json': "L'adresse doit commencer par https:// et finir par /manifest.json",
   'This addon is already installed': 'Cette extension est déjà installée',
@@ -410,13 +410,32 @@ export const fr: Record<string, string> = {
   'Navigation sounds': 'Sons de navigation',
   'Never during playback.': 'Jamais pendant la lecture.',
 
+  // Settings: backup
+  Backup: 'Sauvegarde',
+  'Addons, settings, profiles, lists and progress in one file, to keep them safe or move them to another device.':
+    'Extensions, paramètres, profils, listes et progression dans un seul fichier, pour les garder en sécurité ou les passer sur un autre appareil.',
+  'Save to a file': 'Enregistrer dans un fichier',
+  'Restore a file': 'Restaurer un fichier',
+  'The file holds your keys and the private addresses of your addons: do not share it.':
+    'Le fichier contient tes clés et les adresses privées de tes extensions : ne le partage pas.',
+  'The TV does not answer.': 'La TV ne répond pas.',
+  'This file is not a backup of Poplaxy.': "Ce fichier n'est pas une sauvegarde de Poplaxy.",
+  'Replace all the settings, profiles, lists and progress with those of this file?':
+    'Remplacer tous les paramètres, profils, listes et progressions par ceux de ce fichier ?',
+  'Restored. Poplaxy restarts with this data.': 'Restauré. Poplaxy redémarre avec ces données.',
+  'The backup could not be restored. Nothing was changed.': "La sauvegarde n'a pas pu être restaurée. Rien n'a été modifié.",
+  'This is also where your data can be saved to a file, or restored.':
+    "C'est aussi là que tes données peuvent être enregistrées dans un fichier, ou restaurées.",
+
   // Settings: posters
   Posters: 'Affiches',
   'Shown on the posters': 'Infos à afficher',
   Rank: 'Classement',
   'On the first 10 titles of the popular catalogs.': 'Sur les 10 premiers titres des catalogues populaires.',
-  'New and coming soon': 'Nouveautés et sorties à venir',
-  'Released less than 45 days ago, or not yet.': 'Sorti depuis moins de 45 jours, ou pas encore.',
+  'New, in cinemas, coming soon': 'Nouveau, au cinéma, bientôt',
+  'In cinemas: not yet available at home, known with a TMDB key.':
+    'Au cinéma : pas encore disponible à la maison, connu avec une clé TMDB.',
+  'In cinemas': 'Au cinéma',
   'IMDb rating': 'Note IMDb',
   'When the catalog knows it.': 'Quand le catalogue la connaît.',
   Genre: 'Genre',
@@ -517,7 +536,6 @@ export const fr: Record<string, string> = {
     "Poplaxy n'est affilié à aucun d'eux. Il utilise TMDB et ses API, mais n'est ni soutenu, ni certifié, ni approuvé par TMDB.",
   'Addons of Stremio: titles, streaming platforms, subtitles': 'Extensions de Stremio : titres, plateformes de streaming, sous-titres',
   'Addon: anime, from Kitsu': 'Extension : les animés, depuis Kitsu',
-  'Addon: trailers': 'Extension : les bandes-annonces',
   'Titles, actors and sagas, with your key': 'Titres, acteurs et sagas, avec ta clé',
   'Ratings and lists, with your key': 'Notes et listes, avec ta clé',
   'Anime, characters and watch order': 'Animés, personnages et ordre de visionnage',

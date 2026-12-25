@@ -62,13 +62,15 @@
   const genres = $derived(meta.genres ?? meta.genre) // maybe translated, unlike those of the details
   const info = $derived(cardInfo({ ...meta, ...details, genres: genres ?? details?.genres ?? details?.genre }, app.prefs.card, rank))
   const badge = $derived(
-    info.rank
-      ? t('No. {rank}', { rank: info.rank })
-      : info.release === 'new'
-        ? t('Just released')
-        : info.release === 'soon'
-          ? t('Coming soon')
-          : '',
+    info.release === 'cinema'
+      ? t('In cinemas')
+      : info.rank
+        ? t('No. {rank}', { rank: info.rank })
+        : info.release === 'new'
+          ? t('Just released')
+          : info.release === 'soon'
+            ? t('Coming soon')
+            : '',
   )
   const bare = $derived(
     (!meta.imdbRating && app.prefs.card.includes('rating')) || (!genres && app.prefs.card.some((x) => x === 'genre' || x === 'runtime')),
@@ -124,7 +126,7 @@
   {#if !(wide && opened && !background)}
     <span class="absolute inset-y-0 left-1/2 w-36 -translate-x-1/2 text-xs font-semibold text-white">
       {#if badge}<span
-          class="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-lg px-2.5 py-1 whitespace-nowrap {info.rank
+          class="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-lg px-2.5 py-1 whitespace-nowrap {info.rank && info.release !== 'cinema'
             ? 'bg-black/85'
             : 'bg-accent text-accent-content'}">{badge}</span
         >{/if}
@@ -160,7 +162,10 @@
             onerror={() => (noLogo = true)}
           />{:else}<span class="truncate">{meta.name}</span>{/if}
         <span class="flex shrink-0 flex-col items-end gap-1 font-normal text-white/70"
-          >{#if meta.imdbRating}<Score name="IMDb" value={meta.imdbRating} />{/if}{years(meta)}</span
+          >{#if info.release === 'cinema'}<span class="font-semibold text-accent">{t('In cinemas')}</span>{/if}{#if meta.imdbRating}<Score
+              name="IMDb"
+              value={meta.imdbRating}
+            />{/if}{years(meta)}</span
         >
       </span>
       {#if gauge}

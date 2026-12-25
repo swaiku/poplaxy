@@ -2,16 +2,24 @@
 import type { CardInfo, Meta } from '$lib/types'
 import { years } from './protocol'
 
-const NEW = 45 * 24 * 3600 * 1000 // ms after the release
+const DAY = 24 * 3600 * 1000 // ms
+const NEW = 45 * DAY // after the release
+const LONGEST_RUN = 120 * DAY // in cinemas, when nobody knows the date at home
 
 const RANKED = 10
 export const rankAt = (i: number, ranked?: boolean) => (ranked && i < RANKED ? i + 1 : undefined)
+
+/** Only in cinemas for now: there is nothing to watch at home yet. */
+function inCinemas({ cinema }: Meta, now: number) {
+  const from = Date.parse(cinema?.from ?? '')
+  return now >= from && now < (Date.parse(cinema?.until ?? '') || from + LONGEST_RUN)
+}
 
 /** `rank`: place in a popularity list. */
 export function cardInfo(meta: Meta, wanted: CardInfo[], rank?: number, now = Date.now()) {
   const has = (info: CardInfo) => wanted.includes(info)
   const age = now - Date.parse(meta.released ?? '') // NaN when unknown: neither soon nor new
-  const release = age < 0 ? 'soon' : age < NEW ? 'new' : undefined
+  const release = inCinemas(meta, now) ? 'cinema' : age < 0 ? 'soon' : age < NEW ? 'new' : undefined
   return {
     rank: has('rank') ? rank : undefined,
     release: has('release') ? release : undefined,

@@ -17,6 +17,9 @@ export function askTv(code: string, command: unknown[], onanswer: (state?: objec
   })
 }
 
+/** Runs one command and gives its own answer; nothing when the TV does not answer. */
+export const callTv = <T>(code: string, command: unknown[]) => post(code, command) as Promise<T | undefined>
+
 async function post(code: string, command: unknown[]): Promise<object | undefined> {
   try {
     const r = await fetch('./settings', {

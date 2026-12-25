@@ -137,5 +137,8 @@
   <button id="addon-add" class="btn btn-lg" disabled={busy || !url.trim()}>{t('Install')}</button>
 </form>
 <p class="text-sm text-white/60" role="status">
-  {message || t('Paste the address of a Stremio addon. It sees the titles you open: only install the ones you trust.')}
+  {message ||
+    t(
+      'Paste the address of a Stremio addon. It sees the titles you open: only install the ones you trust, for videos you have the right to watch.',
+    )}
 </p>
