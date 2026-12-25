@@ -1,7 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Poplaxy
+GenericName=Movie and series player
+GenericName[fr]=Lecteur de films et de séries
 Comment=Find a movie, then watch it where it is
+Comment[fr]=Trouvez un film, regardez-le là où il est
+Keywords=movie;film;series;show;anime;video;player;streaming;tv;
+Keywords[fr]=film;série;anime;vidéo;lecteur;streaming;télé;
 Exec=poplaxy
 Icon=ch.jrmy.poplaxy
 Categories=AudioVideo;Video;Player;
