@@ -1,5 +1,6 @@
 /// <reference types="svelte" />
 /// <reference types="vite/client" />
+import type { Activity } from '$lib/player/presence'
 import type { Commands, PlayerState } from '$lib/types'
 
 type Send = <C extends keyof Commands>(command: C, value: Commands[C]) => void
@@ -19,6 +20,7 @@ declare global {
       window(action: 'drag' | 'titlebar' | 'fullscreen' | 'idle' | 'awake'): void
       trailer(id: string): void
       open(url: string): void
+      discord(activity: Activity | null): void
     }
     /** Called by the native engines with pieces of player state. */
     __player(patch: Partial<PlayerState>): void

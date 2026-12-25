@@ -1,4 +1,5 @@
 // The only file that knows which app the interface runs in: the rest of the code asks what the platform can do.
+import type { Activity } from './player/presence'
 import type { Commands, Stream } from './types'
 
 /** Code of the TV when this page was opened on a phone from its QR code. The page then only edits the TV's settings. */
@@ -29,6 +30,8 @@ export const platform = {
   phoneSetup: !!android,
   /** The page can save a file and open one. */
   files: !android && !linux,
+  /** The app can tell the Discord of this computer what is being watched. */
+  discord: !!linux,
   /** The page draws the title bar, and the top right corner holds the window buttons. */
   titleBar: !!linux,
 }
@@ -73,6 +76,9 @@ export function openPlatform({ externalUrl = '', androidTvUrl }: Stream) {
   if (android) android.open(androidTvUrl ?? externalUrl, externalUrl)
   else if (!openLink(externalUrl)) window.open(externalUrl, '_blank', 'noopener')
 }
+
+/** Shows an activity on the Discord profile, or none. */
+export const showOnDiscord = (activity: Activity | null) => linux?.discord(activity)
 
 /** Lets phones in and gives the address to open; empty without a local network. */
 export const phoneAddress = () => android?.phone() ?? ''

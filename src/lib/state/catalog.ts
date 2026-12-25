@@ -19,7 +19,7 @@ import type {
   Video,
 } from '$lib/types'
 import { getJson, isHttp } from '$lib/utils/http'
-import { extraNames, isAnimeId, pressRatings, requiredExtras, resourceUrl, supports, trailerLinks } from '$lib/utils/protocol'
+import { extraNames, imdbId, isAnimeId, pressRatings, requiredExtras, resourceUrl, supports, trailerLinks } from '$lib/utils/protocol'
 import { addRecent, mergeResults, plain, realFirst } from '$lib/utils/search'
 import { active } from './addons.svelte'
 import { ANILIST, animeCatalogs, animeGenres, animeSearch, fetchAnimeInfo, fetchAnimeList, fetchPlatforms } from './anilist'
@@ -208,8 +208,6 @@ export async function fetchMeta(type: string, id: string) {
 /** Without the texts of the whole series on the page of one of its seasons. */
 const ofSeason = (meta: Meta, info: TitleInfo): TitleInfo =>
   isAnimeId(meta.id) ? { ...info, name: undefined, description: undefined, tagline: undefined } : info
-
-const imdbId = (meta: Meta) => (meta.imdb_id ?? meta.id).match(/^tt\d+/)?.[0]
 
 /** What MDBList adds with a key; without one, the ratings Wikidata has. */
 export async function fetchExtras(meta: Meta): Promise<TitleInfo> {

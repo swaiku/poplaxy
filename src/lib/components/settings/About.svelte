@@ -17,6 +17,7 @@
     ['ARM', t('Matches the ids of the anime services'), 'https://arm.haglund.dev'],
     ['Wikidata', t('Rotten Tomatoes and Metacritic scores'), 'https://www.wikidata.org'],
     ['TheIntroDB', t('Times of the intros and credits'), 'https://theintrodb.org'],
+    ['Discord', t('Shows what you are watching, on Linux, when you turn it on'), 'https://discord.com'],
   ]
   const ARTWORK = [
     ['Sintel', t('Pictures of the subtitle preview, © Blender Foundation'), 'CC BY 3.0', 'https://durian.blender.org'],
