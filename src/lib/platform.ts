@@ -27,6 +27,8 @@ export const platform = {
   nativePlayer: !!(android ?? linux),
   /** The settings can be edited from a phone, and web pages cannot be opened here. */
   phoneSetup: !!android,
+  /** The page can save a file and open one. */
+  files: !android && !linux,
   /** The page draws the title bar, and the top right corner holds the window buttons. */
   titleBar: !!linux,
 }

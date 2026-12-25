@@ -21,4 +21,6 @@ To show and play something, the app contacts the services below. Like any websit
 
 **Settings from a phone (Android TV).** Opening Settings, Phone starts a small server on the TV, for the local network only, until the app is closed. It is protected by the code of the QR shown on screen, but it uses plain http: do this on a network you trust.
 
+**Backup.** The file made in Settings, Backup holds your keys, the addresses of your addons and what you watched. It only goes where you put it.
+
 **Remove everything.** Uninstall the app, with its data. For the AppImage, also delete `~/.local/share/poplaxy` and `~/.cache/poplaxy`.

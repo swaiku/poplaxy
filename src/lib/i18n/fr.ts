@@ -410,6 +410,23 @@ export const fr: Record<string, string> = {
   'Navigation sounds': 'Sons de navigation',
   'Never during playback.': 'Jamais pendant la lecture.',
 
+  // Settings: backup
+  Backup: 'Sauvegarde',
+  'Addons, settings, profiles, lists and progress in one file, to keep them safe or move them to another device.':
+    'Extensions, paramètres, profils, listes et progression dans un seul fichier, pour les garder en sécurité ou les passer sur un autre appareil.',
+  'Save to a file': 'Enregistrer dans un fichier',
+  'Restore a file': 'Restaurer un fichier',
+  'The file holds your keys and the private addresses of your addons: do not share it.':
+    'Le fichier contient tes clés et les adresses privées de tes extensions : ne le partage pas.',
+  'The TV does not answer.': 'La TV ne répond pas.',
+  'This file is not a backup of Poplaxy.': "Ce fichier n'est pas une sauvegarde de Poplaxy.",
+  'Replace all the settings, profiles, lists and progress with those of this file?':
+    'Remplacer tous les paramètres, profils, listes et progressions par ceux de ce fichier ?',
+  'Restored. Poplaxy restarts with this data.': 'Restauré. Poplaxy redémarre avec ces données.',
+  'The backup could not be restored. Nothing was changed.': "La sauvegarde n'a pas pu être restaurée. Rien n'a été modifié.",
+  'This is also where your data can be saved to a file, or restored.':
+    "C'est aussi là que tes données peuvent être enregistrées dans un fichier, ou restaurées.",
+
   // Settings: posters
   Posters: 'Affiches',
   'Shown on the posters': 'Infos à afficher',

@@ -13,6 +13,7 @@
     <h2 class="text-lg font-bold">{t('Set up from a phone')}</h2>
     <p class="text-sm text-white/60">
       {t('Scan this code with a phone on the same Wi-Fi. It gives access to the settings until Poplaxy is closed.')}
+      {t('This is also where your data can be saved to a file, or restored.')}
     </p>
   </div>
   {#if address}
