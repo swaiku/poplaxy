@@ -2,7 +2,7 @@
 import { platform } from '$lib/platform'
 import { t } from '$lib/i18n'
 import { fromTheIntroDB } from '$lib/player/segments'
-import { isFilmed, isLink, isWebReady, rank } from '$lib/player/streams'
+import { isFilmed, isLink, isWebReady, rank, trailerId } from '$lib/player/streams'
 import type {
   AnimeInfo,
   Catalog,
@@ -281,10 +281,14 @@ function askAll<R, T>(resource: string, type: string, id: string, read: (answer:
 /** Trailers that play inside the app, best first. */
 export const fetchTrailers = (type: string, id: string) => askAll('meta', type, id, (r: { meta?: Meta }) => trailerLinks(r.meta)).answers
 
-export async function fetchStreams(type: string, id: string): Promise<StreamResult> {
-  const { asked, answers } = askAll('stream', type, id, (r: { streams?: Stream[] }, addon) =>
-    (r.streams ?? []).map((s) => ({ ...s, addon })),
-  )
+/** `ontrailer`: gets the YouTube id of a trailer as soon as an addon gives one, without waiting for the others. */
+export async function fetchStreams(type: string, id: string, ontrailer?: (youtube: string) => void): Promise<StreamResult> {
+  const { asked, answers } = askAll('stream', type, id, (r: { streams?: Stream[] }, addon) => {
+    const given = (r.streams ?? []).map((s) => ({ ...s, addon }))
+    const trailer = given.map(trailerId).find(Boolean)
+    if (trailer) ontrailer?.(trailer)
+    return given.filter((s) => !trailerId(s))
+  })
   // WatchHub only knows the ids of IMDb: AniList takes over for the others, as long as these links are wanted.
   const elsewhere = isAnimeId(id) && active().some((a) => a.base === WATCHHUB) ? fetchPlatforms(id).catch(() => []) : []
   const all = [...(await answers), ...(await elsewhere)].filter((s) => !isFilmed(s))

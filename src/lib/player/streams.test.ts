@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Stream } from '$lib/types'
-import { describe, isFilmed, isLink, isWebReady, pick, rank, remember, voices, type Preferences } from './streams'
+import { describe, isFilmed, isLink, isWebReady, pick, rank, remember, trailerId, voices, type Preferences } from './streams'
 
 const sort = (list: Stream[], options: Partial<Preferences>) =>
   rank(list, {
@@ -219,4 +219,17 @@ test('rank: version, order of the criteria and of the addons', () => {
   assert.deepEqual(sort(list, { ...mine, version: 'any' }), ['1080p sub', '720p dub', '480p dual', '1080p multisub', '4K'])
   assert.equal(sort(list, { ...mine, criteria: ['quality', 'language', 'addon'] })[0], '4K')
   assert.equal(sort(list, { criteria: ['addon', 'quality', 'language'], addons: ['B'] })[0], '720p dub')
+})
+
+test('trailers: known by their group or their name, never the other videos of YouTube', () => {
+  const id = 'U2Qp5pL3ovA'
+  const group = { behaviorHints: { bingeGroup: 'trailer' } }
+  assert.equal(trailerId({ ...group, ytId: id }), id)
+  assert.equal(trailerId({ name: '🎬▶️ Trailer', ytId: id }), id)
+  assert.equal(trailerId({ ...group, externalUrl: `https://www.youtube.com/watch?v=${id}` }), id)
+  assert.equal(trailerId({ ...group, externalUrl: `intent://www.youtube.com/watch?v=${id}#Intent;scheme=https;end` }), id)
+  assert.equal(trailerId({ name: 'Free movie', ytId: id }), undefined)
+  assert.equal(trailerId({ ...group, ytId: 'x"&y' }), undefined)
+  assert.equal(trailerId({ ...group, externalUrl: `https://example.com/?v=${id}` }), undefined)
+  assert.equal(trailerId({ name: 'Trailer Park 1080p', url: 'https://x/a.mkv' }), undefined)
 })

@@ -90,6 +90,8 @@ export interface Meta {
 
 export interface Stream {
   url?: string
+  /** Video on YouTube, instead of an address. */
+  ytId?: string
   name?: string
   title?: string
   description?: string

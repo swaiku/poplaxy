@@ -19,6 +19,14 @@ const text = (s: Stream) => [s.name, s.title, s.description, s.behaviorHints?.fi
 /** Filmed in a cinema, from what its name says: never offered. */
 export const isFilmed = (s: Stream) => FILMED.test(text(s)) || FILMED_TAG.test(text(s))
 
+const YOUTUBE_ID = /^[\w-]{11}$/
+/** YouTube id of a trailer that an addon lists among its sources. The other YouTube videos may be the movie itself. */
+export function trailerId(s: Stream) {
+  if (s.behaviorHints?.bingeGroup !== 'trailer' && !/\btrailer\b/i.test(s.name ?? '')) return
+  const id = s.ytId ?? s.externalUrl?.match(/\byoutube\.com\/watch\?v=([\w-]{11})(?![\w-])/)?.[1]
+  return id && YOUTUBE_ID.test(id) ? id : undefined
+}
+
 // Only direct links can be played: no external page, no other kind of source.
 export const isPlayable = (s: Stream) => isHttp(s.url)
 
