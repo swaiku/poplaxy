@@ -4,6 +4,16 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 
 ## v0.4.0 (2026-12-26)
 
+Poplaxy now has a radio, and fits better into the Linux desktop.
+
+**Radio.** Listen to stations from all over the world, found by name, country, language or genre, and keep your favorites. The sound goes on while you browse, with a sleep timer and a screen saver. It is off by default: turn it on in Settings, Interface, Menu.
+
+**Linux.** Control playback with the media keys, from the panel of your desktop or its lock screen. If you want, Discord can show what you are watching or listening to: this is off by default.
+
+**Playback.** The button to skip the intro always shows when the file marks it. For the other files, Poplaxy asks TheIntroDB, which receives the title you are watching: this is now on unless you had already changed your settings, and can be turned off in Settings, Player. On Android TV, movies have black around them, and TVs that could not crop the picture can now fill the screen.
+
+**Updates.** Poplaxy now tells you when a new version is out, and what it brings. If you installed the Flatpak of version 0.3.0, replace it by hand with this one, just once: the next versions will come with your other updates. On Linux, you can also install Poplaxy with Homebrew.
+
 ### ✨ Features
 
 - Show what you are doing on Discord, on Linux (#4) ([7d48e85](https://github.com/swaiku/poplaxy/commit/7d48e850a3ee943f64818ffbbe497f487f18de2f))
