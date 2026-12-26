@@ -1,13 +1,15 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
   import { platform } from '$lib/platform'
-  import { app, setPref } from '$lib/state/app.svelte'
+  import { setPref } from '$lib/state/app.svelte'
   import * as mdblist from '$lib/state/mdblist'
   import * as tmdb from '$lib/state/tmdb'
   import logo from '../../../assets/tmdb.svg'
-  import Group from './Group.svelte'
+  import Discord from './Discord.svelte'
   import Integration from './Integration.svelte'
-  import Toggle from './Toggle.svelte'
+
+  /** In the welcome guide, Discord has its own step. */
+  let { welcome = false }: { welcome?: boolean } = $props()
 </script>
 
 <Integration
@@ -37,14 +39,4 @@
 >
   {t('Ratings and lists via MDBList (mdblist.com).')}
 </Integration>
-{#if platform.discord}
-  <Group title="Discord">
-    <Toggle
-      id="discord-toggle"
-      on={!!app.prefs.discord}
-      label={t('Show what I am doing on Discord')}
-      hint={t('Your contacts see the title, the episode and the progress, or that you are looking for a movie. Never for a guest.')}
-      onclick={() => setPref('discord', !app.prefs.discord)}
-    />
-  </Group>
-{/if}
+{#if platform.discord && !welcome}<Discord />{/if}
