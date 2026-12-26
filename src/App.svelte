@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
   import type { PageName } from '$lib/types'
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import type { Component } from 'svelte'
   import { fly } from 'svelte/transition'
   import { ArrowLeft } from '@lucide/svelte'
@@ -10,6 +10,7 @@
   import { tellDiscordBrowsing } from '$lib/player/discord.svelte'
   import { app, tell, toast } from '$lib/state/app.svelte'
   import { back } from '$lib/state/navigation'
+  import { checkUpdate } from '$lib/state/update.svelte'
   import { startRemote, focus, focusFirst } from '$lib/utils/remote'
   import Chrome from '$lib/components/Chrome.svelte'
   import Intro, { wanted } from '$lib/components/Intro.svelte'
@@ -50,6 +51,11 @@
   }
 
   tellDiscordBrowsing()
+
+  // After the opening, which would hide the message.
+  $effect(() => {
+    if (!phone && !intro) untrack(checkUpdate)
+  })
 
   // Before painting: the menu changes side without a jump.
   $effect.pre(() => void document.documentElement.classList.toggle('side', !phone && app.prefs.menu === 'side'))
@@ -113,7 +119,7 @@
 <Chrome />
 {#if intro}<Intro onshown={() => (veiled = false)} onend={() => (intro = veiled = false)} />{/if}
 {#if app.toast}
-  <div class="toast toast-center z-50" role="alert" transition:fly={{ y: 40, duration: 250 }}>
-    <div class="alert alert-error">{app.toast}</div>
+  <div class="toast toast-center z-50" role={app.toastKind === 'error' ? 'alert' : 'status'} transition:fly={{ y: 40, duration: 250 }}>
+    <div class="alert {app.toastKind === 'error' ? 'alert-error' : 'alert-info'}">{app.toast}</div>
   </div>
 {/if}

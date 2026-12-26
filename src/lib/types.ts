@@ -231,6 +231,8 @@ export interface Prefs {
   surround: boolean
   /** Hardware decoding. */
   hwdec: boolean
+  /** Asks GitHub for the latest version at startup. */
+  updates: boolean
   /** Shows what is being watched on Discord. */
   discord?: boolean
   menu?: 'top' | 'side'

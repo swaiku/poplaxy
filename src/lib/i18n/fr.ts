@@ -540,6 +540,12 @@ export const fr: Record<string, string> = {
   'Version {version}': 'Version {version}',
   'Free software under the GPL-3.0-or-later license, without any warranty. It comes without any content.':
     'Logiciel libre sous licence GPL-3.0-or-later, sans aucune garantie. Il est fourni sans aucun contenu.',
+  Updates: 'Mises à jour',
+  'Version {version} is available': 'La version {version} est disponible',
+  'Version {version} is available: see Settings, About.': 'La version {version} est disponible : voir Paramètres, À propos.',
+  'Tell when a new version is out': 'Prévenir quand une nouvelle version est sortie',
+  'Asks GitHub at startup. Poplaxy installs nothing by itself.': "Demande à GitHub au démarrage. Poplaxy n'installe rien tout seul.",
+  'Tells when a new version is out': 'Prévient quand une nouvelle version est sortie',
   'Source code': 'Code source',
   Services: 'Services',
   'Poplaxy is not affiliated with any of them. It uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.':
