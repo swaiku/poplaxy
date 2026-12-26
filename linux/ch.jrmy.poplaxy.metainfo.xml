@@ -68,6 +68,9 @@
   <releases>
     <release version="0.4.1" date="2026-12-26">
       <description>
+        <p>Two fixes for Android TV.</p>
+        <p>Fill the screen now works on Vestel TVs whose video chip cannot crop, and keeps the HDR of most movies. The black bars that are part of the picture are cut too, and the size no longer changes during the movie. "Original" still shows everything.</p>
+        <p>Backups restored from a phone show up right away, without closing the app.</p>
         <p>Fixes</p>
         <ul>
           <li>Fill the screen on Vestel TVs, and keep HDR while doing it</li>
