@@ -98,3 +98,25 @@ jobs:
       name: github-pages
     steps:
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The recipe of `brew install`, in its own repository: Homebrew only finds it there.
+  homebrew:
+    name: Homebrew
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: swaiku/homebrew-tap
+          ssh-key: ${{ secrets.HOMEBREW_TAP_KEY }}
+      - name: Update the version and the sum
+        run: |
+          sum=$(curl -fsSL "https://github.com/swaiku/poplaxy/releases/download/$TAG/SHA256SUMS" | awk '$2 == "Poplaxy-x86_64.AppImage" { print $1 }')
+          [ -n "$sum" ]
+          sed -i -e "s/^  version .*/  version \"${TAG#v}\"/" -e "s/^  sha256 .*/  sha256 \"$sum\"/" Casks/poplaxy.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || { git commit -am "Poplaxy ${TAG#v}" && git push; }

@@ -3,7 +3,7 @@
 1. On GitHub, **Actions → Prepare release → Run workflow**, and pick `patch`, `minor` or `major`.
 2. It opens a `🔖 Release vX.Y.Z` pull request to `main`, with the version and the changelog. **Close it and reopen it**: GitHub does not start the checks of a pull request opened by a workflow, and yours build every package. Edit `CHANGELOG.md` on that branch if a line needs it: its section becomes the notes of the release. Software centers show the notes of `linux/ch.jrmy.poplaxy.metainfo.xml`, made from the same section: edit them too.
 3. Try the packages, attached to the CI run. The APK is only signed with the release key in step 4.
-4. Merge it, **with a merge commit**. The packages are built again, signed, then published together with the tag. If one fails, nothing is published: fix it and run the workflow again. The Flatpak repository goes online last, on GitHub Pages: if only that job fails, run it again alone.
+4. Merge it, **with a merge commit**. The packages are built again, signed, then published together with the tag. If one fails, nothing is published: fix it and run the workflow again. The Flatpak repository goes online last, on GitHub Pages: if only that job fails, or the Homebrew one, run it again alone.
 5. `main` is merged back into `develop` by a pull request that merges itself.
 
 The version is only written in `package.json`. Android, the Flatpak and the About screen read it from there.
@@ -36,6 +36,17 @@ gh api -X POST repos/swaiku/poplaxy/environments/github-pages/deployment-branch-
 ```
 
 The AppImage needs no key: it holds the address of the latest release, where its `.zsync` file tells what changed.
+
+### Homebrew
+
+`brew install` reads its recipe in [swaiku/homebrew-tap](https://github.com/swaiku/homebrew-tap). A release updates it with a key that can only write there.
+
+```sh
+ssh-keygen -t ed25519 -N '' -C poplaxy-release -f homebrew-tap
+gh repo deploy-key add homebrew-tap.pub -R swaiku/homebrew-tap --allow-write --title poplaxy-release
+gh secret set HOMEBREW_TAP_KEY < homebrew-tap
+rm homebrew-tap homebrew-tap.pub # if it is lost, make another one
+```
 
 ### Settings of the repository
 
