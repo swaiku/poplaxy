@@ -5,7 +5,7 @@ import { handle } from './web'
 
 // The same contract for the three engines: mpv (linux/src), Media3 (NativePlayer.kt) and the browser (web.ts).
 // The interface sends commands, the engine sends back pieces of state.
-const EMPTY: PlayerState = { pos: 0, dur: 0, paused: false, buffering: true, tracks: [], chapters: [], ended: false, error: '' }
+const EMPTY: PlayerState = { pos: 0, dur: 0, paused: false, buffering: true, tracks: [], chapters: [], song: '', ended: false, error: '' }
 
 export const player: PlayerState = $state({ ...EMPTY })
 

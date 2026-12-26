@@ -25,7 +25,7 @@
 Search a title, then open it on the streaming platform that has it, or play it right in the app. Poplaxy is made for a remote and a couch first, and feels at home on a desktop.
 
 > [!IMPORTANT]
-> Poplaxy comes without any content, and does not host, provide or index any. What can be played depends on the addons you install yourself: only use sources you have the right to watch.
+> Poplaxy comes without any content, and does not host, provide or index any. What can be played depends on the addons you install yourself: only use sources you have the right to watch. The optional radio stations are listed by Radio Browser, not by Poplaxy, and played straight from the servers of each station.
 
 ## Why Poplaxy
 
@@ -55,6 +55,7 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 - **Anime.** Its own tab, with the watch order and the date of the next episode.
 - **Set up from a phone.** Scan a code on the TV, and type on a real keyboard. Save everything to a file from there too.
 - **No account, no ads, no tracking.** What you watch stays on your device. [See what is sent to whom](PRIVACY.md).
+- **Radio, if you want.** Live stations from all over the world, by country, language and genre, with your favorites one press away, and the song being played when the station gives it. They come from the open directory [Radio Browser](https://www.radio-browser.info). Off by default: turn it on in the welcome guide, or in Settings, Interface.
 - **On your Discord profile, if you want.** On Linux, your contacts see what you are watching, or that you cannot choose. Off by default.
 - **Part of your desktop.** On Linux, the media keys, the panel and the lock screen control playback.
 - **English and French.**

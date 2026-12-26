@@ -22,6 +22,7 @@
     ['Wikidata', t('Rotten Tomatoes and Metacritic scores'), 'https://www.wikidata.org'],
     ['TheIntroDB', t('Times of the intros and credits'), 'https://theintrodb.org'],
     ['GitHub', t('Tells when a new version is out'), 'https://github.com'],
+    ['Radio Browser', t('Radio stations, when you turn them on'), 'https://www.radio-browser.info'],
     ['Discord', t('Shows what you are watching, on Linux, when you turn it on'), 'https://discord.com'],
   ]
   const ARTWORK = [

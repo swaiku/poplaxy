@@ -5,7 +5,7 @@ import { DEFAULT_STYLE } from '$lib/player/subtitles'
 import { DATA, freeColor, GUEST, keyOf, splitPrefs } from '$lib/utils/profiles'
 import { load, write } from '$lib/utils/storage'
 import { timer } from '$lib/utils/timer'
-import type { Addon, Meta, PageName, Prefs, Profile, ProgressEntry, StackEntry } from '$lib/types'
+import type { Addon, Meta, PageName, Prefs, Profile, ProgressEntry, StackEntry, Station } from '$lib/types'
 import { DEFAULT_ADDONS, EXTRAS } from './defaults'
 import { askTv } from './tv'
 
@@ -35,6 +35,8 @@ interface AppState {
   /** Titles to watch later, and those that were liked, the last added first. */
   watchlist: Meta[]
   liked: Meta[]
+  /** Favorite radio stations, in the order they were added. */
+  radios: Station[]
   stack: StackEntry[]
   toast: string
   toastKind: 'error' | 'info'
@@ -65,6 +67,7 @@ export function personal(profile: string): Pick<AppState, (typeof DATA)[number] 
     searches: load(keyOf('searches', profile), []),
     watchlist: load(keyOf('watchlist', profile), []),
     liked: load(keyOf('liked', profile), []),
+    radios: load(keyOf('radios', profile), []),
     prefs: { ...DEFAULT_PREFS, ...prefs },
   }
 }

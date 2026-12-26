@@ -4,9 +4,9 @@ import { platform, showOnDiscord } from '$lib/platform'
 import { app } from '$lib/state/app.svelte'
 import { GUEST } from '$lib/utils/profiles'
 import { clock } from '$lib/utils/time'
-import type { Meta, Video } from '$lib/types'
+import type { Meta, Station, Video } from '$lib/types'
 import { player } from './engine.svelte'
-import { browsing, startOf, watching } from './presence'
+import { browsing, listening, startOf, watching } from './presence'
 
 // Without a progress, Discord counts the time by itself: since the app was opened, so that it never starts over.
 const OPENED = Date.now()
@@ -21,9 +21,10 @@ const JOKES = [
 const allowed = () => platform.discord && !!app.prefs.discord && app.profile !== GUEST
 const playing = () => app.stack.at(-1)?.page === 'player'
 
-/** Outside of the player: looking for something to watch. */
+/** Outside of the player: looking for something to watch, unless a radio plays. */
 export function tellDiscordBrowsing() {
-  const now = $derived(!allowed() ? 'nothing' : playing() ? 'playing' : 'browsing')
+  const radio = $derived(app.stack.at(-1)?.page === 'listen') // tellDiscordRadio
+  const now = $derived(!allowed() || radio ? 'nothing' : playing() ? 'playing' : 'browsing')
   $effect(() => {
     if (now === 'nothing') showOnDiscord(null)
     else if (now === 'browsing') showOnDiscord(browsing(t('Looking for a movie'), JOKES[Math.floor(Math.random() * JOKES.length)], OPENED))
@@ -48,5 +49,12 @@ export function tellDiscord(meta: Meta, video: () => Video) {
     if (text === shown) return
     shown = text
     showOnDiscord(next)
+  })
+}
+
+/** On a radio: the song and the station, nothing while it is stopped. `since`: when it started, in ms. */
+export function tellDiscordRadio(station: () => Station, song: () => string, on: () => boolean, since: () => number) {
+  $effect(() => {
+    if (allowed()) showOnDiscord(on() ? listening(station(), song(), since()) : null)
   })
 }

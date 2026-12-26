@@ -45,8 +45,9 @@ scripts/                          release and commit checks
 - **TMDB.** With a key, it adds the actors, the texts and the saga of a title, and its catalogs replace those of Cinemeta, which still gives the episodes, the IMDb ratings and the search.
 - **Anime.** AniList gives the tab, the state, the characters and the watch order. ARM turns its ids into those of IMDb and Kitsu.
 - **Streaming platforms.** WatchHub gives the pages of a title; for an anime without an IMDb id, AniList does.
+- **Radio.** Off by default. Radio Browser gives the stations (`utils/radio.ts`, `state/radio.svelte.ts`), and `pages/Listen.svelte` plays them with the same engines, but stops where a movie would pause: live has no position to go back to.
 - **Discord.** On Linux, `player/presence.ts` writes the activity and `linux/src/discord.rs` hands it to the socket of the Discord app. Off by default.
-- **Media controls.** On Linux, `linux/src/mpris.rs` publishes the video on D-Bus (MPRIS) for the panel, the lock screen and the media keys. It reads the state of mpv, and hands the buttons to the page (`player/desktop.svelte.ts`), which knows the next episode.
+- **Media controls.** On Linux, `linux/src/mpris.rs` publishes the video or the radio on D-Bus (MPRIS) for the panel, the lock screen and the media keys. It reads the state of mpv, and hands the buttons to the page (`player/desktop.svelte.ts`), which knows the next episode.
 - **Settings from a phone.** The TV serves the interface on the local network (`PhoneServer.kt`), protected by the code of the QR. `state/tv.ts` sends the commands, `state/addons.svelte.ts` runs them.
 - **Profiles.** Each person has their own data, under keys that end with `@id`; the first one keeps the plain keys (`utils/profiles.ts`). Nothing is kept for a guest.
 - **Icons.** `linux/icon.png` and the images in `android/app/src/main/res/drawable-nodpi/` are exports of the SVG files in `src/assets/`.

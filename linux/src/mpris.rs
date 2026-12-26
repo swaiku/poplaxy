@@ -11,7 +11,7 @@ const NAME: &str = "org.mpris.MediaPlayer2.ch.jrmy.poplaxy";
 const PATH: &str = "/org/mpris/MediaPlayer2";
 const PLAYER: &str = "org.mpris.MediaPlayer2.Player";
 /// What changes during playback. The position is left out: the desktop counts by itself.
-const CHANGING: [&str; 4] = ["PlaybackStatus", "Metadata", "CanGoNext", "CanSeek"];
+const CHANGING: [&str; 5] = ["PlaybackStatus", "Metadata", "CanGoNext", "CanGoPrevious", "CanSeek"];
 const MICROSECONDS: f64 = 1e6;
 /// Seconds between two positions from which it is a jump, not playback.
 const JUMP: f64 = 1.0;
@@ -55,6 +55,9 @@ struct Playing {
     line: String,
     art: String,
     next: bool,
+    /// A radio: no length nor position, and the page says when it is stopped.
+    live: bool,
+    stopped: bool,
     /// Tells the videos apart: a jump asked for the previous one is ignored.
     track: u32,
     pos: f64,
@@ -95,11 +98,20 @@ impl Playing {
         self.line = text("line");
         self.art = Some(text("art")).filter(|a| a.starts_with("https://")).unwrap_or_default();
         self.next = media["next"] == true;
+        self.live = media["live"].is_string();
+        self.stopped = media["live"] == "stopped";
+        if self.live {
+            (self.pos, self.dur) = (0.0, 0.0);
+        }
         self.track += 1;
     }
 
     /// Takes a piece of player state, and says what the desktop has to know about it.
     fn follow(&mut self, patch: &Value) -> Told {
+        // mpv gives what it has downloaded of a stream as its length, which never stops growing.
+        if self.live && patch.get("paused").is_none() {
+            return Told::Nothing;
+        }
         if let Some(pos) = patch["pos"].as_f64() {
             let jumped = (pos - self.pos).abs() > JUMP;
             self.pos = pos;
@@ -123,14 +135,15 @@ impl Playing {
             "Identity" => "Poplaxy".to_variant(),
             "DesktopEntry" => crate::APP_ID.to_variant(),
             "SupportedUriSchemes" | "SupportedMimeTypes" => Vec::<String>::new().to_variant(),
-            "PlaybackStatus" => if self.paused { "Paused" } else { "Playing" }.to_variant(),
+            "PlaybackStatus" => if self.paused || self.stopped { "Paused" } else { "Playing" }.to_variant(),
             "Rate" | "MinimumRate" | "MaximumRate" => 1.0.to_variant(),
             "Position" => micros(self.pos).to_variant(),
             "Metadata" => self.metadata(),
             "CanGoNext" => self.next.to_variant(),
+            "CanGoPrevious" => (self.live && self.next).to_variant(),
             "CanSeek" => (self.dur > 0.0).to_variant(),
             "CanRaise" | "CanPlay" | "CanPause" | "CanControl" => true.to_variant(),
-            _ => false.to_variant(), // CanQuit, HasTrackList, CanGoPrevious
+            _ => false.to_variant(), // CanQuit, HasTrackList
         }
     }
 
@@ -160,6 +173,7 @@ impl Playing {
             "PlayPause" => ("toggle", 0.0),
             "Stop" => ("stop", 0.0),
             "Next" if self.next => ("next", 0.0),
+            "Previous" if self.live && self.next => ("previous", 0.0),
             "Seek" => ("step", values.get::<(i64,)>()?.0 as f64 / MICROSECONDS),
             "SetPosition" => {
                 let (track, to) = values.get::<(glib::variant::ObjectPath, i64)>()?;
@@ -302,6 +316,21 @@ mod tests {
         assert_eq!(playing.follow(&json!({ "buffering": true })), Told::Nothing);
         assert_eq!(playing.follow(&json!({ "buffering": false })), Told::Moved);
         assert_eq!(playing.follow(&json!({ "paused": true })), Told::Changed);
+        assert_eq!(playing.property("PlaybackStatus").str(), Some("Paused"));
+    }
+
+    #[test]
+    fn a_radio_has_no_length() {
+        let mut playing = playing();
+        assert_eq!(playing.action("Previous", &().to_variant()), None);
+        playing.describe(&json!({ "title": "Radio", "next": true, "live": "playing" }));
+        assert_eq!(playing.follow(&json!({ "dur": 11.0 })), Told::Nothing);
+        assert_eq!(playing.follow(&json!({ "pos": 30.0 })), Told::Nothing);
+        assert_eq!(playing.property("CanSeek").get(), Some(false));
+        assert!(!glib::VariantDict::new(Some(&playing.metadata())).contains("mpris:length"));
+        assert_eq!(playing.action("Previous", &().to_variant()), Some(("previous", 0.0)));
+        assert_eq!(playing.property("PlaybackStatus").str(), Some("Playing"));
+        playing.describe(&json!({ "title": "Radio", "live": "stopped" }));
         assert_eq!(playing.property("PlaybackStatus").str(), Some("Paused"));
     }
 

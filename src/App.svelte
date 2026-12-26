@@ -18,6 +18,8 @@
   import Nav from '$lib/components/Nav.svelte'
   import Home from './pages/Home.svelte'
   import Search from './pages/Search.svelte'
+  import Radio from './pages/Radio.svelte'
+  import Listen from './pages/Listen.svelte'
   import Settings from './pages/Settings.svelte'
   import Profiles from './pages/Profiles.svelte'
   import Welcome from './pages/Welcome.svelte'
@@ -29,6 +31,8 @@
   const pages: Record<PageName, Component<any>> = {
     home: Home,
     search: Search,
+    radio: Radio,
+    listen: Listen,
     settings: Settings,
     profiles: Profiles,
     welcome: Welcome,
