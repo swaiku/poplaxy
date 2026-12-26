@@ -39,7 +39,6 @@ interface AppState {
   radios: Station[]
   stack: StackEntry[]
   toast: string
-  toastKind: 'error' | 'info'
   prefs: Prefs
   started: boolean
   ready: boolean
@@ -104,7 +103,6 @@ export const app: AppState = $state({
   ...saved,
   stack: [{ page: first, props: {} }],
   toast: '',
-  toastKind: 'error',
   started: false,
   ready: false,
   linked: null,
@@ -131,9 +129,8 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
 
 const TOAST_SHOWN = 5000
 const hiding = timer()
-export function toast(message: string, kind: AppState['toastKind'] = 'error') {
+export function toast(message: string) {
   app.toast = message
-  app.toastKind = kind
   hiding.start(() => (app.toast = ''), TOAST_SHOWN)
 }
 
