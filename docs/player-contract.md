@@ -26,7 +26,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | `addsub` | `{ url, lang }` | Loads a subtitle file and selects it |
 | `subdelay` | seconds | Not available with Media3. No control uses it for now |
 | `substyle` | `SubtitleStyle` | Size, position, colors, edge. Sent after each `load` |
-| `aspect` | `fit`, `fill`, `stretch`, `16:9`, `4:3` or `2.39:1` | `fill` crops, the ones after it distort. TVs whose video chip cannot crop use the graphics chip (`CropView.kt`), which also cuts the bars that are part of the picture, without HDR |
+| `aspect` | `fit`, `fill`, `stretch`, `16:9`, `4:3` or `2.39:1` | `fill` crops, the ones after it distort. On TVs whose video chip ignores the crop of Android, H.265 in HDR is cut by the decoder (`HevcCrop.kt`), and the rest by the graphics chip (`CropView.kt`), without HDR. Both also cut the bars that are part of the picture, once |
 | `surround`, `hwdec` | `boolean` | Only mpv (`platform.engineOptions`). Sent before each `load` |
 | `lift` | `boolean` | Moves the subtitles above the controls |
 

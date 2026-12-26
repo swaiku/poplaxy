@@ -1,17 +1,20 @@
 package ch.jrmy.poplaxy
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.PixelCopy
 import android.view.Surface
 import android.view.SurfaceView
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ColorInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
@@ -19,10 +22,12 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
+import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.CaptionStyleCompat
@@ -110,19 +115,93 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
 
     private val frame get() = view.findViewById<AspectRatioFrameLayout>(androidx.media3.ui.R.id.exo_content_frame)
     private var crop: CropView? = null
+    private var format = "fit"
 
-    private fun imageFormat(format: String) {
-        if (STRETCHES_CROPS && format == "fill") return cropWithGpu()
-        cropWithChip()
+    private fun imageFormat(wanted: String) {
+        format = wanted
+        clock.removeCallbacks(measure)
+        if (STRETCHES_CROPS && format == "fill") return if (isHdr() && header() != null) cropWithDecoder() else cropWithGpu()
+        stopGpu()
+        cut(null)
+        place()
+    }
+
+    /** Also after each change of size: the view then goes back to the shape of the video. */
+    private fun place() {
+        if (crop != null) return
         view.resizeMode = when (format) {
             "fill" -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
             "stretch" -> AspectRatioFrameLayout.RESIZE_MODE_FILL
             else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
         }
-        val video = player?.videoSize ?: return
         val ratio = format.split(":").mapNotNull(String::toFloatOrNull)
-        val natural = if (video.height > 0) video.width * video.pixelWidthHeightRatio / video.height else 0f
-        frame.setAspectRatio(if (ratio.size == 2) ratio[0] / ratio[1] else natural)
+        frame.setAspectRatio(if (ratio.size == 2) ratio[0] / ratio[1] else player?.videoSize?.let(::shape) ?: return)
+    }
+
+    private fun shape(video: VideoSize) = if (video.height > 0) video.width * video.pixelWidthHeightRatio / video.height else 0f
+
+    private var renderer: Renderers.Video? = null
+    private var isCut = false
+    private var bars = Bars()
+
+    private fun isHdr() = player?.videoFormat?.let {
+        it.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION || ColorInfo.isTransferHdr(it.colorInfo)
+    } == true
+
+    /** That of the video, when the decoder can be asked to cut the picture. */
+    private fun header() = player?.videoFormat?.initializationData?.firstOrNull()?.takeIf { HevcCrop.cut(it, 0, 0) != null }
+
+    /** Keeps HDR and Dolby Vision, but only cuts once: the bars are looked for on the whole picture. */
+    private fun cropWithDecoder() {
+        val video = player?.videoSize ?: return
+        if (isCut || video.height == 0) return
+        bars = Bars()
+        if (shape(video) > screen() * WIDER) cutToScreen(0f) else measure.run()
+    }
+
+    private fun screen() = view.width.toFloat() / view.height
+
+    private val measure = object : Runnable {
+        override fun run() {
+            val surface = (view.videoSurfaceView as SurfaceView).holder.surface
+            val video = player?.videoSize ?: return
+            if (!surface.isValid || video.height == 0) return
+            val seen = Bitmap.createBitmap(COLUMNS, video.height, Bitmap.Config.ARGB_8888)
+            PixelCopy.request(surface, seen, { result ->
+                if (format != "fill" || isCut || player == null) return@request
+                if (result != PixelCopy.SUCCESS) return@request cropWithGpu()
+                val pixels = IntArray(seen.width * seen.height).also { seen.getPixels(it, 0, seen.width, 0, 0, seen.width, seen.height) }
+                val rows = IntArray(seen.height) { y ->
+                    (0 until COLUMNS).maxOf { x -> pixels[y * COLUMNS + x].let { maxOf(Color.red(it), Color.green(it), Color.blue(it)) } }
+                }
+                val bar = bars.next(rows)
+                // Dark scenes say nothing: as long as it takes.
+                if (bars.seen < Bars.ENOUGH) {
+                    clock.postDelayed(this, MEASURE_EVERY)
+                } else if (bar > 0) {
+                    cutToScreen(bar)
+                }
+            }, clock)
+        }
+    }
+
+    private fun cutToScreen(bar: Float) {
+        val video = player?.videoSize ?: return
+        val (across, down) = visible(shape(video), screen(), bar)
+        val side = { size: Int, shown: Float -> (size * (1 - shown) / 4).toInt() * 2 }
+        cut(Renderers.Cut(side(video.width, across), side(video.height, down)))
+        place()
+    }
+
+    private fun cut(cut: Renderers.Cut?) {
+        if (cut == null && !isCut) return
+        val player = player ?: return
+        player.createMessage(renderer ?: return).setType(Renderers.MSG_CUT).setPayload(cut).send()
+        // The decoder can only start at a whole picture: a few seconds seen again, rather than as many without any picture.
+        player.setSeekParameters(SeekParameters.PREVIOUS_SYNC)
+        player.seekTo(player.currentPosition)
+        player.setSeekParameters(SeekParameters.DEFAULT)
+        isCut = cut != null
     }
 
     /** Also cuts the bars that are part of the picture. HDR is turned into ordinary colors on the way. */
@@ -138,7 +217,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
             else -> CropView.Light.SDR
         }
         view.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
-        val picture = CropView.Picture(video.width * video.pixelWidthHeightRatio / video.height, video.height, light)
+        val picture = CropView.Picture(shape(video), video.height, light)
         crop = CropView(
             context,
             picture,
@@ -152,7 +231,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         ).also { frame.addView(it, 1) } // under the subtitles
     }
 
-    private fun cropWithChip() {
+    private fun stopGpu() {
         val view = crop ?: return
         crop = null
         player?.setVideoSurfaceView(this.view.videoSurfaceView as SurfaceView)
@@ -171,7 +250,8 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
             .setAllowCrossProtocolRedirects(true)
             .setDefaultRequestProperties(headers.keys().asSequence().associateWith { headers.getString(it) })
         meter = if (request.optBoolean("levels")) LevelMeter() else null
-        player = ExoPlayer.Builder(context, SoundRenderers(context, meter))
+        val renderers = Renderers(context, meter)
+        player = ExoPlayer.Builder(context, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build().apply {
@@ -182,6 +262,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
                 prepare()
                 play()
             }
+        renderer = renderers.video
         view.player = player
         view.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
         view.visibility = PlayerView.VISIBLE
@@ -191,12 +272,16 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
 
     private fun stop() {
         clock.removeCallbacks(tick)
-        cropWithChip()
+        clock.removeCallbacks(measure)
+        stopGpu()
         view.player = null
         view.visibility = PlayerView.GONE
         view.keepScreenOn = false
         player?.release()
         player = null
+        renderer = null
+        isCut = false
+        format = "fit"
         external = null
     }
 
@@ -212,6 +297,10 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
                 JSONObject().put("buffering", state == Player.STATE_BUFFERING).put("ended", state == Player.STATE_ENDED)
                     .put("dur", if (player.duration == C.TIME_UNSET) 0 else player.duration / 1000.0)
             )
+        }
+
+        override fun onVideoSizeChanged(size: VideoSize) {
+            clock.post(::place) // after the view, which hears about it too
         }
 
         // Also when another app takes the sound.
@@ -300,6 +389,9 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         const val POSITION_EVERY = 250L // ms
         const val LEVEL_EVERY = 200L // ms: each one draws the page again
         const val ABOVE_CONTROLS = 0.24f // share of the height
+        const val WIDER = 1.01f // than the screen, from which there is something to cut on the sides
+        const val COLUMNS = 32 // looked at to find the black bars
+        const val MEASURE_EVERY = 400L // ms
         val OWN_COLORS = Regex("dv(he|h1|av|a1)\\.05.*")
 
         // shortcut: only the chip seen doing it (Vestel Cosmos), add the others when someone reports a stretched "Fill the screen".

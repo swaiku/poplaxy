@@ -65,14 +65,31 @@ class CropTest {
         assertEquals(steps.sorted(), steps)
     }
 
+    /** Red, green and blue, from 0 to 255, for a color of the cube. */
+    private fun shown(red: Int, green: Int, blue: Int): List<Int> {
+        val row = blue / ToneMap.SQUARES * ToneMap.SIZE + green
+        val at = (row * ToneMap.SIDE + blue % ToneMap.SQUARES * ToneMap.SIZE + red) * 4
+        val table = ToneMap.table(false)
+        return (0..2).map { table.get(at + it).toInt() and 0xff }
+    }
+
     @Test
-    fun `gray stays gray in the table`() {
-        val table = ToneMap.table(false).asIntBuffer()
-        for (i in 0 until ToneMap.SIZE) {
-            val color = table.get(i * (1 + ToneMap.SIZE + ToneMap.SIZE * ToneMap.SIZE))
-            val (red, green, blue) = listOf(0, 10, 20).map { color shr it and 1023 }
-            assertEquals(red.toFloat(), green.toFloat(), 2f)
-            assertEquals(red.toFloat(), blue.toFloat(), 2f)
+    fun `gray stays gray in the table, from black to white`() {
+        val grays = (0 until ToneMap.SIZE).map { shown(it, it, it) }
+        for ((red, green, blue) in grays) {
+            assertEquals(red.toFloat(), green.toFloat(), 1f)
+            assertEquals(red.toFloat(), blue.toFloat(), 1f)
         }
+        assertEquals(0, grays.first()[0])
+        assertEquals(255, grays.last()[0])
+        assertEquals(grays.sortedBy { it[0] }, grays)
+    }
+
+    @Test
+    fun `each color is in its place in the table`() {
+        val half = ToneMap.SIZE / 2
+        assertEquals(0, shown(half, 0, 0).indices.maxBy { shown(half, 0, 0)[it] })
+        assertEquals(1, shown(0, half, 0).indices.maxBy { shown(0, half, 0)[it] })
+        assertEquals(2, shown(0, 0, half).indices.maxBy { shown(0, 0, half)[it] })
     }
 }

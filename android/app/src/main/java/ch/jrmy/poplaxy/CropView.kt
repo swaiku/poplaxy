@@ -10,7 +10,7 @@ import android.opengl.EGLDisplay
 import android.opengl.EGLExt
 import android.opengl.EGLSurface
 import android.opengl.GLES11Ext
-import android.opengl.GLES30
+import android.opengl.GLES20
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
@@ -18,11 +18,13 @@ import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.CountDownLatch
 
 /**
  * Cuts the picture with the graphics chip, for TVs whose video chip stretches it instead.
  * One rectangle per frame and nothing else, away from the interface: no copy, and only the part shown is read.
+ * In OpenGL ES 2, the only one these chips know (Mali-470).
  */
 @SuppressLint("ViewConstructor")
 class CropView(context: Context, private val picture: Picture, private val listener: Listener) :
@@ -83,6 +85,11 @@ class CropView(context: Context, private val picture: Picture, private val liste
         private val rows = IntArray(picture.rows)
         private val matrix = FloatArray(16)
 
+        // A single triangle, larger than the screen: no line in the middle.
+        private val corners = ByteBuffer.allocateDirect(6 * Float.SIZE_BYTES).order(ByteOrder.nativeOrder()).asFloatBuffer().apply {
+            put(floatArrayOf(0f, 0f, 2f, 0f, 0f, 2f)).rewind()
+        }
+
         @Volatile private var released = false
 
         init {
@@ -138,11 +145,11 @@ class CropView(context: Context, private val picture: Picture, private val liste
             val configs = arrayOfNulls<EGLConfig>(1)
             val wanted = intArrayOf(
                 EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8,
-                EGL14.EGL_RENDERABLE_TYPE, EGLExt.EGL_OPENGL_ES3_BIT_KHR, EGL14.EGL_NONE
+                EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT, EGL14.EGL_NONE
             )
             val found = IntArray(1)
-            check(EGL14.eglChooseConfig(display, wanted, 0, configs, 0, 1, found, 0) && found[0] > 0) { "no OpenGL ES 3" }
-            val version = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE)
+            check(EGL14.eglChooseConfig(display, wanted, 0, configs, 0, 1, found, 0) && found[0] > 0) { "no OpenGL ES 2" }
+            val version = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE)
             egl = EGL14.eglCreateContext(display, configs[0], EGL14.EGL_NO_CONTEXT, version, 0)
             window = EGL14.eglCreateWindowSurface(display, configs[0], screen, intArrayOf(EGL14.EGL_NONE), 0)
             check(EGL14.eglMakeCurrent(display, window, window, egl)) { "no surface" }
@@ -152,35 +159,35 @@ class CropView(context: Context, private val picture: Picture, private val liste
 
         /** Returns the texture that receives the video. */
         private fun textures(): Int {
-            val (video, colors, target) = IntArray(3).also { GLES30.glGenTextures(3, it, 0) }
+            val (video, colors, target) = IntArray(3).also { GLES20.glGenTextures(3, it, 0) }
             if (picture.light != Light.SDR) {
-                GLES30.glActiveTexture(GLES30.GL_TEXTURE1)
-                GLES30.glBindTexture(GLES30.GL_TEXTURE_3D, colors)
-                GLES30.glTexImage3D(
-                    GLES30.GL_TEXTURE_3D, 0, GLES30.GL_RGB10_A2, ToneMap.SIZE, ToneMap.SIZE, ToneMap.SIZE, 0,
-                    GLES30.GL_RGBA, GLES30.GL_UNSIGNED_INT_2_10_10_10_REV, ToneMap.table(picture.light == Light.HLG)
-                )
-                smooth(GLES30.GL_TEXTURE_3D)
+                GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
+                GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, colors)
+                image(ToneMap.SIDE, ToneMap.SIDE, ToneMap.table(picture.light == Light.HLG))
+                smooth(GLES20.GL_TEXTURE_2D)
             }
-            GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
-            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, target)
-            GLES30.glTexStorage2D(GLES30.GL_TEXTURE_2D, 1, GLES30.GL_RGBA8, COLUMNS, picture.rows)
-            GLES30.glGenFramebuffers(1, small, 0)
-            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, small[0])
-            GLES30.glFramebufferTexture2D(GLES30.GL_FRAMEBUFFER, GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_TEXTURE_2D, target, 0)
-            GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, video)
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, target)
+            image(COLUMNS, picture.rows, null)
+            smooth(GLES20.GL_TEXTURE_2D)
+            GLES20.glGenFramebuffers(1, small, 0)
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, small[0])
+            GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, target, 0)
+            GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, video)
             smooth(GLES11Ext.GL_TEXTURE_EXTERNAL_OES)
-            check(GLES30.glGetError() == GLES30.GL_NO_ERROR) { "no textures" }
+            check(GLES20.glGetError() == GLES20.GL_NO_ERROR) { "no textures" }
             return video
         }
 
+        private fun image(width: Int, height: Int, data: ByteBuffer?) =
+            GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, width, height, 0, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, data)
+
         private fun smooth(target: Int) {
-            for (filter in listOf(GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_TEXTURE_MAG_FILTER)) {
-                GLES30.glTexParameteri(target, filter, GLES30.GL_LINEAR)
+            for (filter in listOf(GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_TEXTURE_MAG_FILTER)) {
+                GLES20.glTexParameteri(target, filter, GLES20.GL_LINEAR)
             }
-            for (side in listOf(GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_TEXTURE_WRAP_R)) {
-                if (side == GLES30.GL_TEXTURE_WRAP_R && target != GLES30.GL_TEXTURE_3D) continue
-                GLES30.glTexParameteri(target, side, GLES30.GL_CLAMP_TO_EDGE)
+            for (side in listOf(GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_TEXTURE_WRAP_T)) {
+                GLES20.glTexParameteri(target, side, GLES20.GL_CLAMP_TO_EDGE)
             }
         }
 
@@ -189,7 +196,11 @@ class CropView(context: Context, private val picture: Picture, private val liste
             if (released) return
             texture.updateTexImage()
             texture.getTransformMatrix(matrix)
-            if (frames++ % MEASURE_EVERY == 0) bar = bars.next(brightness())
+            // Once cut, the picture keeps its size: a movie that changes format does not zoom in and out.
+            if (bar == 0f && frames++ % MEASURE_EVERY == 0) {
+                val found = bars.next(brightness())
+                if (bars.seen >= Bars.ENOUGH) bar = found
+            }
             val (across, down) = visible(picture.ratio, width.toFloat() / height, bar)
             if (bars.none && across > WHOLE && down > WHOLE) giveUp()
             paint(show, 0, width, height, across, down)
@@ -198,19 +209,21 @@ class CropView(context: Context, private val picture: Picture, private val liste
         }
 
         private fun paint(program: Int, target: Int, width: Int, height: Int, across: Float, down: Float) {
-            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, target)
-            GLES30.glViewport(0, 0, width, height)
-            GLES30.glUseProgram(program)
-            GLES30.glUniformMatrix4fv(GLES30.glGetUniformLocation(program, "place"), 1, false, matrix, 0)
-            GLES30.glUniform2f(GLES30.glGetUniformLocation(program, "part"), across, down)
-            GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, target)
+            GLES20.glViewport(0, 0, width, height)
+            GLES20.glUseProgram(program)
+            GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(program, "place"), 1, false, matrix, 0)
+            GLES20.glUniform2f(GLES20.glGetUniformLocation(program, "part"), across, down)
+            GLES20.glVertexAttribPointer(CORNER, 2, GLES20.GL_FLOAT, false, 0, corners)
+            GLES20.glEnableVertexAttribArray(CORNER)
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 3)
         }
 
         /** Brightest point of each row, on a few columns. */
         private fun brightness(): IntArray {
             paint(measure, small[0], COLUMNS, picture.rows, 1f, 1f)
             pixels.rewind()
-            GLES30.glReadPixels(0, 0, COLUMNS, picture.rows, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, pixels)
+            GLES20.glReadPixels(0, 0, COLUMNS, picture.rows, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, pixels)
             for (y in rows.indices) {
                 pixels.get(line)
                 var most = 0
@@ -221,21 +234,22 @@ class CropView(context: Context, private val picture: Picture, private val liste
         }
 
         private fun program(hdr: Boolean): Int {
-            val program = GLES30.glCreateProgram()
-            val fragment = if (hdr) FRAGMENT.replace("color = seen", COLORS) else FRAGMENT
-            for ((type, source) in listOf(GLES30.GL_VERTEX_SHADER to VERTEX, GLES30.GL_FRAGMENT_SHADER to fragment)) {
-                val shader = GLES30.glCreateShader(type)
-                GLES30.glShaderSource(shader, source)
-                GLES30.glCompileShader(shader)
-                GLES30.glAttachShader(program, shader)
-                GLES30.glDeleteShader(shader)
+            val program = GLES20.glCreateProgram()
+            val fragment = if (hdr) FRAGMENT.replace("gl_FragColor = seen;", COLORS) else FRAGMENT
+            for ((type, source) in listOf(GLES20.GL_VERTEX_SHADER to VERTEX, GLES20.GL_FRAGMENT_SHADER to fragment)) {
+                val shader = GLES20.glCreateShader(type)
+                GLES20.glShaderSource(shader, source)
+                GLES20.glCompileShader(shader)
+                GLES20.glAttachShader(program, shader)
+                GLES20.glDeleteShader(shader)
             }
-            GLES30.glLinkProgram(program)
+            GLES20.glBindAttribLocation(program, CORNER, "corner")
+            GLES20.glLinkProgram(program)
             val linked = IntArray(1)
-            GLES30.glGetProgramiv(program, GLES30.GL_LINK_STATUS, linked, 0)
-            check(linked[0] != 0) { GLES30.glGetProgramInfoLog(program) }
-            GLES30.glUseProgram(program)
-            if (hdr) GLES30.glUniform1i(GLES30.glGetUniformLocation(program, "colors"), 1)
+            GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, linked, 0)
+            check(linked[0] != 0) { GLES20.glGetProgramInfoLog(program) }
+            GLES20.glUseProgram(program)
+            if (hdr) GLES20.glUniform1i(GLES20.glGetUniformLocation(program, "colors"), 1)
             return program
         }
     }
@@ -245,30 +259,39 @@ class CropView(context: Context, private val picture: Picture, private val liste
         const val COLUMNS = 32 // looked at to find the black bars
         const val WHOLE = 0.99f // share shown, from which nothing is really cut
 
-        // A single triangle, larger than the screen: no line in the middle, and no list of points to send.
-        const val VERTEX = """#version 300 es
+        const val CORNER = 0 // place of the attribute
+
+        const val VERTEX = """
+            attribute vec2 corner;
             uniform mat4 place;
             uniform vec2 part;
-            out vec2 at;
+            varying vec2 at;
             void main() {
-                vec2 corner = vec2(gl_VertexID == 1 ? 2.0 : 0.0, gl_VertexID == 2 ? 2.0 : 0.0);
                 gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
                 at = (place * vec4((corner - 0.5) * part + 0.5, 0.0, 1.0)).xy;
             }"""
 
-        const val FRAGMENT = """#version 300 es
-            #extension GL_OES_EGL_image_external_essl3 : require
+        const val FRAGMENT = """#extension GL_OES_EGL_image_external : require
             precision mediump float;
             uniform samplerExternalOES video;
-            uniform mediump sampler3D colors;
-            in highp vec2 at;
-            out vec4 color;
+            uniform sampler2D colors;
+            varying vec2 at;
             void main() {
-                vec4 seen = texture(video, at);
-                color = seen;
+                vec4 seen = texture2D(video, at);
+                gl_FragColor = seen;
             }"""
 
-        // Aims at the middle of the first and of the last color of the table.
-        const val COLORS = "color = texture(colors, seen.rgb * ${(ToneMap.SIZE - 1f) / ToneMap.SIZE} + ${0.5f / ToneMap.SIZE})"
+        // Between the two closest squares of ToneMap.table. These chips count on 16 bits: every number stays small,
+        // and the half keeps a division that falls just short from giving the square before.
+        const val COLORS = """
+                vec3 color = seen.rgb * ${ToneMap.SIZE - 1}.0;
+                float first = min(floor(color.b), ${ToneMap.SIZE - 2}.0);
+                vec2 rows = floor((vec2(first, first + 1.0) + 0.5) / ${ToneMap.SQUARES}.0);
+                vec2 columns = vec2(first, first + 1.0) - rows * ${ToneMap.SQUARES}.0;
+                vec2 inside = (color.rg + 0.5) / ${ToneMap.SIDE}.0;
+                gl_FragColor = mix(
+                    texture2D(colors, vec2(columns.x, rows.x) / ${ToneMap.SQUARES}.0 + inside),
+                    texture2D(colors, vec2(columns.y, rows.y) / ${ToneMap.SQUARES}.0 + inside),
+                    color.b - first);"""
     }
 }
