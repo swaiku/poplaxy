@@ -66,6 +66,35 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.0" date="2026-12-26">
+      <description>
+        <p>Poplaxy now has a radio, and fits better into the Linux desktop.</p>
+        <p>Radio. Listen to stations from all over the world, found by name, country, language or genre, and keep your favorites. The sound goes on while you browse, with a sleep timer and a screen saver. It is off by default: turn it on in Settings, Interface, Menu.</p>
+        <p>Linux. Control playback with the media keys, from the panel of your desktop or its lock screen. If you want, Discord can show what you are watching or listening to: this is off by default.</p>
+        <p>Playback. The button to skip the intro always shows when the file marks it. For the other files, Poplaxy asks TheIntroDB, which receives the title you are watching: this is now on unless you had already changed your settings, and can be turned off in Settings, Player. On Android TV, movies have black around them, and TVs that could not crop the picture can now fill the screen.</p>
+        <p>Updates. Poplaxy now tells you when a new version is out, and what it brings. If you installed the Flatpak of version 0.3.0, replace it by hand with this one, just once: the next versions will come with your other updates. On Linux, you can also install Poplaxy with Homebrew.</p>
+        <p>Features</p>
+        <ul>
+          <li>Show what you are doing on Discord, on Linux</li>
+          <li>Fill the screen without distortion on TVs whose video chip cannot crop</li>
+          <li>Show pictures, a French description and release notes in software centers</li>
+          <li>Update the Linux apps easily, and tell when a new version is out</li>
+          <li>Control playback from the Linux desktop, its lock screen and the media keys</li>
+          <li>Listen to radio stations from all over the world, off by default</li>
+          <li>Show what a new version brings, and open it from there</li>
+          <li>Keep the radio on while browsing, with a sleep timer and a screen saver</li>
+        </ul>
+        <p>Fixes</p>
+        <ul>
+          <li>Show black around the movie on Android TV, not the color of the app</li>
+        </ul>
+        <p>Interface</p>
+        <ul>
+          <li>Offer to skip the intro by default, and always when the file marks it</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.4.0</url>
+    </release>
     <release version="0.3.0" date="2026-12-25">
       <description>
         <p>Features</p>
