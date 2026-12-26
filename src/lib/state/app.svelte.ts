@@ -37,6 +37,7 @@ interface AppState {
   liked: Meta[]
   stack: StackEntry[]
   toast: string
+  toastKind: 'error' | 'info'
   prefs: Prefs
   started: boolean
   ready: boolean
@@ -52,6 +53,7 @@ const DEFAULT_PREFS: Prefs = {
   ...{ maxQuality: 0, version: 'dub', criteria: ['language', 'quality', 'addon'] },
   ...{ zoom: 1, blurUnseen: false, card: ['release'] },
   ...{ step: 10, fineStep: 3, autoNext: true, nextWait: 15, pauseHidden: false, surround: true, hwdec: true },
+  updates: true,
 }
 /** Everything saved for a person, with the settings of the device. A guest starts with those of the first one. */
 export function personal(profile: string): Pick<AppState, (typeof DATA)[number] | 'prefs'> {
@@ -99,6 +101,7 @@ export const app: AppState = $state({
   ...saved,
   stack: [{ page: first, props: {} }],
   toast: '',
+  toastKind: 'error',
   started: false,
   ready: false,
   linked: null,
@@ -125,8 +128,9 @@ export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
 
 const TOAST_SHOWN = 5000
 const hiding = timer()
-export function toast(message: string) {
+export function toast(message: string, kind: AppState['toastKind'] = 'error') {
   app.toast = message
+  app.toastKind = kind
   hiding.start(() => (app.toast = ''), TOAST_SHOWN)
 }
 

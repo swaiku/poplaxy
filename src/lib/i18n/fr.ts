@@ -108,6 +108,9 @@ export const fr: Record<string, string> = {
   'WatchHub opens a title on Netflix, Prime Video and others. Subtitles and Free movies are included but off: turn on the ones you want. You can also add your own addons, for videos you have the right to watch.':
     'WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Les sous-titres et Free movies sont inclus mais éteints : active ceux que tu veux. Tu peux aussi ajouter tes propres extensions, pour des vidéos que tu as le droit de regarder.',
   'To go further': 'Pour aller plus loin',
+  'Share on Discord?': 'Partager sur Discord ?',
+  'It is off unless you turn it on. It only works while the Discord app is open on this computer.':
+    "C'est désactivé tant que tu ne l'actives pas. Ça marche seulement si l'application Discord est ouverte sur cet ordinateur.",
   'Your profile': 'Ton profil',
   'Give it a name and a picture, and add one for each person who watches here. Guests always have theirs.':
     'Donne-lui un nom et une image, et ajoutes-en un pour chaque personne qui regarde ici. Les invités ont toujours le leur.',
@@ -540,6 +543,12 @@ export const fr: Record<string, string> = {
   'Version {version}': 'Version {version}',
   'Free software under the GPL-3.0-or-later license, without any warranty. It comes without any content.':
     'Logiciel libre sous licence GPL-3.0-or-later, sans aucune garantie. Il est fourni sans aucun contenu.',
+  Updates: 'Mises à jour',
+  'Version {version} is available': 'La version {version} est disponible',
+  'Version {version} is available: see Settings, About.': 'La version {version} est disponible : voir Paramètres, À propos.',
+  'Tell when a new version is out': 'Prévenir quand une nouvelle version est sortie',
+  'Asks GitHub at startup. Poplaxy installs nothing by itself.': "Demande à GitHub au démarrage. Poplaxy n'installe rien tout seul.",
+  'Tells when a new version is out': 'Prévient quand une nouvelle version est sortie',
   'Source code': 'Code source',
   Services: 'Services',
   'Poplaxy is not affiliated with any of them. It uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.':
