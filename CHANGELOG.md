@@ -2,17 +2,14 @@
 
 Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).
 
+## v0.4.1 (2026-12-26)
+
+### 🐛 Fixes
+
+- Fill the screen on Vestel TVs, and keep HDR while doing it (#16) ([d923af9](https://github.com/swaiku/poplaxy/commit/d923af9743abb64279736aea967b2d81bf630c1e))
+- Show the restored data right away on Android TV (#17) ([d22369c](https://github.com/swaiku/poplaxy/commit/d22369c1b62675c18dd8b1943b32117de3657f0d))
+
 ## v0.4.0 (2026-12-26)
-
-Poplaxy now has a radio, and fits better into the Linux desktop.
-
-**Radio.** Listen to stations from all over the world, found by name, country, language or genre, and keep your favorites. The sound goes on while you browse, with a sleep timer and a screen saver. It is off by default: turn it on in Settings, Interface, Menu.
-
-**Linux.** Control playback with the media keys, from the panel of your desktop or its lock screen. If you want, Discord can show what you are watching or listening to: this is off by default.
-
-**Playback.** The button to skip the intro always shows when the file marks it. For the other files, Poplaxy asks TheIntroDB, which receives the title you are watching: this is now on unless you had already changed your settings, and can be turned off in Settings, Player. On Android TV, movies have black around them, and TVs that could not crop the picture can now fill the screen.
-
-**Updates.** Poplaxy now tells you when a new version is out, and what it brings. If you installed the Flatpak of version 0.3.0, replace it by hand with this one, just once: the next versions will come with your other updates. On Linux, you can also install Poplaxy with Homebrew.
 
 ### ✨ Features
 
@@ -32,6 +29,10 @@ Poplaxy now has a radio, and fits better into the Linux desktop.
 ### 💄 Interface
 
 - Offer to skip the intro by default, and always when the file marks it (#5) ([6f3720f](https://github.com/swaiku/poplaxy/commit/6f3720f3ad062a676a90e8d201876f112b7656fb))
+
+### 📝 Documentation
+
+- Introduce the new features of v0.4.0 ([95b3b6a](https://github.com/swaiku/poplaxy/commit/95b3b6a97d20b6fe4228aa5f2ebb4e4e222e0c68))
 
 ## v0.3.0 (2026-12-25)
 

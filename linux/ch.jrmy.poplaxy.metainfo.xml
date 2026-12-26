@@ -66,6 +66,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.1" date="2026-12-26">
+      <description>
+        <p>Fixes</p>
+        <ul>
+          <li>Fill the screen on Vestel TVs, and keep HDR while doing it</li>
+          <li>Show the restored data right away on Android TV</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.4.1</url>
+    </release>
     <release version="0.4.0" date="2026-12-26">
       <description>
         <p>Poplaxy now has a radio, and fits better into the Linux desktop.</p>
