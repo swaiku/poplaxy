@@ -6,6 +6,7 @@
   import { t } from '$lib/i18n'
   import { platform } from '$lib/platform'
   import Addons from '$lib/components/settings/Addons.svelte'
+  import Discord from '$lib/components/settings/Discord.svelte'
   import Group from '$lib/components/settings/Group.svelte'
   import Integrations from '$lib/components/settings/Integrations.svelte'
   import Language from '$lib/components/settings/Language.svelte'
@@ -24,7 +25,11 @@
       title: t('Welcome to Poplaxy'),
       text: t('A few choices to make it yours. Everything can be passed, and changed later in the settings.'),
     },
-    { id: 'tastes', title: t('What do you watch?'), text: t('Turn off what does not interest you: it leaves the menu.') },
+    {
+      id: 'tastes',
+      title: t('What do you like?'),
+      text: t('Choose the tabs of your menu. The radio is off: turn it on to listen to stations from all over the world.'),
+    },
     {
       id: 'languages',
       title: t('In which language?'),
@@ -42,6 +47,15 @@
       title: t('To go further'),
       text: t('Two free services. TMDB is recommended if you do not read English: it translates the titles and descriptions.'),
     },
+    ...(platform.discord
+      ? [
+          {
+            id: 'discord',
+            title: t('Share on Discord?'),
+            text: t('It is off unless you turn it on. It only works while the Discord app is open on this computer.'),
+          },
+        ]
+      : []),
     // Last: a profile added here starts with everything chosen before.
     {
       id: 'profiles',
@@ -97,7 +111,8 @@
         <h2 class="text-lg font-bold">{t('Subtitle languages, by priority')}</h2>
         <Languages id="sub" value={app.prefs.subs} onchange={(v) => setPref('subs', v)} />
       {:else if step.id === 'addons'}<Addons />
-      {:else if step.id === 'integrations'}<Integrations />
+      {:else if step.id === 'integrations'}<Integrations welcome />
+      {:else if step.id === 'discord'}<Discord />
       {:else}<Profiles welcome />{/if}
     </div>
   </div>

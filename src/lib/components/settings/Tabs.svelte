@@ -1,9 +1,9 @@
 <script lang="ts">
-  // The tabs of the menu that can be removed: a list in the settings, large cards in the welcome guide.
-  import { Check, Film, Tv } from '@lucide/svelte'
+  // The tabs of the menu that can be added or removed: a list in the settings, large cards in the welcome guide.
+  import { Check, Film, Radio, Tv } from '@lucide/svelte'
   import { t } from '$lib/i18n'
   import { toggleTab } from '$lib/state/addons.svelte'
-  import { app } from '$lib/state/app.svelte'
+  import { app, setPref } from '$lib/state/app.svelte'
   import { fetchCatalog, rowsOf } from '$lib/state/catalog'
   import Torii from '../Torii.svelte'
   import Group from './Group.svelte'
@@ -15,14 +15,17 @@
     { id: 'movie', label: t('Movies'), icon: Film },
     { id: 'series', label: t('Series'), icon: Tv },
     { id: 'anime', label: t('Anime'), icon: Torii },
+    { id: 'radio', label: t('Radio'), icon: Radio },
   ] as const
   type Id = (typeof TABS)[number]['id']
-  const hidden = $derived(app.prefs.hiddenTabs ?? [])
+  // The radio is a service of its own: nobody gets it without asking.
+  const isOn = (id: Id) => (id === 'radio' ? !!app.prefs.radio : !app.prefs.hiddenTabs?.includes(id))
+  const toggle = (id: Id) => (id === 'radio' ? setPref('radio', !app.prefs.radio) : toggleTab(id))
 
   // Posters of a card, fanned out while its tab is on: the front one, then one on each side.
   const FAN = ['z-1', '-translate-x-[38%] -rotate-12 scale-90', 'translate-x-[38%] rotate-12 scale-90']
   async function posters(id: Id) {
-    const [first] = rowsOf(id)
+    const [first] = id === 'radio' ? [] : rowsOf(id)
     const metas = first ? await fetchCatalog(first.url).catch(() => []) : []
     return metas.flatMap((m) => m.poster ?? []).slice(0, FAN.length)
   }
@@ -33,9 +36,9 @@
 {/snippet}
 
 {#if cards}
-  <div class="grid grid-cols-3 gap-4 narrow:gap-2">
+  <div class="grid grid-cols-4 gap-4 narrow:grid-cols-2 narrow:gap-2">
     {#each TABS as { id, label, icon: Icon } (id)}
-      {const on = $derived(!hidden.includes(id))}
+      {const on = $derived(isOn(id))}
       <button
         id="tab-{id}"
         role="switch"
@@ -43,7 +46,7 @@
         class="tile relative aspect-3/4 cursor-pointer overflow-hidden rounded-box border-2 bg-base-200 {on
           ? 'border-accent'
           : 'border-white/10'}"
-        onclick={() => toggleTab(id)}
+        onclick={() => toggle(id)}
       >
         {#await posters(id)}{@render empty(Icon)}{:then list}
           {#if !list.length}{@render empty(Icon)}{/if}
@@ -78,7 +81,13 @@
 {:else}
   <Group title={t('Menu')} hint={t('Home, Explore and Settings are always there.')}>
     {#each TABS as { id, label } (id)}
-      <Toggle id="tab-{id}" on={!hidden.includes(id)} {label} onclick={() => toggleTab(id)} />
+      <Toggle
+        id="tab-{id}"
+        on={isOn(id)}
+        {label}
+        hint={id === 'radio' ? t('Stations from all over the world, thanks to Radio Browser.') : undefined}
+        onclick={() => toggle(id)}
+      />
     {/each}
   </Group>
 {/if}

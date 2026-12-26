@@ -59,8 +59,8 @@
   <Toggle
     id="skip-toggle"
     on={app.prefs.skip}
-    label={t('Offer to skip the intro and the credits')}
-    hint={t('With a button. Asks TheIntroDB for the marks, so it receives the title you are watching.')}
+    label={t('Look for the intros and the credits online')}
+    hint={t('Those marked in the file can always be skipped. For the others, TheIntroDB receives the title you are watching.')}
     onclick={() => setPref('skip', !app.prefs.skip)}
   />
 </Group>

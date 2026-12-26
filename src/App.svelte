@@ -1,21 +1,27 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
   import type { PageName } from '$lib/types'
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import type { Component } from 'svelte'
   import { fly } from 'svelte/transition'
   import { ArrowLeft } from '@lucide/svelte'
   import { refreshAddons } from '$lib/state/addons.svelte'
   import { phone, platform } from '$lib/platform'
+  import { tellDiscordBrowsing } from '$lib/player/discord.svelte'
   import { app, tell, toast } from '$lib/state/app.svelte'
+  import { radio } from '$lib/state/listening.svelte'
   import { back } from '$lib/state/navigation'
+  import { checkUpdate } from '$lib/state/update.svelte'
   import { startRemote, focus, focusFirst } from '$lib/utils/remote'
   import Chrome from '$lib/components/Chrome.svelte'
   import Intro, { wanted } from '$lib/components/Intro.svelte'
   import Player from './pages/Player.svelte'
   import Nav from '$lib/components/Nav.svelte'
+  import RadioPlayer from '$lib/components/radio/RadioPlayer.svelte'
   import Home from './pages/Home.svelte'
   import Search from './pages/Search.svelte'
+  import Radio from './pages/Radio.svelte'
+  import Listen from './pages/Listen.svelte'
   import Settings from './pages/Settings.svelte'
   import Profiles from './pages/Profiles.svelte'
   import Welcome from './pages/Welcome.svelte'
@@ -27,6 +33,8 @@
   const pages: Record<PageName, Component<any>> = {
     home: Home,
     search: Search,
+    radio: Radio,
+    listen: Listen,
     settings: Settings,
     profiles: Profiles,
     welcome: Welcome,
@@ -47,6 +55,13 @@
     startRemote()
     refreshAddons()
   }
+
+  tellDiscordBrowsing()
+
+  // After the opening, which would hide the dialog.
+  $effect(() => {
+    if (!phone && !intro) untrack(checkUpdate)
+  })
 
   // Before painting: the menu changes side without a jump.
   $effect.pre(() => void document.documentElement.classList.toggle('side', !phone && app.prefs.menu === 'side'))
@@ -107,6 +122,7 @@
   </main>
 {/each}
 
+{#if radio.open}<RadioPlayer />{/if}
 <Chrome />
 {#if intro}<Intro onshown={() => (veiled = false)} onend={() => (intro = veiled = false)} />{/if}
 {#if app.toast}

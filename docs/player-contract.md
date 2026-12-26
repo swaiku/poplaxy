@@ -16,7 +16,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 
 | Command | Value | Notes |
 | --- | --- | --- |
-| `load` | `{ url, title, start, volume, headers }` | Replaces the current video. `start` is in seconds |
+| `load` | `{ url, title, start, volume, headers, levels }` | Replaces the current video. `start` is in seconds; at 0, a live stream starts from the present. `levels`: true to get `level` |
 | `stop` | `null` | Frees the video and the network |
 | `pause` | `boolean` | |
 | `seek` | seconds | |
@@ -26,7 +26,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | `addsub` | `{ url, lang }` | Loads a subtitle file and selects it |
 | `subdelay` | seconds | Not available with Media3. No control uses it for now |
 | `substyle` | `SubtitleStyle` | Size, position, colors, edge. Sent after each `load` |
-| `aspect` | `fit`, `fill`, `stretch`, `16:9`, `4:3` or `2.39:1` | `fill` crops, the ones after it distort |
+| `aspect` | `fit`, `fill`, `stretch`, `16:9`, `4:3` or `2.39:1` | `fill` crops, the ones after it distort. TVs whose video chip cannot crop use the graphics chip (`CropView.kt`), which also cuts the bars that are part of the picture, without HDR |
 | `surround`, `hwdec` | `boolean` | Only mpv (`platform.engineOptions`). Sent before each `load` |
 | `lift` | `boolean` | Moves the subtitles above the controls |
 
@@ -40,6 +40,8 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | `paused`, `buffering`, `ended` | `boolean` | |
 | `tracks` | `{ id, type, lang, title, selected, forced, codec, external }[]` | `forced`: only the lines a dub needs. `external` is the address of an added subtitle file, otherwise empty |
 | `chapters` | `{ title, time }[]` | |
+| `song` | text | What a radio says it is playing (ICY), often `Artist - Title`. Never in a browser, which cannot read it |
+| `level` | dB, 0 at most | How loud the sound is, 5 to 10 times per second, when `load` asked for it. Never in a browser, which cannot read the sound of another site |
 | `error` | English sentence | Ends playback. Add its translation to `src/lib/i18n/fr.ts` |
 
 ## Adding a command

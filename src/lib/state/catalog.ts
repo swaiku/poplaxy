@@ -19,7 +19,7 @@ import type {
   Video,
 } from '$lib/types'
 import { getJson, isHttp } from '$lib/utils/http'
-import { extraNames, isAnimeId, pressRatings, requiredExtras, resourceUrl, supports, trailerLinks } from '$lib/utils/protocol'
+import { extraNames, imdbId, isAnimeId, pressRatings, requiredExtras, resourceUrl, supports, trailerLinks } from '$lib/utils/protocol'
 import { addRecent, mergeResults, plain, realFirst } from '$lib/utils/search'
 import { active } from './addons.svelte'
 import { ANILIST, animeCatalogs, animeGenres, animeSearch, fetchAnimeInfo, fetchAnimeList, fetchPlatforms } from './anilist'
@@ -171,6 +171,16 @@ const hasPoster = ({ poster }: Meta) =>
     image.src = poster
   })
 
+const PICTURED = 24 // titles
+/** Titles of the home page that have a picture; none without a network. */
+export async function pictured() {
+  const rows = rowsOf('home').filter((c) => !isOwn(c))
+  const lists = await Promise.all(rows.slice(0, 3).map((c) => fetchCatalog(c.url).catch(() => [])))
+  return mergeResults(lists, '')
+    .filter((m) => m.background)
+    .slice(0, PICTURED)
+}
+
 /** Everywhere, or only in the catalogs of a type. */
 export async function search(query: string, type?: string) {
   const own = [...catalogs(type), ...rowsOf('home').filter((c) => c.list && (!type || c.type === type))]
@@ -208,8 +218,6 @@ export async function fetchMeta(type: string, id: string) {
 /** Without the texts of the whole series on the page of one of its seasons. */
 const ofSeason = (meta: Meta, info: TitleInfo): TitleInfo =>
   isAnimeId(meta.id) ? { ...info, name: undefined, description: undefined, tagline: undefined } : info
-
-const imdbId = (meta: Meta) => (meta.imdb_id ?? meta.id).match(/^tt\d+/)?.[0]
 
 /** What MDBList adds with a key; without one, the ratings Wikidata has. */
 export async function fetchExtras(meta: Meta): Promise<TitleInfo> {

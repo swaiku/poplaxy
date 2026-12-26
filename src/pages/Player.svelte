@@ -6,6 +6,7 @@
   import { FADE } from '$lib/utils/motion'
   import { app, setPref, toast } from '$lib/state/app.svelte'
   import { fetchSegments, fetchStreams, fetchSubtitles } from '$lib/state/catalog'
+  import { radio } from '$lib/state/listening.svelte'
   import { back } from '$lib/state/navigation'
   import { saveProgress } from '$lib/state/playback'
   import { player, send } from '$lib/player/engine.svelte'
@@ -13,7 +14,11 @@
   import { nextEpisode } from '$lib/utils/progress'
   import { createSeeker } from '$lib/player/seeker.svelte'
   import { followLanguages } from '$lib/player/languages.svelte'
+  import { followDesktop } from '$lib/player/desktop.svelte'
+  import { nowPlaying } from '$lib/player/media'
+  import { tellDiscord } from '$lib/player/discord.svelte'
   import { offerNext } from '$lib/player/next.svelte'
+  import { GUEST } from '$lib/utils/profiles'
   import { clamp } from '$lib/utils/math'
   import { timer } from '$lib/utils/timer'
   import { mergeSegments, splitTimeline, withEndCredits } from '$lib/player/segments'
@@ -65,7 +70,8 @@
   const segment = $derived(player.dur > 0 ? segments.find((s) => pos >= s.start && pos < (s.end ?? player.dur) - 1) : undefined)
   const SKIP = { intro: t('Skip the intro'), recap: t('Skip the recap'), credits: t('Skip the credits') }
   const offer = offerNext({ hasNext: () => !!next, credits: () => credits, pos: () => pos, onnext: () => playNext() })
-  const skipLabel = $derived(!offer.active && segment && app.prefs.skip ? SKIP[segment.type] : undefined)
+  const skipLabel = $derived(!offer.active && segment ? SKIP[segment.type] : undefined)
+  if (!others) tellDiscord(meta, () => video)
   const parts = $derived(splitTimeline(player.dur, player.chapters, segments, video.episode ? 'Episode' : 'Movie'))
   const NAMES = { intro: 'Intro', recap: 'Recap', credits: 'Credits', '': '' }
   const partName = (p?: TimelinePart) => (p ? t(p.title || NAMES[p.type]) : '')
@@ -178,6 +184,16 @@
     }
     seekTo(segment.end)
   }
+  const line = $derived(others ? t('Trailer') : video.episode ? [episodeTag(video), video.name].filter(Boolean).join(' · ') : '')
+  followDesktop(() => nowPlaying(meta, line, !!next, app.profile === GUEST), {
+    play: () => player.paused && toggle(),
+    pause: () => !player.paused && toggle(),
+    toggle,
+    stop: () => leave(),
+    next: () => playNext(),
+    seek: seekTo,
+    step: (by) => seekTo(pos + by),
+  })
   function setVolume(v: number) {
     muted = false
     setPref('volume', v)
@@ -296,6 +312,7 @@
 
   onMount(() => {
     document.documentElement.classList.add('playing')
+    radio.close() // there is a single engine
     start(props.start)
     wake()
     const saver = setInterval(store, SAVE_EVERY)
@@ -334,11 +351,7 @@
   <div class="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/60 to-transparent"></div>
   <div class="absolute top-3 flex h-11 flex-col justify-center left-18">
     <h1 class="max-w-[60vw] truncate text-lg leading-tight font-bold">{meta.name}</h1>
-    {#if others}<p class="text-xs text-white/70">{t('Trailer')}</p>{:else if video.episode}<p
-        class="max-w-[60vw] truncate text-xs text-white/70"
-      >
-        {episodeTag(video)}{video.name ? ` · ${video.name}` : ''}
-      </p>{/if}
+    {#if line}<p class="max-w-[60vw] truncate text-xs text-white/70">{line}</p>{/if}
   </div>
 </div>
 

@@ -1,10 +1,15 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
+  import { platform } from '$lib/platform'
   import { setPref } from '$lib/state/app.svelte'
   import * as mdblist from '$lib/state/mdblist'
   import * as tmdb from '$lib/state/tmdb'
   import logo from '../../../assets/tmdb.svg'
+  import Discord from './Discord.svelte'
   import Integration from './Integration.svelte'
+
+  /** In the welcome guide, Discord has its own step. */
+  let { welcome = false }: { welcome?: boolean } = $props()
 </script>
 
 <Integration
@@ -34,3 +39,4 @@
 >
   {t('Ratings and lists via MDBList (mdblist.com).')}
 </Integration>
+{#if platform.discord && !welcome}<Discord />{/if}

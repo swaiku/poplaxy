@@ -2,6 +2,37 @@
 
 Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).
 
+## v0.4.0 (2026-12-26)
+
+Poplaxy now has a radio, and fits better into the Linux desktop.
+
+**Radio.** Listen to stations from all over the world, found by name, country, language or genre, and keep your favorites. The sound goes on while you browse, with a sleep timer and a screen saver. It is off by default: turn it on in Settings, Interface, Menu.
+
+**Linux.** Control playback with the media keys, from the panel of your desktop or its lock screen. If you want, Discord can show what you are watching or listening to: this is off by default.
+
+**Playback.** The button to skip the intro always shows when the file marks it. For the other files, Poplaxy asks TheIntroDB, which receives the title you are watching: this is now on unless you had already changed your settings, and can be turned off in Settings, Player. On Android TV, movies have black around them, and TVs that could not crop the picture can now fill the screen.
+
+**Updates.** Poplaxy now tells you when a new version is out, and what it brings. If you installed the Flatpak of version 0.3.0, replace it by hand with this one, just once: the next versions will come with your other updates. On Linux, you can also install Poplaxy with Homebrew.
+
+### ✨ Features
+
+- Show what you are doing on Discord, on Linux (#4) ([7d48e85](https://github.com/swaiku/poplaxy/commit/7d48e850a3ee943f64818ffbbe497f487f18de2f))
+- Fill the screen without distortion on TVs whose video chip cannot crop (#7) ([980a3e7](https://github.com/swaiku/poplaxy/commit/980a3e780d5a12c3c98c0dcecaf4be32426486ff))
+- Show pictures, a French description and release notes in software centers (#8) ([e6a4b98](https://github.com/swaiku/poplaxy/commit/e6a4b985b183f0b78d5b6c61a4c682826c2558d6))
+- Update the Linux apps easily, and tell when a new version is out (#9) ([cd27452](https://github.com/swaiku/poplaxy/commit/cd27452da57de627c5c62f926dfeaf54174c4726))
+- Control playback from the Linux desktop, its lock screen and the media keys (#10) ([4669826](https://github.com/swaiku/poplaxy/commit/46698262dffe72e4c28e43f23604a2139b93588e))
+- Listen to radio stations from all over the world, off by default (#11) ([32a3de2](https://github.com/swaiku/poplaxy/commit/32a3de2af21dc782d695e76eb0642fb56a87b693))
+- Show what a new version brings, and open it from there (#12) ([da4394e](https://github.com/swaiku/poplaxy/commit/da4394eba57032451e67ae197ca825d0145be876))
+- Keep the radio on while browsing, with a sleep timer and a screen saver (#13) ([f363cbd](https://github.com/swaiku/poplaxy/commit/f363cbd2cdcd689b9f49c33c83f44b9b00e27888))
+
+### 🐛 Fixes
+
+- Show black around the movie on Android TV, not the color of the app (#6) ([f96cdfb](https://github.com/swaiku/poplaxy/commit/f96cdfb9f0349404584dbc9084b21ed4c6fed31d))
+
+### 💄 Interface
+
+- Offer to skip the intro by default, and always when the file marks it (#5) ([6f3720f](https://github.com/swaiku/poplaxy/commit/6f3720f3ad062a676a90e8d201876f112b7656fb))
+
 ## v0.3.0 (2026-12-25)
 
 ### ✨ Features

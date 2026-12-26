@@ -2,12 +2,16 @@
   import about from 'virtual:about'
   import logo from '../../../assets/logo.svg'
   import { t } from '$lib/i18n'
-  import { platform } from '$lib/platform'
+  import { phone, platform } from '$lib/platform'
+  import { app, setPref } from '$lib/state/app.svelte'
+  import { update } from '$lib/state/update.svelte'
   import Credit from './Credit.svelte'
   import Group from './Group.svelte'
   import Qr from './Qr.svelte'
+  import Toggle from './Toggle.svelte'
 
   const REPOSITORY = 'https://github.com/swaiku/poplaxy'
+  const LATEST = `${REPOSITORY}/releases/latest`
   const SERVICES = [
     ['Cinemeta, WatchHub, OpenSubtitles', t('Addons of Stremio: titles, streaming platforms, subtitles'), 'https://www.stremio.com'],
     ['Anime Kitsu', t('Addon: anime, from Kitsu'), 'https://anime-kitsu.strem.fun'],
@@ -17,6 +21,9 @@
     ['ARM', t('Matches the ids of the anime services'), 'https://arm.haglund.dev'],
     ['Wikidata', t('Rotten Tomatoes and Metacritic scores'), 'https://www.wikidata.org'],
     ['TheIntroDB', t('Times of the intros and credits'), 'https://theintrodb.org'],
+    ['GitHub', t('Tells when a new version is out'), 'https://github.com'],
+    ['Radio Browser', t('Radio stations, when you turn them on'), 'https://www.radio-browser.info'],
+    ['Discord', t('Shows what you are watching, on Linux, when you turn it on'), 'https://discord.com'],
   ]
   const ARTWORK = [
     ['Sintel', t('Pictures of the subtitle preview, © Blender Foundation'), 'CC BY 3.0', 'https://durian.blender.org'],
@@ -36,6 +43,25 @@
     {t('Free software under the GPL-3.0-or-later license, without any warranty. It comes without any content.')}
   </p>
 </div>
+{#if platform.nativePlayer || phone}
+  <Group title={t('Updates')}>
+    {#if update.version}
+      <Credit
+        name={t('Version {version} is available', { version: update.version })}
+        detail={LATEST.replace('https://', '')}
+        url={LATEST}
+      />
+    {/if}
+    <Toggle
+      id="updates-toggle"
+      on={app.prefs.updates}
+      label={t('Tell when a new version is out')}
+      hint={t('Asks GitHub at startup. Poplaxy installs nothing by itself.')}
+      onclick={() => setPref('updates', !app.prefs.updates)}
+    />
+  </Group>
+  {#if platform.phoneSetup && update.version}<Qr text={LATEST} label={t('QR code to {address}', { address: LATEST })} />{/if}
+{/if}
 <Group title={t('Source code')}>
   <Credit name="GitHub" detail={REPOSITORY.replace('https://', '')} url={REPOSITORY} />
 </Group>

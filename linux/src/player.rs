@@ -3,6 +3,9 @@
 use crate::mpv::Mpv;
 use serde_json::Value;
 
+/// Measures how loud the sound is, about 10 times per second.
+const LEVELS: &str = "@levels:lavfi=[astats=metadata=1:reset=5:measure_perchannel=none:measure_overall=RMS_level]";
+
 fn is_http(url: &str) -> bool {
     url.starts_with("https://") || url.starts_with("http://")
 }
@@ -29,6 +32,7 @@ pub fn command(mpv: &Mpv, command: &str, value: &Value) {
             mpv.set("aid", "auto");
             mpv.set("pause", "no");
             mpv.set("sub-delay", "0");
+            mpv.set("af", if value["levels"] == true { LEVELS } else { "" });
             image_format(mpv, "fit");
             mpv.command(&[
                 "loadfile",

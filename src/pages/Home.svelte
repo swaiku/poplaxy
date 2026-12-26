@@ -8,6 +8,7 @@
   import { app } from '$lib/state/app.svelte'
   import { fetchCatalog, fetchCredits, isOwn, rowsOf } from '$lib/state/catalog'
   import { episodeTag } from '$lib/i18n/format'
+  import { update } from '$lib/state/update.svelte'
   import { mergeResults } from '$lib/utils/search'
   import { focusFirst, inUse, leaving } from '$lib/utils/remote'
   import ResumeMenu from '$lib/components/ResumeMenu.svelte'
@@ -16,6 +17,7 @@
   import Backdrop from '$lib/components/Backdrop.svelte'
   import Spotlight from '$lib/components/Spotlight.svelte'
   import Row from '$lib/components/Row.svelte'
+  import UpdateDialog from '$lib/components/UpdateDialog.svelte'
   let { type }: PageProps['home'] = $props()
 
   const keyOf = (c: Catalog) => (isOwn(c) ? c.url : c.key) // a row only loads once
@@ -163,4 +165,5 @@
   </div>
 </div>
 
-{#if menu}<ResumeMenu {...menu} onclose={() => (menu = undefined)} />{/if}
+{#if menu}<ResumeMenu {...menu} onclose={() => (menu = undefined)} />
+{:else if update.offered && app.stack.at(-1)?.page === 'home'}<UpdateDialog />{/if}

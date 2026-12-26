@@ -99,8 +99,9 @@ export const fr: Record<string, string> = {
   'Welcome to Poplaxy': 'Bienvenue dans Poplaxy',
   'A few choices to make it yours. Everything can be passed, and changed later in the settings.':
     'Quelques choix pour la régler à ton goût. Tout peut être passé, et modifié plus tard dans les paramètres.',
-  'What do you watch?': 'Que regardes-tu ?',
-  'Turn off what does not interest you: it leaves the menu.': "Désactive ce qui ne t'intéresse pas : ça disparaît du menu.",
+  'What do you like?': "Qu'est-ce qui te plaît ?",
+  'Choose the tabs of your menu. The radio is off: turn it on to listen to stations from all over the world.':
+    'Choisis les onglets de ton menu. La radio est désactivée : active-la pour écouter des stations du monde entier.',
   'In which language?': 'Dans quelle langue ?',
   'Poplaxy picks the source, the audio and the subtitles from this.':
     "Poplaxy choisit la source, l'audio et les sous-titres d'après ces réglages.",
@@ -108,6 +109,9 @@ export const fr: Record<string, string> = {
   'WatchHub opens a title on Netflix, Prime Video and others. Subtitles and Free movies are included but off: turn on the ones you want. You can also add your own addons, for videos you have the right to watch.':
     'WatchHub ouvre un titre sur Netflix, Prime Video et ailleurs. Les sous-titres et Free movies sont inclus mais éteints : active ceux que tu veux. Tu peux aussi ajouter tes propres extensions, pour des vidéos que tu as le droit de regarder.',
   'To go further': 'Pour aller plus loin',
+  'Share on Discord?': 'Partager sur Discord ?',
+  'It is off unless you turn it on. It only works while the Discord app is open on this computer.':
+    "C'est désactivé tant que tu ne l'actives pas. Ça marche seulement si l'application Discord est ouverte sur cet ordinateur.",
   'Your profile': 'Ton profil',
   'Give it a name and a picture, and add one for each person who watches here. Guests always have theirs.':
     'Donne-lui un nom et une image, et ajoutes-en un pour chaque personne qui regarde ici. Les invités ont toujours le leur.',
@@ -389,9 +393,9 @@ export const fr: Record<string, string> = {
   'From the start of the credits, or just before the end when it is unknown.':
     'Dès le début du générique, ou juste avant la fin si on ne sait pas où il commence.',
   'Otherwise, the player closes at the end.': 'Sinon, le lecteur se ferme à la fin.',
-  'Offer to skip the intro and the credits': "Proposer de passer l'intro et le générique",
-  'With a button. Asks TheIntroDB for the marks, so it receives the title you are watching.':
-    'Avec un bouton. Les repères viennent de TheIntroDB, qui reçoit donc le titre que tu regardes.',
+  'Look for the intros and the credits online': 'Chercher en ligne les intros et les génériques',
+  'Those marked in the file can always be skipped. For the others, TheIntroDB receives the title you are watching.':
+    'Ceux indiqués dans le fichier peuvent toujours être passés. Pour les autres, TheIntroDB reçoit le titre que tu regardes.',
 
   // Settings: interface
   Interface: 'Interface',
@@ -469,6 +473,16 @@ export const fr: Record<string, string> = {
   'On the page of a title: more ratings, the advised age, its saga and similar titles. And more lists to turn on in the Catalogs section.':
     "Sur la page d'un titre : plus de notes, l'âge conseillé, sa saga et des titres similaires. Et plus de listes à activer dans la section Catalogues.",
   'Ratings and lists via MDBList (mdblist.com).': 'Notes et listes fournies par MDBList (mdblist.com).',
+  'Show what I am doing on Discord': 'Afficher ce que je fais sur Discord',
+  'Your contacts see the title, the episode and the progress, the radio and its song, or that you are looking for a movie. Never for a guest.':
+    "Tes contacts voient le titre, l'épisode et la progression, la radio et son morceau, ou que tu cherches un film. Jamais pour un invité.",
+  'Looking for a movie': 'Cherche un film',
+  'Has been searching for longer than the movie lasts': 'Cherche depuis plus longtemps que ne dure le film',
+  'The popcorn is already cold': 'Le pop-corn est déjà froid',
+  'Reads every synopsis, picks none': 'Lit tous les résumés, ne choisit rien',
+  'Will end up watching the same one again': 'Va encore finir par revoir le même',
+  'One last trailer, then it is decided. Promise.': "Une dernière bande-annonce et c'est décidé. Promis.",
+  'Paused at {pos} of {dur}': 'En pause à {pos} sur {dur}',
   'Data via MDBList': 'Données : MDBList',
   'audience {score} %': 'public {score} %',
   Trending: 'Tendances',
@@ -510,6 +524,56 @@ export const fr: Record<string, string> = {
   'Poplaxy uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.':
     "Poplaxy utilise TMDB et ses API, mais n'est ni soutenu, ni certifié, ni approuvé de quelque façon par TMDB.",
 
+  // Radio
+  'A radio station…': 'Une station de radio…',
+  'Favorite stations': 'Stations favorites',
+  'All countries': 'Tous les pays',
+  'No station here.': 'Aucune station ici.',
+  Radio: 'Radio',
+  Pop: 'Pop',
+  Rock: 'Rock',
+  Jazz: 'Jazz',
+  Dance: 'Dance',
+  'Hip-hop': 'Hip-hop',
+  Soul: 'Soul',
+  Metal: 'Metal',
+  Folk: 'Folk',
+  Chill: 'Chill',
+  News: 'Infos',
+  Talk: 'Débats',
+  Classical: 'Classique',
+  Electronic: 'Électro',
+  'Country music': 'Country',
+  '80s': 'Années 80',
+  '90s': 'Années 90',
+  Oldies: 'Rétro',
+  Live: 'En direct',
+  'Connecting…': 'Connexion…',
+  'Reconnecting…': 'Reconnexion…',
+  Stopped: 'Arrêté',
+  Stop: 'Arrêter',
+  'Previous station': 'Station précédente',
+  'Next station': 'Station suivante',
+  'Favorite station': 'Station favorite',
+  'Add to the favorites': 'Ajouter aux favoris',
+  'Remove from the favorites': 'Retirer des favoris',
+  'This station does not answer. Try again, or pick another one.': 'Cette station ne répond pas. Réessaie, ou choisis-en une autre.',
+  'The station was lost. Check the connection, or pick another one.':
+    'La station a été perdue. Vérifie la connexion, ou choisis-en une autre.',
+  Playing: 'En lecture',
+  'Open the radio': 'Ouvrir la radio',
+  'Sleep timer': "Minuterie d'arrêt",
+  'No timer': 'Sans minuterie',
+  '{minutes} min': '{minutes} min',
+  'Stops in {minutes} min': 'Arrêt dans {minutes} min',
+  'Radio stations': 'Stations de radio',
+  'Stations from all over the world, thanks to Radio Browser.': 'Des stations du monde entier, grâce à Radio Browser.',
+  'All languages': 'Toutes les langues',
+  'Most listened to': 'Les plus écoutées',
+  'Search without the filters': 'Chercher sans les filtres',
+  'Play or stop (Space)': 'Lecture ou arrêt (Espace)',
+  'Radio stations, when you turn them on': 'Stations de radio, quand tu les actives',
+
   // Settings: phone
   Phone: 'Téléphone',
   'TV settings': 'Paramètres de la TV',
@@ -530,6 +594,18 @@ export const fr: Record<string, string> = {
   'Version {version}': 'Version {version}',
   'Free software under the GPL-3.0-or-later license, without any warranty. It comes without any content.':
     'Logiciel libre sous licence GPL-3.0-or-later, sans aucune garantie. Il est fourni sans aucun contenu.',
+  Updates: 'Mises à jour',
+  'Version {version} is available': 'La version {version} est disponible',
+  "What's new": 'Nouveautés',
+  'See the update': 'Voir la mise à jour',
+  'Breaking changes': 'Changements importants',
+  Security: 'Sécurité',
+  Features: 'Fonctionnalités',
+  Fixes: 'Corrections',
+  Performance: 'Performances',
+  'Tell when a new version is out': 'Prévenir quand une nouvelle version est sortie',
+  'Asks GitHub at startup. Poplaxy installs nothing by itself.': "Demande à GitHub au démarrage. Poplaxy n'installe rien tout seul.",
+  'Tells when a new version is out': 'Prévient quand une nouvelle version est sortie',
   'Source code': 'Code source',
   Services: 'Services',
   'Poplaxy is not affiliated with any of them. It uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.':
@@ -541,6 +617,7 @@ export const fr: Record<string, string> = {
   'Anime, characters and watch order': 'Animés, personnages et ordre de visionnage',
   'Matches the ids of the anime services': "Relie les identifiants des services d'animés",
   'Rotten Tomatoes and Metacritic scores': 'Notes de Rotten Tomatoes et Metacritic',
+  'Shows what you are watching, on Linux, when you turn it on': "Affiche ce que tu regardes, sous Linux, quand tu l'actives",
   'Times of the intros and credits': 'Moments des génériques',
   'Images and fonts': 'Images et polices',
   'Pictures of the subtitle preview, © Blender Foundation': "Images de l'aperçu des sous-titres, © Blender Foundation",

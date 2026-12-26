@@ -4,12 +4,16 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.Surface
+import android.view.SurfaceView
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -36,10 +40,15 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private val clock = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
-            player?.let { if (it.isPlaying) emit(JSONObject().put("pos", it.currentPosition / 1000.0)) }
-            clock.postDelayed(this, POSITION_EVERY)
+            player?.let { if (it.isPlaying) emit(JSONObject().put("pos", it.currentPosition / 1000.0).putOpt("level", level(it))) }
+            clock.postDelayed(this, if (meter == null) POSITION_EVERY else LEVEL_EVERY)
         }
     }
+
+    private var meter: LevelMeter? = null
+
+    // The position of an HLS radio is that of a window that moves: the last level is close enough.
+    private fun level(player: ExoPlayer) = meter?.at(if (player.isCurrentMediaItemDynamic) null else player.currentPosition)
 
     fun handle(command: String, value: Any?) {
         if (command == "load") return load(value as JSONObject)
@@ -99,7 +108,12 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         placeSubtitles()
     }
 
+    private val frame get() = view.findViewById<AspectRatioFrameLayout>(androidx.media3.ui.R.id.exo_content_frame)
+    private var crop: CropView? = null
+
     private fun imageFormat(format: String) {
+        if (STRETCHES_CROPS && format == "fill") return cropWithGpu()
+        cropWithChip()
         view.resizeMode = when (format) {
             "fill" -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
             "stretch" -> AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -108,8 +122,41 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         val video = player?.videoSize ?: return
         val ratio = format.split(":").mapNotNull(String::toFloatOrNull)
         val natural = if (video.height > 0) video.width * video.pixelWidthHeightRatio / video.height else 0f
-        view.findViewById<AspectRatioFrameLayout>(androidx.media3.ui.R.id.exo_content_frame)
-            .setAspectRatio(if (ratio.size == 2) ratio[0] / ratio[1] else natural)
+        frame.setAspectRatio(if (ratio.size == 2) ratio[0] / ratio[1] else natural)
+    }
+
+    /** Also cuts the bars that are part of the picture. HDR is turned into ordinary colors on the way. */
+    private fun cropWithGpu() {
+        val player = player ?: return
+        val video = player.videoSize
+        val format = player.videoFormat
+        // The colors of this Dolby Vision only make sense to the video chip: rather bars than a green picture.
+        if (crop != null || video.height == 0 || format?.codecs?.matches(OWN_COLORS) == true) return
+        val light = when (format?.colorInfo?.colorTransfer) {
+            C.COLOR_TRANSFER_ST2084 -> CropView.Light.PQ
+            C.COLOR_TRANSFER_HLG -> CropView.Light.HLG
+            else -> CropView.Light.SDR
+        }
+        view.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+        val picture = CropView.Picture(video.width * video.pixelWidthHeightRatio / video.height, video.height, light)
+        crop = CropView(
+            context,
+            picture,
+            object : CropView.Listener {
+                override fun onInput(surface: Surface) = player.setVideoSurface(surface)
+
+                override fun onInputLost(surface: Surface) = player.clearVideoSurface(surface)
+
+                override fun onUseless() = imageFormat("fit")
+            }
+        ).also { frame.addView(it, 1) } // under the subtitles
+    }
+
+    private fun cropWithChip() {
+        val view = crop ?: return
+        crop = null
+        player?.setVideoSurfaceView(this.view.videoSurfaceView as SurfaceView)
+        frame.removeView(view)
     }
 
     fun pause() = player?.pause()
@@ -123,12 +170,15 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setDefaultRequestProperties(headers.keys().asSequence().associateWith { headers.getString(it) })
-        player = ExoPlayer.Builder(context, SoundRenderers(context))
+        meter = if (request.optBoolean("levels")) LevelMeter() else null
+        player = ExoPlayer.Builder(context, SoundRenderers(context, meter))
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build().apply {
                 addListener(listener)
-                setMediaItem(MediaItem.fromUri(url), (request.optDouble("start", 0.0) * 1000).toLong())
+                // From the beginning, or from the present for a live stream, whose beginning may be hours ago.
+                val start = request.optDouble("start", 0.0)
+                setMediaItem(MediaItem.fromUri(url), if (start > 0) (start * 1000).toLong() else C.TIME_UNSET)
                 prepare()
                 play()
             }
@@ -141,6 +191,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
 
     private fun stop() {
         clock.removeCallbacks(tick)
+        cropWithChip()
         view.player = null
         view.visibility = PlayerView.GONE
         view.keepScreenOn = false
@@ -165,6 +216,10 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
 
         // Also when another app takes the sound.
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = emit(JSONObject().put("paused", !playWhenReady))
+
+        // What a radio is playing.
+        override fun onMediaMetadataChanged(metadata: MediaMetadata) =
+            emit(JSONObject().put("song", listOfNotNull(metadata.artist, metadata.title).joinToString(" - ")))
 
         override fun onTracksChanged(tracks: Tracks) {
             // The added subtitle shows up here: select it once.
@@ -243,7 +298,12 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private companion object {
         const val EXTERNAL = "poplaxy-sub"
         const val POSITION_EVERY = 250L // ms
+        const val LEVEL_EVERY = 200L // ms: each one draws the page again
         const val ABOVE_CONTROLS = 0.24f // share of the height
+        val OWN_COLORS = Regex("dv(he|h1|av|a1)\\.05.*")
+
+        // shortcut: only the chip seen doing it (Vestel Cosmos), add the others when someone reports a stretched "Fill the screen".
+        val STRETCHES_CROPS = Build.HARDWARE == "m7322"
 
         fun isHttp(url: String) = Uri.parse(url).scheme?.lowercase() in listOf("http", "https")
     }

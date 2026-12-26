@@ -10,7 +10,7 @@ unsafe extern "C" {
     pub fn eglGetProcAddress(name: *const c_char) -> *mut c_void;
 }
 
-const OBSERVED: [(&str, mpv_format); 8] = [
+const OBSERVED: [(&str, mpv_format); 10] = [
     ("time-pos", mpv_format_MPV_FORMAT_DOUBLE),
     ("duration", mpv_format_MPV_FORMAT_DOUBLE),
     ("pause", mpv_format_MPV_FORMAT_FLAG),
@@ -20,6 +20,8 @@ const OBSERVED: [(&str, mpv_format); 8] = [
     // As text, mpv gives these lists in JSON.
     ("track-list", mpv_format_MPV_FORMAT_STRING),
     ("chapter-list", mpv_format_MPV_FORMAT_STRING),
+    ("metadata", mpv_format_MPV_FORMAT_STRING),
+    ("af-metadata/levels", mpv_format_MPV_FORMAT_STRING), // LEVELS in player.rs
 ];
 
 fn c(s: &str) -> CString {
@@ -225,6 +227,10 @@ fn translate(name: &str, value: Value) -> Option<Value> {
         "pause" => json!({ "paused": value }),
         "paused-for-cache" | "seeking" => json!({ "buffering": value.as_bool()? }),
         "eof-reached" => json!({ "ended": value == true }),
+        // shortcut: not the tags of Ogg streams, read them when such a radio matters
+        "metadata" => json!({ "song": value["icy-title"].as_str().unwrap_or_default() }),
+        // Silence is "-inf".
+        "af-metadata/levels" => json!({ "level": value["lavfi.astats.Overall.RMS_level"].as_str()?.parse::<f64>().ok()?.max(-90.0) }),
         "chapter-list" => json!({ "chapters": value.as_array().into_iter().flatten().map(|c| json!({
             // What mpv calls a chapter without a title.
             "title": c["title"].as_str().filter(|t| *t != "(unnamed)").unwrap_or_default(), "time": c["time"],
@@ -246,6 +252,13 @@ mod tests {
         assert_eq!(translate("time-pos", json!(1.5)), Some(json!({ "pos": 1.5 })));
         assert_eq!(translate("time-pos", Value::Null), None);
         assert_eq!(translate("eof-reached", Value::Null), Some(json!({ "ended": false })));
+        let radio = json!({ "icy-name": "Radio", "icy-title": "Artist - Song" });
+        assert_eq!(translate("metadata", radio), Some(json!({ "song": "Artist - Song" })));
+        assert_eq!(translate("metadata", Value::Null), Some(json!({ "song": "" })));
+        let level = |text: &str| translate("af-metadata/levels", json!({ "lavfi.astats.Overall.RMS_level": text }));
+        assert_eq!(level("-17.5"), Some(json!({ "level": -17.5 })));
+        assert_eq!(level("-inf"), Some(json!({ "level": -90.0 })));
+        assert_eq!(translate("af-metadata/levels", Value::Null), None);
         let chapters = json!([{ "title": "(unnamed)", "time": 0.0 }, { "title": "Intro", "time": 5.0 }]);
         assert_eq!(
             translate("chapter-list", chapters),

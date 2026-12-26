@@ -25,7 +25,7 @@
 Search a title, then open it on the streaming platform that has it, or play it right in the app. Poplaxy is made for a remote and a couch first, and feels at home on a desktop.
 
 > [!IMPORTANT]
-> Poplaxy comes without any content, and does not host, provide or index any. What can be played depends on the addons you install yourself: only use sources you have the right to watch.
+> Poplaxy comes without any content, and does not host, provide or index any. What can be played depends on the addons you install yourself: only use sources you have the right to watch. The optional radio stations are listed by Radio Browser, not by Poplaxy, and played straight from the servers of each station.
 
 ## Why Poplaxy
 
@@ -55,6 +55,9 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 - **Anime.** Its own tab, with the watch order and the date of the next episode.
 - **Set up from a phone.** Scan a code on the TV, and type on a real keyboard. Save everything to a file from there too.
 - **No account, no ads, no tracking.** What you watch stays on your device. [See what is sent to whom](PRIVACY.md).
+- **Radio, if you want.** Live stations from all over the world, by country, language and genre, with your favorites one press away, and the song being played when the station gives it. Keep listening while you look for a movie, set a sleep timer, and let the screen go dark. They come from the open directory [Radio Browser](https://www.radio-browser.info). Off by default: turn it on in the welcome guide, or in Settings, Interface.
+- **On your Discord profile, if you want.** On Linux, your contacts see what you are watching, or that you cannot choose. Off by default.
+- **Part of your desktop.** On Linux, the media keys, the panel and the lock screen control playback.
 - **English and French.**
 
 ## Search once, press Play
@@ -87,13 +90,26 @@ Everything is on the [releases page](https://github.com/swaiku/poplaxy/releases/
 
 | Platform | File | How |
 | --- | --- | --- |
-| **Android TV** 7 or later | `Poplaxy-android-tv.apk` | Send it to the TV, or `adb install -r Poplaxy-android-tv.apk` |
+| **Android TV** 7 or later | `Poplaxy-android-tv.apk` | [From the TV or a phone](#on-android-tv), or `adb install -r Poplaxy-android-tv.apk` |
 | **Linux**, Flatpak | `Poplaxy-x86_64.flatpak` | `flatpak install Poplaxy-x86_64.flatpak` |
 | **Linux**, AppImage | `Poplaxy-x86_64.AppImage` | `chmod +x`, then open it |
+| **Linux**, Homebrew | The AppImage | `brew install --cask swaiku/tap/poplaxy` |
+
+On Linux, the Flatpak updates with your other apps, or with `flatpak update`. The one from Homebrew updates with `brew upgrade`. An AppImage you downloaded updates with [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). A Flatpak of version 0.3.0 has to be replaced by hand once: `flatpak uninstall ch.jrmy.poplaxy`, which keeps your data, then install the new one.
 
 On a computer plugged into a TV, start it with `--tv`: full screen, and sized for a couch.
 
 The files come with their SHA-256 sums, and a proof that they were built from this repository: `gh attestation verify FILE --repo swaiku/poplaxy`.
+
+### On Android TV
+
+There are two easy ways. The first time, the TV asks you to allow the app you use to install others.
+
+- **With the TV alone**: install [Downloader](https://play.google.com/store/apps/details?id=com.esaba.downloader) on it, and enter the code **`3970215`**. It always gives the latest version, from `https://github.com/swaiku/poplaxy/releases/latest/download/Poplaxy-android-tv.apk`.
+
+- **With a phone or a computer**, on the same network: install [LocalSend](https://localsend.org), which is open source, on both. Download [the APK](https://github.com/swaiku/poplaxy/releases/latest/download/Poplaxy-android-tv.apk), send it to the TV, and open it there.
+
+To update, do the same again: your settings and lists are kept.
 
 ### Keyboard
 
