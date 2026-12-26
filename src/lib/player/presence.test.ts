@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { startOf, watching } from './presence'
+import { listening, startOf, watching } from './presence'
 
 const movie = { id: 'tt1', type: 'movie', name: 'Sintel', poster: 'https://a.b/my-key/tt1.jpg' }
 
@@ -30,4 +30,13 @@ test('discord: the start only moves after a pause or a jump', () => {
   assert.equal(start, now - 10_000)
   assert.equal(startOf(start, 10.25, now + 300), start)
   assert.equal(startOf(start, 100, now + 300), now + 300 - 100_000)
+})
+
+test('discord: a radio shows its song, then its name', () => {
+  const station = { id: 'a', name: 'Radio One', url: 'https://one.example', logo: 'https://one.example/logo.png', tags: [], quality: '' }
+  const shown = listening(station, 'Artist - Song', 1000)
+  assert.deepEqual([shown.details, shown.state, shown.timestamps], ['Artist - Song', 'Radio One', { start: 1000 }])
+  assert.equal(shown.assets.large_image, station.logo)
+  assert.deepEqual([listening(station, '', 1000).details, 'state' in listening(station, '', 1000)], ['Radio One', false])
+  assert.match(listening({ ...station, logo: `https://a.b/${'c'.repeat(300)}` }, '', 1000).assets.large_image, /icon\.png$/)
 })

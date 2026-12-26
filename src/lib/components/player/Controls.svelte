@@ -10,21 +10,9 @@
 
 <script lang="ts">
   // Bar at the bottom of the player: play button, timeline, volume and panels.
-  import {
-    AudioLines,
-    Captions,
-    ListVideo,
-    Maximize,
-    Minimize,
-    Pause,
-    Play,
-    Proportions,
-    RotateCcw,
-    RotateCw,
-    SkipForward,
-    Volume2,
-    VolumeX,
-  } from '@lucide/svelte'
+  import { AudioLines, Captions, ListVideo, Maximize, Minimize, Play, Proportions, RotateCcw, RotateCw, SkipForward } from '@lucide/svelte'
+  import Bar from './Bar.svelte'
+  import Volume from './Volume.svelte'
   import Slider from '$lib/components/Slider.svelte'
   import { locale, t } from '$lib/i18n'
   import { platform } from '$lib/platform'
@@ -72,15 +60,6 @@
     onfullscreen,
   }: Props = $props()
 
-  let buttons = $state<HTMLElement>()
-  // The timeline is the closest to the play button: without this, going right would land on it, where the arrows seek.
-  function toButtons(e: KeyboardEvent) {
-    if (e.key !== 'ArrowRight') return
-    e.preventDefault()
-    e.stopPropagation()
-    ;[...(buttons?.querySelectorAll('button') ?? [])].find((b) => b.offsetParent)?.focus()
-  }
-
   let now = $state(Date.now())
   $effect(() => {
     const second = setInterval(() => (now = Date.now()), 1000)
@@ -100,24 +79,8 @@
   >
 {/snippet}
 
-<div
-  class="absolute inset-x-6 bottom-6 mx-auto flex max-w-7xl items-center gap-3 transition-opacity duration-250 narrow:inset-x-3 narrow:bottom-3 narrow:gap-2 {shown
-    ? ''
-    : 'pointer-events-none opacity-0'}"
->
-  <button
-    id="toggle"
-    bind:this={playButton}
-    data-first
-    class="icon surface size-20 narrow:size-14"
-    aria-label={player.paused ? t('Play') : t('Pause')}
-    title={t('Play or pause (Space)')}
-    onclick={ontoggle}
-    onkeydown={toButtons}
-  >
-    {#if player.paused}<Play class="translate-x-[6%] fill-current" />{:else}<Pause class="fill-current" />{/if}
-  </button>
-  <div class="surface min-w-0 flex-1 rounded-3xl px-5 pt-2 pb-2.5 narrow:px-4">
+<Bar {shown} playing={!player.paused} bind:playButton {ontoggle}>
+  {#snippet line()}
     <Slider
       id="timeline"
       bind:el={timeline}
@@ -129,48 +92,31 @@
       tip={(v: number) => [clock(v), partName(parts.find((p) => v >= p.from && v <= p.to))].filter(Boolean).join(' · ')}
       onchange={onseek}
     />
-    <div bind:this={buttons} class="lrud-container flex items-center gap-1" data-block-exit="right">
-      <div class="flex gap-1 narrow:hidden">
-        {@render jump('rewind', RotateCcw, t('Back {step} s (←)', { step: app.prefs.step }), -app.prefs.step)}
-        {@render jump('forward', RotateCw, t('Forward {step} s (→)', { step: app.prefs.step }), app.prefs.step)}
-      </div>
-      {#if onnext}{@render icon('next', SkipForward, t('Next episode'), onnext)}{/if}
-      <p class="mr-auto ml-2 truncate narrow:ml-0 text-sm font-medium tabular-nums">
-        {clock(pos)} <span class="text-white/55 max-[560px]:hidden">/ {clock(player.dur)}</span>{#if player.dur}<span
-            class="ml-3 text-white/55 max-[660px]:hidden">{t('Ends at {time}', { time: endsAt })}</span
-          >{/if}
-      </p>
-      {#if namedParts(parts, partName).length}
-        <button
-          id="open-chapters"
-          class="chapter"
-          title={t('Chapters')}
-          aria-expanded={panel === 'chapters'}
-          onclick={() => onpanel('chapters')}
-          ><ListVideo class="size-4 shrink-0" /><span class="truncate narrow:hidden">{partName(partAt(parts, pos)) || t('Chapters')}</span
-          ></button
-        >
-      {/if}
-      {#if platform.volume}
-        <div class="max-[480px]:hidden">
-          {@render icon('mute', muted ? VolumeX : Volume2, muted ? t('Sound on (M)') : t('Sound off (M)'), onmute)}
-        </div>
-        <Slider
-          id="volume"
-          skip
-          class="mr-2 w-24 narrow:hidden!"
-          value={muted ? 0 : app.prefs.volume}
-          max={100}
-          step={5}
-          label={t('Volume (+ and −)')}
-          tip={(v) => `${v}%`}
-          onchange={onvolume}
-        />
-      {/if}
-      {@render icon('open-sub', Captions, t('Subtitles (C)'), () => onpanel('sub'), panel === 'sub')}
-      {@render icon('open-audio', AudioLines, t('Audio language'), () => onpanel('audio'), panel === 'audio')}
-      {@render icon('open-image', Proportions, t('Picture format'), () => onpanel('image'), panel === 'image')}
-      {#if platform.fullscreen}{@render icon('fullscreen', fullscreen ? Minimize : Maximize, t('Full screen (F)'), onfullscreen)}{/if}
-    </div>
+  {/snippet}
+  <div class="flex gap-1 narrow:hidden">
+    {@render jump('rewind', RotateCcw, t('Back {step} s (←)', { step: app.prefs.step }), -app.prefs.step)}
+    {@render jump('forward', RotateCw, t('Forward {step} s (→)', { step: app.prefs.step }), app.prefs.step)}
   </div>
-</div>
+  {#if onnext}{@render icon('next', SkipForward, t('Next episode'), onnext)}{/if}
+  <p class="mr-auto ml-2 truncate narrow:ml-0 text-sm font-medium tabular-nums">
+    {clock(pos)} <span class="text-white/55 max-[560px]:hidden">/ {clock(player.dur)}</span>{#if player.dur}<span
+        class="ml-3 text-white/55 max-[660px]:hidden">{t('Ends at {time}', { time: endsAt })}</span
+      >{/if}
+  </p>
+  {#if namedParts(parts, partName).length}
+    <button
+      id="open-chapters"
+      class="chapter"
+      title={t('Chapters')}
+      aria-expanded={panel === 'chapters'}
+      onclick={() => onpanel('chapters')}
+      ><ListVideo class="size-4 shrink-0" /><span class="truncate narrow:hidden">{partName(partAt(parts, pos)) || t('Chapters')}</span
+      ></button
+    >
+  {/if}
+  <Volume {muted} {onmute} {onvolume} />
+  {@render icon('open-sub', Captions, t('Subtitles (C)'), () => onpanel('sub'), panel === 'sub')}
+  {@render icon('open-audio', AudioLines, t('Audio language'), () => onpanel('audio'), panel === 'audio')}
+  {@render icon('open-image', Proportions, t('Picture format'), () => onpanel('image'), panel === 'image')}
+  {#if platform.fullscreen}{@render icon('fullscreen', fullscreen ? Minimize : Maximize, t('Full screen (F)'), onfullscreen)}{/if}
+</Bar>

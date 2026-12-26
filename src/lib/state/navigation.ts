@@ -35,9 +35,9 @@ export const openTab = <P extends PageName>(page: P, props: PageProps[P], stay =
     app.stack = [{ page, props: { ...props }, tab: stay ? document.activeElement?.id : undefined }]
   })
 
-// Silent during a movie.
+// Silent during a movie, and while a radio plays.
 export function chime(name: SoundName) {
-  if (app.prefs.sounds && app.stack.at(-1)?.page !== 'player') sound(name)
+  if (app.prefs.sounds && !['player', 'listen'].includes(app.stack.at(-1)!.page)) sound(name)
 }
 
 const closers = new WeakMap<StackEntry, (() => boolean)[]>()

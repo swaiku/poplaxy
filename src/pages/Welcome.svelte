@@ -25,7 +25,11 @@
       title: t('Welcome to Poplaxy'),
       text: t('A few choices to make it yours. Everything can be passed, and changed later in the settings.'),
     },
-    { id: 'tastes', title: t('What do you watch?'), text: t('Turn off what does not interest you: it leaves the menu.') },
+    {
+      id: 'tastes',
+      title: t('What do you like?'),
+      text: t('Choose the tabs of your menu. The radio is off: turn it on to listen to stations from all over the world.'),
+    },
     {
       id: 'languages',
       title: t('In which language?'),

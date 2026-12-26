@@ -1,7 +1,7 @@
 <script lang="ts">
   import { platform } from '$lib/platform'
   import { t } from '$lib/i18n'
-  import { House, Film, Tv, Search, Settings } from '@lucide/svelte'
+  import { House, Film, Tv, Radio, Search, Settings } from '@lucide/svelte'
   import { app } from '$lib/state/app.svelte'
   import Avatar from './Avatar.svelte'
   import Torii from './Torii.svelte'
@@ -16,7 +16,7 @@
     id: string
     label: string
     icon: typeof House | typeof Torii
-    page: 'home' | 'search' | 'settings'
+    page: 'home' | 'search' | 'radio' | 'settings'
     props: { type?: string }
   }
   const search: Tab = { id: 'search', label: t('Explore'), icon: Search, page: 'search', props: {} }
@@ -27,7 +27,11 @@
     { id: 'series', label: t('Series'), icon: Tv, page: 'home', props: { type: 'series' } },
     { id: 'anime', label: t('Anime'), icon: Torii, page: 'home', props: { type: 'anime' } },
   ]
-  const tabs = $derived(all.filter(({ props }) => !app.prefs.hiddenTabs?.some((x) => x === props.type)))
+  const radio: Tab = { id: 'radio', label: t('Radio'), icon: Radio, page: 'radio', props: {} }
+  const tabs = $derived([
+    ...all.filter(({ props }) => !app.prefs.hiddenTabs?.some((x) => x === props.type)),
+    ...(app.prefs.radio ? [radio] : []),
+  ])
   const people = $derived(watching())
   const names = $derived(people.map((p) => p.name).join(', '))
   const side = $derived(app.prefs.menu === 'side')
@@ -53,7 +57,7 @@
       ? 'h-14! w-18 flex-col justify-center gap-1! rounded-2xl! px-0! text-xs!'
       : iconOnly
         ? 'h-10! w-10 justify-center px-0!'
-        : 'h-10! px-4! narrow:px-2.5!'} {active ? '' : 'text-white/70'}"
+        : `h-10! px-4! narrow:px-2.5! ${app.prefs.radio ? 'not-tv:max-[1060px]:px-2.5!' : ''}`} {active ? '' : 'text-white/70'}"
     aria-current={active ? 'page' : undefined}
     title={iconOnly && !side ? tab.label : undefined}
     onfocus={(e) => dwell(e.currentTarget, tab, active)}
@@ -97,11 +101,13 @@
     class="vt-nav pointer-events-none absolute inset-x-0 top-6 z-10 flex justify-center gap-2 *:pointer-events-auto narrow:top-3 narrow:justify-start narrow:px-3"
     data-block-exit="left right"
   >
-    <!-- Shrinks in a small window rather than going under the tabs, about 31rem wide in the middle. -->
+    <!-- Shrinks in a small window rather than going under the tabs, about 31rem wide in the middle, 37rem with the radio. -->
     <img
       src={logo}
       alt="Poplaxy"
-      class="pointer-events-none! absolute top-1 left-(--gutter) h-9 max-w-[calc(50%-16.5rem-var(--gutter))] object-contain object-left narrow:hidden"
+      class="pointer-events-none! absolute top-1 left-(--gutter) h-9 {app.prefs.radio
+        ? 'max-w-[calc(50%-19.5rem-var(--gutter))]'
+        : 'max-w-[calc(50%-16.5rem-var(--gutter))]'} object-contain object-left narrow:hidden"
     />
     <div class="surface isolate rounded-full p-1">{@render button(search, true)}</div>
     <div class="surface isolate flex rounded-full p-1">

@@ -120,6 +120,22 @@ export interface Subtitle {
   addon?: string
 }
 
+/** A radio station, as it is kept in the favorites. */
+export interface Station {
+  /** On Radio Browser. */
+  id: string
+  name: string
+  url: string
+  logo?: string
+  /** Its website, without a path. */
+  site?: string
+  /** Code of two letters. */
+  country?: string
+  tags: string[]
+  /** "MP3 128 kbit/s" */
+  quality: string
+}
+
 /* --- App --- */
 
 export interface Addon {
@@ -235,6 +251,10 @@ export interface Prefs {
   updates: boolean
   /** Shows what is being watched on Discord. */
   discord?: boolean
+  /** Adds the tab of the radio stations, from Radio Browser. */
+  radio?: boolean
+  /** Code of the country whose stations are listed, empty for all; that of the system when missing. */
+  radioCountry?: string
   menu?: 'top' | 'side'
   /** Tabs removed from the menu; the home page always stays. */
   hiddenTabs?: Screen[]
@@ -351,6 +371,9 @@ export interface PageProps {
   home: { type?: string }
   search: { query?: string }
   settings: Record<string, never>
+  radio: Record<string, never>
+  /** `list`: the stations it was picked from, to go to the next one. */
+  listen: { station: Station; list: Station[] }
   profiles: Record<string, never>
   welcome: Record<string, never>
   genre: { type: string; genre: string }
@@ -397,7 +420,7 @@ export interface Chapter {
 }
 
 /** Buttons of the media controls of the desktop. `seek` goes to a time, `step` moves by some seconds. */
-export type MediaAction = 'play' | 'pause' | 'toggle' | 'stop' | 'next' | 'seek' | 'step'
+export type MediaAction = 'play' | 'pause' | 'toggle' | 'stop' | 'next' | 'previous' | 'seek' | 'step'
 
 export interface PlayerState {
   pos: number
@@ -406,6 +429,8 @@ export interface PlayerState {
   buffering: boolean
   tracks: Track[]
   chapters: Chapter[]
+  /** What a radio says it is playing, empty when it does not. */
+  song: string
   ended: boolean
   error: string
 }

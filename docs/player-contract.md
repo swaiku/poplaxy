@@ -16,7 +16,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 
 | Command | Value | Notes |
 | --- | --- | --- |
-| `load` | `{ url, title, start, volume, headers }` | Replaces the current video. `start` is in seconds |
+| `load` | `{ url, title, start, volume, headers }` | Replaces the current video. `start` is in seconds; at 0, a live stream starts from the present |
 | `stop` | `null` | Frees the video and the network |
 | `pause` | `boolean` | |
 | `seek` | seconds | |
@@ -40,6 +40,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | `paused`, `buffering`, `ended` | `boolean` | |
 | `tracks` | `{ id, type, lang, title, selected, forced, codec, external }[]` | `forced`: only the lines a dub needs. `external` is the address of an added subtitle file, otherwise empty |
 | `chapters` | `{ title, time }[]` | |
+| `song` | text | What a radio says it is playing (ICY), often `Artist - Title`. Never in a browser, which cannot read it |
 | `error` | English sentence | Ends playback. Add its translation to `src/lib/i18n/fr.ts` |
 
 ## Adding a command

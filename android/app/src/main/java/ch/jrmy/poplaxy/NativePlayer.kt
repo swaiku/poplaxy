@@ -13,6 +13,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -169,7 +170,9 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build().apply {
                 addListener(listener)
-                setMediaItem(MediaItem.fromUri(url), (request.optDouble("start", 0.0) * 1000).toLong())
+                // From the beginning, or from the present for a live stream, whose beginning may be hours ago.
+                val start = request.optDouble("start", 0.0)
+                setMediaItem(MediaItem.fromUri(url), if (start > 0) (start * 1000).toLong() else C.TIME_UNSET)
                 prepare()
                 play()
             }
@@ -207,6 +210,10 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
 
         // Also when another app takes the sound.
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = emit(JSONObject().put("paused", !playWhenReady))
+
+        // What a radio is playing.
+        override fun onMediaMetadataChanged(metadata: MediaMetadata) =
+            emit(JSONObject().put("song", listOfNotNull(metadata.artist, metadata.title).joinToString(" - ")))
 
         override fun onTracksChanged(tracks: Tracks) {
             // The added subtitle shows up here: select it once.
