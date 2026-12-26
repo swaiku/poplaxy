@@ -56,7 +56,7 @@
 
   tellDiscordBrowsing()
 
-  // After the opening, which would hide the message.
+  // After the opening, which would hide the dialog.
   $effect(() => {
     if (!phone && !intro) untrack(checkUpdate)
   })
@@ -123,7 +123,7 @@
 <Chrome />
 {#if intro}<Intro onshown={() => (veiled = false)} onend={() => (intro = veiled = false)} />{/if}
 {#if app.toast}
-  <div class="toast toast-center z-50" role={app.toastKind === 'error' ? 'alert' : 'status'} transition:fly={{ y: 40, duration: 250 }}>
-    <div class="alert {app.toastKind === 'error' ? 'alert-error' : 'alert-info'}">{app.toast}</div>
+  <div class="toast toast-center z-50" role="alert" transition:fly={{ y: 40, duration: 250 }}>
+    <div class="alert alert-error">{app.toast}</div>
   </div>
 {/if}

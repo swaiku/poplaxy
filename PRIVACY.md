@@ -20,7 +20,7 @@ To show and play something, the app contacts the services below. Like any websit
 | Radio Browser (radio-browser.info) | **Off** until you turn it on. Radio tab, and Explore | Country, language, genre, searches, including those for titles in Explore, and the station played |
 | Radio stations and their websites | The same | Station played. The logos of those shown are downloaded from their own websites |
 | Discord (Linux) | **Off** until you turn it on. While the app is open, never for a guest | That you are looking for a movie. During playback: title, episode, progress, and the address of the Cinemeta poster. On a radio: station, song, and the address of its logo. Handed to the Discord app of your computer, which shows them on your profile |
-| GitHub | On, can be turned off in Settings, About. At startup | Nothing, it only gives the number of the latest version |
+| GitHub | On, can be turned off in Settings, About. At startup | Nothing, it only gives the number and the notes of the latest version |
 | Media controls of the desktop (Linux) | During playback. Only the name Poplaxy for a guest | Title, episode, progress, and the address of the Cinemeta poster, or the station, its song and its logo. The desktop downloads the picture. Stays on your computer, where the other apps of your session can read it, and the lock screen may show it |
 | YouTube and streaming platforms | When you open a trailer or a title there | Handled by their own app or website |
 

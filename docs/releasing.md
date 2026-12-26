@@ -1,7 +1,7 @@
 # Releasing
 
 1. On GitHub, **Actions → Prepare release → Run workflow**, and pick `patch`, `minor` or `major`.
-2. It opens a `🔖 Release vX.Y.Z` pull request to `main`, with the version and the changelog. **Close it and reopen it**: GitHub does not start the checks of a pull request opened by a workflow, and yours build every package. Edit `CHANGELOG.md` on that branch if a line needs it: its section becomes the notes of the release. Software centers show the notes of `linux/ch.jrmy.poplaxy.metainfo.xml`, made from the same section: edit them too.
+2. It opens a `🔖 Release vX.Y.Z` pull request to `main`, with the version and the changelog. **Close it and reopen it**: GitHub does not start the checks of a pull request opened by a workflow, and yours build every package. Edit `CHANGELOG.md` on that branch if a line needs it: its section becomes the notes of the release, which the app shows to those who have an older version, without the last three groups (dependencies, documentation, under the hood). A few words of your own, in English, can go before the first group. Software centers show the notes of `linux/ch.jrmy.poplaxy.metainfo.xml`, made from the same section: edit them too.
 3. Try the packages, attached to the CI run. The APK is only signed with the release key in step 4.
 4. Merge it, **with a merge commit**. The packages are built again, signed, then published together with the tag. If one fails, nothing is published: fix it and run the workflow again. The Flatpak repository goes online last, on GitHub Pages: if only that job fails, or the Homebrew one, run it again alone.
 5. `main` is merged back into `develop` by a pull request that merges itself.
