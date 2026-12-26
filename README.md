@@ -88,13 +88,29 @@ Everything is on the [releases page](https://github.com/swaiku/poplaxy/releases/
 
 | Platform | File | How |
 | --- | --- | --- |
-| **Android TV** 7 or later | `Poplaxy-android-tv.apk` | Send it to the TV, or `adb install -r Poplaxy-android-tv.apk` |
+| **Android TV** 7 or later | `Poplaxy-android-tv.apk` | [From the TV or a phone](#on-android-tv), or `adb install -r Poplaxy-android-tv.apk` |
 | **Linux**, Flatpak | `Poplaxy-x86_64.flatpak` | `flatpak install Poplaxy-x86_64.flatpak` |
 | **Linux**, AppImage | `Poplaxy-x86_64.AppImage` | `chmod +x`, then open it |
+
+On Linux, the Flatpak updates with your other apps, or with `flatpak update`. The AppImage updates with [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). A Flatpak of version 0.3.0 has to be replaced by hand once: `flatpak uninstall ch.jrmy.poplaxy`, which keeps your data, then install the new one.
 
 On a computer plugged into a TV, start it with `--tv`: full screen, and sized for a couch.
 
 The files come with their SHA-256 sums, and a proof that they were built from this repository: `gh attestation verify FILE --repo swaiku/poplaxy`.
+
+### On Android TV
+
+There are two easy ways. The first time, the TV asks you to allow the app you use to install others.
+
+- **With the TV alone**: install [Downloader](https://play.google.com/store/apps/details?id=com.esaba.downloader) on it, and enter this address, which always gives the latest version:
+
+  ```
+  https://github.com/swaiku/poplaxy/releases/latest/download/Poplaxy-android-tv.apk
+  ```
+
+- **With a phone or a computer**, on the same network: install [LocalSend](https://localsend.org), which is open source, on both. Download [the APK](https://github.com/swaiku/poplaxy/releases/latest/download/Poplaxy-android-tv.apk), send it to the TV, and open it there.
+
+To update, do the same again: your settings and lists are kept.
 
 ### Keyboard
 

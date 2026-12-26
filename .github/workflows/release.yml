@@ -47,6 +47,7 @@ jobs:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      FLATPAK_GPG_KEY: ${{ secrets.FLATPAK_GPG_KEY }}
 
   publish:
     name: Publish
@@ -83,3 +84,17 @@ jobs:
         run: |
           gh pr create --base develop --head main --title "🔀 Bring $TAG back into develop" --body "Merge it with a merge commit, not a squash."
           gh pr merge main --auto --merge || echo "::warning::Merge this pull request by hand."
+
+  # Where `flatpak update` looks. After the release, so that nobody gets a version that was not published.
+  flatpak-repository:
+    name: Flatpak repository
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      pages: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

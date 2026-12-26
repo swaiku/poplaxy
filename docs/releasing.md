@@ -3,7 +3,7 @@
 1. On GitHub, **Actions → Prepare release → Run workflow**, and pick `patch`, `minor` or `major`.
 2. It opens a `🔖 Release vX.Y.Z` pull request to `main`, with the version and the changelog. **Close it and reopen it**: GitHub does not start the checks of a pull request opened by a workflow, and yours build every package. Edit `CHANGELOG.md` on that branch if a line needs it: its section becomes the notes of the release. Software centers show the notes of `linux/ch.jrmy.poplaxy.metainfo.xml`, made from the same section: edit them too.
 3. Try the packages, attached to the CI run. The APK is only signed with the release key in step 4.
-4. Merge it, **with a merge commit**. The packages are built again, signed, then published together with the tag. If one fails, nothing is published: fix it and run the workflow again.
+4. Merge it, **with a merge commit**. The packages are built again, signed, then published together with the tag. If one fails, nothing is published: fix it and run the workflow again. The Flatpak repository goes online last, on GitHub Pages: if only that job fails, run it again alone.
 5. `main` is merged back into `develop` by a pull request that merges itself.
 
 The version is only written in `package.json`. Android, the Flatpak and the About screen read it from there.
@@ -20,6 +20,22 @@ gh secret set ANDROID_KEYSTORE_BASE64 --body "$(base64 -w0 poplaxy.jks)"
 gh secret set ANDROID_KEYSTORE_PASSWORD
 gh secret set ANDROID_KEY_ALIAS --body poplaxy
 ```
+
+### Flatpak key and repository
+
+Flatpak only takes updates signed with the key it got at the installation. **If it is lost, everyone has to install the Flatpak again.** Keep a copy in the same place as the other one.
+
+```sh
+gpg --batch --passphrase '' --quick-gen-key 'Poplaxy Flatpak' rsa4096 sign never
+gpg --armor --export-secret-keys 'Poplaxy Flatpak' > poplaxy-flatpak.asc
+gh secret set FLATPAK_GPG_KEY < poplaxy-flatpak.asc
+# Turns GitHub Pages on, and lets main publish there: by default only develop can.
+gh api -X POST repos/swaiku/poplaxy/pages -f build_type=workflow
+gh api -X PUT repos/swaiku/poplaxy/environments/github-pages -F 'deployment_branch_policy[protected_branches]=false' -F 'deployment_branch_policy[custom_branch_policies]=true'
+gh api -X POST repos/swaiku/poplaxy/environments/github-pages/deployment-branch-policies -f name=main
+```
+
+The AppImage needs no key: it holds the address of the latest release, where its `.zsync` file tells what changed.
 
 ### Settings of the repository
 
