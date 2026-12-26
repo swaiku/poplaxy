@@ -102,11 +102,7 @@ The files come with their SHA-256 sums, and a proof that they were built from th
 
 There are two easy ways. The first time, the TV asks you to allow the app you use to install others.
 
-- **With the TV alone**: install [Downloader](https://play.google.com/store/apps/details?id=com.esaba.downloader) on it, and enter this address, which always gives the latest version:
-
-  ```
-  https://github.com/swaiku/poplaxy/releases/latest/download/Poplaxy-android-tv.apk
-  ```
+- **With the TV alone**: install [Downloader](https://play.google.com/store/apps/details?id=com.esaba.downloader) on it, and enter the code **`3970215`**. It always gives the latest version, from `https://github.com/swaiku/poplaxy/releases/latest/download/Poplaxy-android-tv.apk`.
 
 - **With a phone or a computer**, on the same network: install [LocalSend](https://localsend.org), which is open source, on both. Download [the APK](https://github.com/swaiku/poplaxy/releases/latest/download/Poplaxy-android-tv.apk), send it to the TV, and open it there.
 
