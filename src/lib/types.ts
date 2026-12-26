@@ -396,6 +396,9 @@ export interface Chapter {
   time: number
 }
 
+/** Buttons of the media controls of the desktop. `seek` goes to a time, `step` moves by some seconds. */
+export type MediaAction = 'play' | 'pause' | 'toggle' | 'stop' | 'next' | 'seek' | 'step'
+
 export interface PlayerState {
   pos: number
   dur: number

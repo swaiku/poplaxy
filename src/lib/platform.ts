@@ -1,4 +1,5 @@
 // The only file that knows which app the interface runs in: the rest of the code asks what the platform can do.
+import type { Media } from './player/media'
 import type { Activity } from './player/presence'
 import type { Commands, Stream } from './types'
 
@@ -79,6 +80,9 @@ export function openPlatform({ externalUrl = '', androidTvUrl }: Stream) {
 
 /** Shows an activity on the Discord profile, or none. */
 export const showOnDiscord = (activity: Activity | null) => linux?.discord(activity)
+
+/** Shows a video in the media controls of the desktop, or removes them. */
+export const showMedia = (media: Media | null) => linux?.media(media)
 
 /** Lets phones in and gives the address to open; empty without a local network. */
 export const phoneAddress = () => android?.phone() ?? ''

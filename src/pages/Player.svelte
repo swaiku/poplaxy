@@ -13,8 +13,11 @@
   import { nextEpisode } from '$lib/utils/progress'
   import { createSeeker } from '$lib/player/seeker.svelte'
   import { followLanguages } from '$lib/player/languages.svelte'
+  import { followDesktop } from '$lib/player/desktop.svelte'
+  import { nowPlaying } from '$lib/player/media'
   import { tellDiscord } from '$lib/player/discord.svelte'
   import { offerNext } from '$lib/player/next.svelte'
+  import { GUEST } from '$lib/utils/profiles'
   import { clamp } from '$lib/utils/math'
   import { timer } from '$lib/utils/timer'
   import { mergeSegments, splitTimeline, withEndCredits } from '$lib/player/segments'
@@ -180,6 +183,16 @@
     }
     seekTo(segment.end)
   }
+  const line = $derived(others ? t('Trailer') : video.episode ? [episodeTag(video), video.name].filter(Boolean).join(' · ') : '')
+  followDesktop(() => nowPlaying(meta, line, !!next, app.profile === GUEST), {
+    play: () => player.paused && toggle(),
+    pause: () => !player.paused && toggle(),
+    toggle,
+    stop: () => leave(),
+    next: () => playNext(),
+    seek: seekTo,
+    step: (by) => seekTo(pos + by),
+  })
   function setVolume(v: number) {
     muted = false
     setPref('volume', v)
@@ -336,11 +349,7 @@
   <div class="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/60 to-transparent"></div>
   <div class="absolute top-3 flex h-11 flex-col justify-center left-18">
     <h1 class="max-w-[60vw] truncate text-lg leading-tight font-bold">{meta.name}</h1>
-    {#if others}<p class="text-xs text-white/70">{t('Trailer')}</p>{:else if video.episode}<p
-        class="max-w-[60vw] truncate text-xs text-white/70"
-      >
-        {episodeTag(video)}{video.name ? ` · ${video.name}` : ''}
-      </p>{/if}
+    {#if line}<p class="max-w-[60vw] truncate text-xs text-white/70">{line}</p>{/if}
   </div>
 </div>
 
