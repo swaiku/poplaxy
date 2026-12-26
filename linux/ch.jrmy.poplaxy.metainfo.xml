@@ -66,6 +66,30 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.0" date="2026-12-26">
+      <description>
+        <p>Features</p>
+        <ul>
+          <li>Show what you are doing on Discord, on Linux</li>
+          <li>Fill the screen without distortion on TVs whose video chip cannot crop</li>
+          <li>Show pictures, a French description and release notes in software centers</li>
+          <li>Update the Linux apps easily, and tell when a new version is out</li>
+          <li>Control playback from the Linux desktop, its lock screen and the media keys</li>
+          <li>Listen to radio stations from all over the world, off by default</li>
+          <li>Show what a new version brings, and open it from there</li>
+          <li>Keep the radio on while browsing, with a sleep timer and a screen saver</li>
+        </ul>
+        <p>Fixes</p>
+        <ul>
+          <li>Show black around the movie on Android TV, not the color of the app</li>
+        </ul>
+        <p>Interface</p>
+        <ul>
+          <li>Offer to skip the intro by default, and always when the file marks it</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.4.0</url>
+    </release>
     <release version="0.3.0" date="2026-12-25">
       <description>
         <p>Features</p>
