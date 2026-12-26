@@ -48,8 +48,8 @@ class MainActivity : Activity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = assets.shouldInterceptRequest(request.url)
 
-                // The native bridge is only offered to our page: no navigation elsewhere.
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+                // The native bridge is only offered to our page: no navigation elsewhere. It may start itself again.
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.toString() != PAGE
 
                 // Low memory: the system may kill the page during a movie, reload it.
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
@@ -71,7 +71,7 @@ class MainActivity : Activity() {
                 addView(web)
             }
         )
-        web.loadUrl("https://${WebViewAssetLoader.DEFAULT_DOMAIN}/index.html")
+        web.loadUrl(PAGE)
         web.requestFocus()
     }
 
@@ -134,6 +134,7 @@ class MainActivity : Activity() {
     }
 
     private companion object {
+        const val PAGE = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}/index.html"
         const val PAGE_TIMEOUT = 5L // seconds
     }
 
