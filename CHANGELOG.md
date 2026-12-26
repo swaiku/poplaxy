@@ -2,6 +2,19 @@
 
 Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).
 
+## v0.4.1 (2026-12-26)
+
+Two fixes for Android TV.
+
+**Fill the screen** now works on Vestel TVs whose video chip cannot crop, and keeps the HDR of most movies. The black bars that are part of the picture are cut too, and the size no longer changes during the movie. "Original" still shows everything.
+
+**Backups** restored from a phone show up right away, without closing the app.
+
+### 🐛 Fixes
+
+- Fill the screen on Vestel TVs, and keep HDR while doing it (#16) ([d923af9](https://github.com/swaiku/poplaxy/commit/d923af9743abb64279736aea967b2d81bf630c1e))
+- Show the restored data right away on Android TV (#17) ([d22369c](https://github.com/swaiku/poplaxy/commit/d22369c1b62675c18dd8b1943b32117de3657f0d))
+
 ## v0.4.0 (2026-12-26)
 
 Poplaxy now has a radio, and fits better into the Linux desktop.
