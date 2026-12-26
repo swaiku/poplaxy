@@ -40,10 +40,15 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private val clock = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
-            player?.let { if (it.isPlaying) emit(JSONObject().put("pos", it.currentPosition / 1000.0)) }
-            clock.postDelayed(this, POSITION_EVERY)
+            player?.let { if (it.isPlaying) emit(JSONObject().put("pos", it.currentPosition / 1000.0).putOpt("level", level(it))) }
+            clock.postDelayed(this, if (meter == null) POSITION_EVERY else LEVEL_EVERY)
         }
     }
+
+    private var meter: LevelMeter? = null
+
+    // The position of an HLS radio is that of a window that moves: the last level is close enough.
+    private fun level(player: ExoPlayer) = meter?.at(if (player.isCurrentMediaItemDynamic) null else player.currentPosition)
 
     fun handle(command: String, value: Any?) {
         if (command == "load") return load(value as JSONObject)
@@ -165,7 +170,8 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setDefaultRequestProperties(headers.keys().asSequence().associateWith { headers.getString(it) })
-        player = ExoPlayer.Builder(context, SoundRenderers(context))
+        meter = if (request.optBoolean("levels")) LevelMeter() else null
+        player = ExoPlayer.Builder(context, SoundRenderers(context, meter))
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build().apply {
@@ -292,6 +298,7 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private companion object {
         const val EXTERNAL = "poplaxy-sub"
         const val POSITION_EVERY = 250L // ms
+        const val LEVEL_EVERY = 200L // ms: each one draws the page again
         const val ABOVE_CONTROLS = 0.24f // share of the height
         val OWN_COLORS = Regex("dv(he|h1|av|a1)\\.05.*")
 

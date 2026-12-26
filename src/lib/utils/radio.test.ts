@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { addStations, countryOf, hueOf, initials, neighbour, songOf, stationsUrl, type RawStation } from './radio'
+import {
+  addStations,
+  barsOf,
+  countryOf,
+  hueOf,
+  initials,
+  minutesLeft,
+  neighbour,
+  retryDelay,
+  songOf,
+  stationsUrl,
+  type RawStation,
+} from './radio'
 
 const raw = (stationuuid: string, more: Partial<RawStation> = {}): RawStation => ({
   ...{ stationuuid, name: `Radio ${stationuuid}`, url: `https://radio.example/${stationuuid}`, countrycode: 'CH' },
@@ -87,4 +99,32 @@ test('radio: the list goes round', () => {
   const list = addStations([], [raw('a'), raw('b'), raw('c')])
   assert.equal(neighbour(list, 'c', 1).id, 'a')
   assert.equal(neighbour(list, 'a', -1).id, 'c')
+})
+
+test('radio: a station that was cut is asked again, less and less often, then no more', () => {
+  const delays: number[] = []
+  for (let delay = retryDelay(0); delay !== undefined; delay = retryDelay(delays.length)) delays.push(delay)
+  assert.equal(delays[0], 1000)
+  assert.deepEqual(
+    delays,
+    delays.toSorted((a, b) => a - b),
+  )
+  const total = delays.reduce((sum, d) => sum + d, 0)
+  assert.ok(total > 2 * 60_000 && total < 5 * 60_000)
+})
+
+test('radio: the sleep timer says a minute until its very end', () => {
+  assert.equal(minutesLeft(30 * 60_000, 0), 30)
+  assert.equal(minutesLeft(30 * 60_000, 1), 30)
+  assert.equal(minutesLeft(1, 0), 1)
+  assert.equal(minutesLeft(0, 5), 0)
+})
+
+test('radio: the bars follow the sound, however loud the station is', () => {
+  assert.deepEqual(barsOf([-20, -10, -15], 3), [0, 1, 0.5])
+  assert.deepEqual(barsOf([-40, -30, -35], 3), [0, 1, 0.5])
+  assert.deepEqual(barsOf([-30, -20, -10], 2), [0.5, 1])
+  assert.deepEqual(barsOf([-10, -10.6], 2), [1, 0.9])
+  assert.deepEqual(barsOf([-10, -90], 3), [0, 1, 0])
+  assert.deepEqual(barsOf([-90], 2), [0, 0])
 })

@@ -9,6 +9,7 @@
   import { phone, platform } from '$lib/platform'
   import { tellDiscordBrowsing } from '$lib/player/discord.svelte'
   import { app, tell, toast } from '$lib/state/app.svelte'
+  import { radio } from '$lib/state/listening.svelte'
   import { back } from '$lib/state/navigation'
   import { checkUpdate } from '$lib/state/update.svelte'
   import { startRemote, focus, focusFirst } from '$lib/utils/remote'
@@ -16,6 +17,7 @@
   import Intro, { wanted } from '$lib/components/Intro.svelte'
   import Player from './pages/Player.svelte'
   import Nav from '$lib/components/Nav.svelte'
+  import RadioPlayer from '$lib/components/radio/RadioPlayer.svelte'
   import Home from './pages/Home.svelte'
   import Search from './pages/Search.svelte'
   import Radio from './pages/Radio.svelte'
@@ -120,6 +122,7 @@
   </main>
 {/each}
 
+{#if radio.open}<RadioPlayer />{/if}
 <Chrome />
 {#if intro}<Intro onshown={() => (veiled = false)} onend={() => (intro = veiled = false)} />{/if}
 {#if app.toast}

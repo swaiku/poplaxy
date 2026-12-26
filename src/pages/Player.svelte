@@ -6,6 +6,7 @@
   import { FADE } from '$lib/utils/motion'
   import { app, setPref, toast } from '$lib/state/app.svelte'
   import { fetchSegments, fetchStreams, fetchSubtitles } from '$lib/state/catalog'
+  import { radio } from '$lib/state/listening.svelte'
   import { back } from '$lib/state/navigation'
   import { saveProgress } from '$lib/state/playback'
   import { player, send } from '$lib/player/engine.svelte'
@@ -311,6 +312,7 @@
 
   onMount(() => {
     document.documentElement.classList.add('playing')
+    radio.close() // there is a single engine
     start(props.start)
     wake()
     const saver = setInterval(store, SAVE_EVERY)

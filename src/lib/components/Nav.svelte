@@ -4,8 +4,10 @@
   import { House, Film, Tv, Radio, Search, Settings } from '@lucide/svelte'
   import { app } from '$lib/state/app.svelte'
   import Avatar from './Avatar.svelte'
+  import NowPlaying from './radio/NowPlaying.svelte'
   import Torii from './Torii.svelte'
   import { watching } from '$lib/state/profiles.svelte'
+  import { radio } from '$lib/state/listening.svelte'
   import { openTab, push } from '$lib/state/navigation'
   import logo from '../../assets/logo.svg'
   import mark from '../../assets/mark.svg'
@@ -27,10 +29,10 @@
     { id: 'series', label: t('Series'), icon: Tv, page: 'home', props: { type: 'series' } },
     { id: 'anime', label: t('Anime'), icon: Torii, page: 'home', props: { type: 'anime' } },
   ]
-  const radio: Tab = { id: 'radio', label: t('Radio'), icon: Radio, page: 'radio', props: {} }
+  const radioTab: Tab = { id: 'radio', label: t('Radio'), icon: Radio, page: 'radio', props: {} }
   const tabs = $derived([
     ...all.filter(({ props }) => !app.prefs.hiddenTabs?.some((x) => x === props.type)),
-    ...(app.prefs.radio ? [radio] : []),
+    ...(app.prefs.radio ? [radioTab] : []),
   ])
   const people = $derived(watching())
   const names = $derived(people.map((p) => p.name).join(', '))
@@ -66,7 +68,7 @@
     {#if active}<span class="{iconOnly && !side ? '' : 'vt-pill'} absolute inset-0 -z-1 bg-white/20 {side ? 'rounded-2xl' : 'rounded-full'}"
       ></span>{/if}
     <tab.icon class={iconOnly || side ? 'size-5' : 'size-4 narrow:size-5'} /><span
-      class={side ? '' : iconOnly ? 'sr-only' : 'narrow:sr-only'}>{tab.label}</span
+      class={side ? '' : iconOnly ? 'sr-only' : radio.open ? 'not-tv:max-[1150px]:sr-only' : 'narrow:sr-only'}>{tab.label}</span
     >
   </button>
 {/snippet}
@@ -93,7 +95,10 @@
     <div class="flex flex-col gap-2 short:gap-0">
       {#each [search, ...tabs] as tab (tab.id)}{@render button(tab)}{/each}
     </div>
-    <div class="flex flex-col gap-2 short:gap-0">{@render who()}{@render button(settings)}</div>
+    <div class="flex flex-col gap-2 short:gap-0">
+      {#if radio.open}<div class="mb-2 self-center short:mb-0"><NowPlaying /></div>{/if}
+      {@render who()}{@render button(settings)}
+    </div>
   </nav>
 {:else}
   <!-- Full width, but clicks go through: the top of the window also moves it (Chrome.svelte). -->
@@ -114,8 +119,9 @@
       {#each tabs as tab (tab.id)}{@render button(tab)}{/each}
     </div>
     <!-- On Linux the corner is taken by the window buttons, whose size is in px. -->
-    <div class="surface absolute isolate flex rounded-full p-1 {platform.titleBar ? 'right-[128px]' : 'right-6 narrow:right-3'}">
-      {@render who()}{@render button(settings, true)}
+    <div class="absolute flex gap-2 {platform.titleBar ? 'right-[128px]' : 'right-6 narrow:right-3'}">
+      {#if radio.open}<NowPlaying />{/if}
+      <div class="surface isolate flex rounded-full p-1">{@render who()}{@render button(settings, true)}</div>
     </div>
   </nav>
 {/if}

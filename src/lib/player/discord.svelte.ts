@@ -2,6 +2,7 @@ import { t } from '$lib/i18n'
 import { episodeTag } from '$lib/i18n/format'
 import { platform, showOnDiscord } from '$lib/platform'
 import { app } from '$lib/state/app.svelte'
+import { radio } from '$lib/state/listening.svelte'
 import { GUEST } from '$lib/utils/profiles'
 import { clock } from '$lib/utils/time'
 import type { Meta, Station, Video } from '$lib/types'
@@ -23,8 +24,7 @@ const playing = () => app.stack.at(-1)?.page === 'player'
 
 /** Outside of the player: looking for something to watch, unless a radio plays. */
 export function tellDiscordBrowsing() {
-  const radio = $derived(app.stack.at(-1)?.page === 'listen') // tellDiscordRadio
-  const now = $derived(!allowed() || radio ? 'nothing' : playing() ? 'playing' : 'browsing')
+  const now = $derived(!allowed() ? 'nothing' : playing() ? 'playing' : radio.open ? 'radio' : 'browsing') // radio: tellDiscordRadio
   $effect(() => {
     if (now === 'nothing') showOnDiscord(null)
     else if (now === 'browsing') showOnDiscord(browsing(t('Looking for a movie'), JOKES[Math.floor(Math.random() * JOKES.length)], OPENED))

@@ -23,6 +23,8 @@ export const platform = {
   /** The app sets the volume; otherwise the remote does it on the TV itself. */
   volume: !android,
   fullscreen: !android,
+  /** The sound goes on when the app is hidden; otherwise the home button pauses it. */
+  background: !android,
   /** The engine lets the surround sound and the hardware decoding be turned off. */
   engineOptions: !!linux,
   /** A native engine plays every format; otherwise the browser does what it can. */

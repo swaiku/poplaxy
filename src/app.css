@@ -491,13 +491,136 @@ input {
   overflow: auto;
   scrollbar-width: none;
 }
+/* The radio being played, in the menu (NowPlaying.svelte). It opens over what is next to it, without moving anything:
+   for the arrows, the button keeps the size of its logo. */
+.now {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(2.5rem + 0.5rem + 2px); /* as high as the other groups of the menu */
+  height: calc(2.5rem + 0.5rem + 2px);
+  cursor: pointer;
+  outline: none;
+}
+.now-body {
+  position: absolute;
+  width: max-content;
+  inset-block: 0;
+  right: 0;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  border-radius: 2rem;
+  padding: 0 0.5rem;
+  transition: background-color 150ms;
+}
+.side .now:not(.now-open) .now-body {
+  right: auto;
+  left: 0;
+  flex-direction: row;
+}
+.now-text {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  text-align: left;
+  transition:
+    grid-template-columns 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 200ms;
+}
+.now-text > span {
+  min-width: 0;
+  max-width: 17rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.mouse .now:not(:hover) .now-text {
+  transition-delay: 600ms; /* the mouse may come back */
+}
+.now-open .now-text,
+.now:hover .now-text,
+html:not(.mouse) .now:focus .now-text {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+.now:hover .now-body {
+  background: var(--color-base-300);
+}
+html:not(.mouse) .now:focus .now-body {
+  background: #fff;
+  color: var(--color-base-100);
+}
+.beat {
+  width: 0.2rem;
+  height: 100%;
+  border-radius: 1rem;
+  background: var(--color-accent);
+  transform: scaleY(calc(0.2 + 0.8 * var(--height)));
+  transform-origin: bottom;
+}
+html:not(.tv) .beat {
+  transition: transform 100ms linear;
+}
+.beating .beat {
+  animation: beat 900ms ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -370ms);
+}
+/* 5 frames per second, like the smoke. */
+.tv .beating .beat {
+  animation-duration: 1000ms;
+  animation-delay: calc(var(--i) * -400ms);
+  animation-timing-function: steps(5);
+}
+@keyframes beat {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Nothing moves below the screen of a radio left alone (Ambient.svelte), nor draws it again. */
+.asleep main * {
+  animation-play-state: paused !important;
+}
+
+/* Behind a radio (Smoke.svelte). Small pictures stretched over the screen, that only slide.
+   Few frames per second, all at the same time: enough for smoke, and at 15 the emulator of the TV spends a whole core on it. */
+.smoke {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  will-change: transform;
+  animation: smoke 90s steps(var(--frames)) infinite alternate;
+  --frames: 1800;
+}
+.smoke + .smoke {
+  animation-duration: 180s;
+  animation-direction: alternate-reverse;
+  --frames: 3600;
+}
+.tv .smoke {
+  --frames: 450;
+}
+.tv .smoke + .smoke {
+  --frames: 900;
+}
+@keyframes smoke {
+  from {
+    transform: translate(-18%, -12%) rotate(-25deg);
+  }
+  to {
+    transform: translate(18%, 12%) rotate(35deg);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .tile,
   .card,
   .shelf::after,
   .wide,
   .enter,
-  .settle {
+  .settle,
+  .smoke,
+  .beat,
+  .now-text {
     transition: none;
     animation: none;
   }

@@ -3,6 +3,7 @@ import { tick } from 'svelte'
 import type { PageName, PageProps, StackEntry } from '$lib/types'
 import { sound, type SoundName } from '$lib/utils/sounds'
 import { app } from './app.svelte'
+import { radio } from './listening.svelte'
 
 // The browser animates between the two states (see "Page transitions" in app.css).
 function animate(kind: 'none' | 'forward' | 'back' | 'tab', change: () => void) {
@@ -37,7 +38,7 @@ export const openTab = <P extends PageName>(page: P, props: PageProps[P], stay =
 
 // Silent during a movie, and while a radio plays.
 export function chime(name: SoundName) {
-  if (app.prefs.sounds && !['player', 'listen'].includes(app.stack.at(-1)!.page)) sound(name)
+  if (app.prefs.sounds && !radio.on && !['player', 'listen'].includes(app.stack.at(-1)!.page)) sound(name)
 }
 
 const closers = new WeakMap<StackEntry, (() => boolean)[]>()
@@ -53,6 +54,10 @@ export function closeFirst(close: () => boolean) {
 
 /** False when there is nothing left to go back to. */
 export function back() {
+  if (radio.asleep) {
+    radio.asleep = false
+    return true
+  }
   const top = app.stack.at(-1)!
   if (app.stack.length > 1 || top.page !== 'home' || top.props.type) chime('back')
   if (top.onback?.()) return true // the page closes its own panel first
