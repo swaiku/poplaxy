@@ -15,6 +15,7 @@ window.linux = {
   trailer: (id) => post('trailer', id),
   open: (url) => post('open', url),
   discord: (activity) => post('discord', activity),
+  media: (media) => post('media', media),
 };";
 
 /// Comes from addons: nothing but an id may end up in the address that gets opened.
@@ -91,6 +92,7 @@ pub fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
                         gtk::UriLauncher::new(&url).launch(Some(&window), gio::Cancellable::NONE, |_| {});
                     }
                     "discord" => crate::discord::show(message.get(1).unwrap_or(&Value::Null)),
+                    "media" => crate::mpris::show(message.get(1).unwrap_or(&Value::Null)),
                     // Settings page of an addon, in the browser.
                     "open" if text(1).starts_with("https://") => {
                         gtk::UriLauncher::new(text(1)).launch(Some(&window), gio::Cancellable::NONE, |_| {});

@@ -27,7 +27,7 @@ src/
     player/                       player contract, browser engine, sources, tracks, timeline
     utils/                        addon protocol, remote control, search, progress, sounds
     i18n/                         texts of the interface
-linux/                            Rust shell: window (main.rs), page (web.rs), player.rs and mpv.rs, discord.rs
+linux/                            Rust shell: window (main.rs), page (web.rs), player.rs and mpv.rs, discord.rs, mpris.rs
 android/                          Kotlin shell: MainActivity, NativePlayer, PhoneServer
 public/libre/                     small addon with free movies, to try playback
 about.plugin.ts                   version and components of the About screen, read at build time
@@ -46,6 +46,7 @@ scripts/                          release and commit checks
 - **Anime.** AniList gives the tab, the state, the characters and the watch order. ARM turns its ids into those of IMDb and Kitsu.
 - **Streaming platforms.** WatchHub gives the pages of a title; for an anime without an IMDb id, AniList does.
 - **Discord.** On Linux, `player/presence.ts` writes the activity and `linux/src/discord.rs` hands it to the socket of the Discord app. Off by default.
+- **Media controls.** On Linux, `linux/src/mpris.rs` publishes the video on D-Bus (MPRIS) for the panel, the lock screen and the media keys. It reads the state of mpv, and hands the buttons to the page (`player/desktop.svelte.ts`), which knows the next episode.
 - **Settings from a phone.** The TV serves the interface on the local network (`PhoneServer.kt`), protected by the code of the QR. `state/tv.ts` sends the commands, `state/addons.svelte.ts` runs them.
 - **Profiles.** Each person has their own data, under keys that end with `@id`; the first one keeps the plain keys (`utils/profiles.ts`). Nothing is kept for a guest.
 - **Icons.** `linux/icon.png` and the images in `android/app/src/main/res/drawable-nodpi/` are exports of the SVG files in `src/assets/`.

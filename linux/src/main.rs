@@ -1,6 +1,7 @@
 //! Linux shell: the web interface in WebKitGTK, laid over the video mpv draws in the same window.
 
 mod discord;
+mod mpris;
 mod mpv;
 mod player;
 mod web;
@@ -40,6 +41,7 @@ unsafe extern "C" fn on_events(_: *mut c_void) {
         APP.with_borrow(|app| {
             let Some(app) = app else { return };
             app.mpv.poll(|patch| {
+                mpris::follow(&patch);
                 if patch.get("pos").is_some() {
                     // mpv gives the position on every frame, the interface only needs 4 per second.
                     if LAST_POSITION.get().is_some_and(|t| t.elapsed() < POSITION_EVERY) {
