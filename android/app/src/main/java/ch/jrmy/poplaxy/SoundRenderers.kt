@@ -10,15 +10,17 @@ import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.AudioTrackAudioOutputProvider
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
+import androidx.media3.exoplayer.audio.TeeAudioProcessor
 
 /** Some TVs give 1 MB to the sound: Media3 asks for 2 to 4 with DTS-HD, and its own retries never go low enough. */
 @OptIn(UnstableApi::class)
-class SoundRenderers(context: Context) : DefaultRenderersFactory(context) {
+class SoundRenderers(context: Context, private val meter: LevelMeter?) : DefaultRenderersFactory(context) {
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink =
         DefaultAudioSink.Builder(context)
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
             .setAudioOutputProvider(SmallerBuffer(AudioTrackAudioOutputProvider.Builder(context).build()))
+            .apply { meter?.let { setAudioProcessors(arrayOf(TeeAudioProcessor(it))) } }
             .build()
 
     private class SmallerBuffer(provider: AudioOutputProvider) : ForwardingAudioOutputProvider(provider) {

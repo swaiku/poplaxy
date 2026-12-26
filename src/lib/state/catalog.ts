@@ -171,6 +171,16 @@ const hasPoster = ({ poster }: Meta) =>
     image.src = poster
   })
 
+const PICTURED = 24 // titles
+/** Titles of the home page that have a picture; none without a network. */
+export async function pictured() {
+  const rows = rowsOf('home').filter((c) => !isOwn(c))
+  const lists = await Promise.all(rows.slice(0, 3).map((c) => fetchCatalog(c.url).catch(() => [])))
+  return mergeResults(lists, '')
+    .filter((m) => m.background)
+    .slice(0, PICTURED)
+}
+
 /** Everywhere, or only in the catalogs of a type. */
 export async function search(query: string, type?: string) {
   const own = [...catalogs(type), ...rowsOf('home').filter((c) => c.list && (!type || c.type === type))]

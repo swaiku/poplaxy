@@ -372,8 +372,8 @@ export interface PageProps {
   search: { query?: string }
   settings: Record<string, never>
   radio: Record<string, never>
-  /** `list`: the stations it was picked from, to go to the next one. */
-  listen: { station: Station; list: Station[] }
+  /** `list`: the stations it was picked from, to go to the next one. Without a station, the one already open. */
+  listen: { station?: Station; list?: Station[] }
   profiles: Record<string, never>
   welcome: Record<string, never>
   genre: { type: string; genre: string }
@@ -431,6 +431,8 @@ export interface PlayerState {
   chapters: Chapter[]
   /** What a radio says it is playing, empty when it does not. */
   song: string
+  /** How loud it is, in dB: 0 at most, nothing when it is not measured. */
+  level?: number
   ended: boolean
   error: string
 }
@@ -441,6 +443,8 @@ export interface LoadRequest {
   start: number
   volume: number
   headers: Record<string, string>
+  /** Tells how loud the sound is. */
+  levels?: boolean
 }
 
 export interface Commands {

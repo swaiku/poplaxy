@@ -105,3 +105,21 @@ export const countryOf = (language: string) => new Intl.Locale(language).maximiz
 /** The one after, or before; the list goes round. */
 export const neighbour = (list: Station[], id: string, step: 1 | -1) =>
   list[(list.findIndex((s) => s.id === id) + step + list.length) % list.length]
+
+const RETRIES = [1, 2, 5, 10, 20, 30, 30, 60, 60] // s
+/** How long to wait before asking again for a station that was cut, in ms; nothing once it is time to give up. */
+export const retryDelay = (tries: number) => (RETRIES[tries] === undefined ? undefined : RETRIES[tries] * 1000)
+
+/** Never 0 before the end. Both in ms. */
+export const minutesLeft = (until: number, now: number) => Math.max(0, Math.ceil((until - now) / 60_000))
+
+const LEAST = 6 // dB between the lowest and the highest bar: below, a steady sound would jump around
+const SILENT = -60 // dB
+/** Heights from 0 to 1 of the last `count` levels, in dB, compared with those before: some radios are always loud. */
+export function barsOf(levels: number[], count: number) {
+  const heard = levels.filter((level) => level > SILENT)
+  const top = Math.max(...heard)
+  const range = Math.max(top - Math.min(...heard), LEAST)
+  const last = levels.slice(-count).map((level) => (level > SILENT ? 1 - (top - level) / range : 0))
+  return [...Array<number>(count - last.length).fill(0), ...last]
+}

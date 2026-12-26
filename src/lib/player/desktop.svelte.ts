@@ -8,8 +8,9 @@ export function followDesktop(media: () => Media, actions: Partial<Record<MediaA
     showMedia(media())
   })
   $effect(() => {
-    window.__media = (action, value) => actions[action]?.(value)
+    const own = (window.__media = (action: MediaAction, value: number) => actions[action]?.(value))
     return () => {
+      if (window.__media !== own) return // a movie took over from the radio
       window.__media = undefined
       showMedia(null)
     }
