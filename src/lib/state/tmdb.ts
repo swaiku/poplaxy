@@ -1,7 +1,7 @@
 // Catalogs, actors, texts and collections of The Movie Database, with the key the user gives in the settings.
 import { locale, t } from '$lib/i18n'
 import { countryName } from '$lib/i18n/format'
-import type { Catalog, CatalogView, Meta, TitleInfo } from '$lib/types'
+import type { Catalog, CatalogView, Episode, Meta, TitleInfo } from '$lib/types'
 import { getJson } from '$lib/utils/http'
 import { picture } from '$lib/utils/protocol'
 
@@ -228,12 +228,55 @@ export function titleInfo(title: Title, key: string, type = 'movie'): TitleInfo 
   }
 }
 
-/** Empty for a title TMDB does not know. */
-export async function fetchTitle(type: string, imdb: string, key: string): Promise<TitleInfo> {
+async function find(media: 'movie' | 'tv', imdb: string, key: string) {
   type Found = Record<'movie_results' | 'tv_results', { id: number }[]>
   const found = await getJson<Found>(address(`find/${imdb}`, key, '&external_source=imdb_id'))
+  return found[`${media}_results`][0]?.id
+}
+
+export interface Still {
+  air_date?: string | null
+  still_path?: string | null
+}
+const SAME_DAY = 2 * 86_400_000 // ms: the date depends on the time zone
+/** Pictures by episode id. TMDB often cuts the seasons elsewhere: the episodes are matched by their place in the whole series, and only when the dates agree. */
+export function matchStills(episodes: Episode[], stills: Still[]) {
+  return Object.fromEntries(
+    episodes.flatMap(({ id, released }, i) => {
+      const { air_date: date, still_path: path } = stills[i] ?? {}
+      const near = Math.abs(Date.parse(date ?? '') - Date.parse(released ?? '')) <= SAME_DAY // false when one is unknown
+      return path && near ? [[id, `https://image.tmdb.org/t/p/w500${path}`]] : []
+    }),
+  )
+}
+
+/** Those of one season. `episodes`: of the whole series, in order. */
+export async function fetchStills(imdb: string, episodes: Episode[], season: number, key: string): Promise<Record<string, string>> {
+  const id = await find('tv', imdb, key)
+  if (!id) return {}
+  const { seasons } = await getJson<{ seasons: { season_number: number; episode_count: number }[] }>(address(`tv/${id}`, key))
+  const from = episodes.findIndex((v) => v.season === season)
+  const to = episodes.findLastIndex((v) => v.season === season)
+  const all: Still[] = []
+  let start = 0
+  await Promise.all(
+    seasons
+      .filter((s) => s.season_number > 0)
+      .map(async ({ season_number: number, episode_count: count }) => {
+        const first = start
+        start += count
+        if (first > to || start <= from) return
+        const { episodes: found } = await getJson<{ episodes: Still[] }>(address(`tv/${id}/season/${number}`, key))
+        found.slice(0, count).forEach((still, i) => (all[first + i] = still))
+      }),
+  )
+  return matchStills(episodes.slice(from, to + 1), all.slice(from, to + 1))
+}
+
+/** Empty for a title TMDB does not know. */
+export async function fetchTitle(type: string, imdb: string, key: string): Promise<TitleInfo> {
   const [media, credits] = type === 'series' ? (['tv', 'aggregate_credits'] as const) : (['movie', 'credits'] as const)
-  const id = found[`${media}_results`][0]?.id
+  const id = await find(media, imdb, key)
   return id ? titleInfo(await getJson<Title>(address(`${media}/${id}`, key, `&append_to_response=${credits}`)), key, type) : {}
 }
 
