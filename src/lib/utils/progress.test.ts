@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { alongside, firstVideo, isOver, isSeen, markTitle, toggled, withTitle, updateProgress } from './progress'
+import { alongside, firstVideo, isOver, isSeen, markTitle, moveOn, toggled, upcoming, withTitle, updateProgress } from './progress'
 
 const movie = { id: 'f', type: 'movie' }
 
@@ -16,7 +16,55 @@ test('progress: resume, finished movie, next episode', () => {
   const series = { id: 's', type: 'series', videos }
   const now = Date.parse('2026-01-01')
   assert.equal(updateProgress([], { meta: series, video: { id: 's:1:1' }, pos: 99, dur: 100 }, now)[0].video.id, 's:1:2')
-  assert.deepEqual(updateProgress([], { meta: series, video: { id: 's:1:2' }, pos: 99, dur: 100 }, now), [])
+  const [waiting] = updateProgress([], { meta: series, video: { id: 's:1:2' }, pos: 99, dur: 100 }, now)
+  assert.deepEqual([waiting.video.id, waiting.waiting], ['s:1:2', now + DAY])
+})
+
+const DAY = 24 * 3600 * 1000
+
+test('caught up: the series waits for its next episode, then comes back first', () => {
+  const now = Date.parse('2026-01-01')
+  const out = (hours: number) => new Date(now + hours * 3_600_000).toISOString()
+  const videos = [
+    { id: 's:1:1', season: 1, episode: 1, released: out(-9) },
+    { id: 's:1:2', season: 1, episode: 2, released: out(5) },
+  ]
+  const series = { id: 's', type: 'series', name: 'Given', status: 'Continuing', videos }
+  const end = (meta: object, list = updateProgress([], { meta: movie, video: { id: 'f' }, pos: 5, dur: 100 })) =>
+    updateProgress(list, { meta: { ...series, ...meta }, video: { id: 's:1:1' }, pos: 99, dur: 100, source: { name: 'x' } }, now)
+
+  assert.equal(upcoming(series, now)?.id, 's:1:2')
+  const list = end({})
+  assert.deepEqual(
+    list.map((e) => [e.meta.id, e.waiting]),
+    [
+      ['f', undefined],
+      ['s', now + 5 * 3_600_000],
+    ],
+  )
+  assert.equal(moveOn(list, series, now)[1].video.id, 's:1:1') // not out yet
+  const [entry] = moveOn(list, { ...series, name: 'Other' }, now + 5 * 3_600_000)
+  assert.deepEqual(
+    [entry.video.id, entry.waiting, entry.pos, entry.source, entry.meta.name],
+    ['s:1:2', undefined, 0, { name: 'x' }, 'Given'],
+  )
+
+  const only = videos.slice(0, 1)
+  assert.equal(end({ videos: only })[1].waiting, now + DAY) // nothing announced
+  assert.equal(end({ videos: undefined })[1].waiting, now) // details unknown: asked again right away
+  for (const status of ['Ended', 'finished']) assert.equal(end({ videos: only, status }).length, 1)
+  assert.equal(end({ status: 'Ended' }).length, 2) // its last episodes are still to come
+  assert.equal(moveOn(list, { ...series, videos: only, status: 'Ended' }, now).length, 1)
+})
+
+test('series that wait do not take the place of titles to resume', () => {
+  let list: ReturnType<typeof updateProgress> = []
+  const videos = [{ id: 'e', season: 1, episode: 1 }]
+  for (let i = 0; i < 60; i++) {
+    list = updateProgress(list, { meta: { id: `m${i}`, type: 'movie' }, video: { id: `m${i}` }, pos: 5, dur: 100 })
+    list = updateProgress(list, { meta: { id: `s${i}`, type: 'series', videos }, video: { id: 'e' }, pos: 99, dur: 100 })
+  }
+  assert.deepEqual([list.filter((e) => e.waiting).length, list.filter((e) => !e.waiting).length], [50, 50])
 })
 
 test('progress: the credits count as the end', () => {

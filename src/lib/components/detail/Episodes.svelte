@@ -2,11 +2,11 @@
   import { Check, Play } from '@lucide/svelte'
   import { tick, untrack } from 'svelte'
   import Shelf from '$lib/components/Shelf.svelte'
-  import { t } from '$lib/i18n'
+  import { locale, t } from '$lib/i18n'
   import { platform } from '$lib/platform'
   import type { Episode, Video } from '$lib/types'
   import { app } from '$lib/state/app.svelte'
-  import { episodeNumber, isSeen, toVideo } from '$lib/utils/progress'
+  import { episodeNumber, isSeen, isUpcoming, toVideo } from '$lib/utils/progress'
 
   interface Props {
     /** In order. */
@@ -26,6 +26,8 @@
 
   const seasons = $derived([...new Set(episodes.map((v) => v.season))])
   untrack(() => (season ??= first ?? seasons[0]))
+  const outOn = (v: Episode) =>
+    isUpcoming(v) ? t('Out on {date}', { date: new Date(v.released!).toLocaleDateString(locale, { dateStyle: 'long' }) }) : ''
   let episodesEl = $state<HTMLElement>()
   // TV: some anime have a thousand episodes in one season, they arrive ahead of the selection.
   const AHEAD = 12
@@ -55,12 +57,14 @@
   <Shelf bind:el={episodesEl}>
     {#each episodes.filter((v) => v.season === season).slice(0, limit) as v, i (v.id)}
       {const seen = $derived(isSeen(v.id, episodes, app.seen, current))}
+      {const out = $derived(outOn(v))}
       <div class="enter w-64 shrink-0" style:--i={Math.min(i, 9)}>
         <button
           id="ep-{v.id}"
           class="tile relative block aspect-video w-full cursor-pointer overflow-hidden rounded-box bg-base-300"
           aria-label={t('Episode {episode}, {name}', { episode: episodeNumber(v), name: v.name ?? v.title ?? '' }) +
-            (seen ? `, ${t('Watched')}` : '')}
+            (seen ? `, ${t('Watched')}` : '') +
+            (out && `, ${out}`)}
           aria-pressed={v.id === target?.id}
           onfocus={() => (limit = Math.max(limit, i + AHEAD))}
           onclick={() => onselect(toVideo(v))}
@@ -82,6 +86,7 @@
             >{/if}
         </button>
         <p class="mt-3 truncate text-sm font-semibold">{episodeNumber(v)}. {v.name ?? v.title}</p>
+        {#if out}<p class="text-xs font-semibold text-accent">{out}</p>{/if}
         <p class="line-clamp-2 text-xs text-white/60">{v.overview ?? v.description ?? ''}</p>
       </div>
     {/each}
