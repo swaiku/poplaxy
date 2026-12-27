@@ -6,12 +6,12 @@ To show and play something, the app contacts the services below. Like any websit
 
 | Service | When | What it receives |
 | --- | --- | --- |
-| Cinemeta and its pictures (metahub.space) | On, can be turned off | Titles opened, searches |
+| Cinemeta and its pictures (metahub.space) | On, can be turned off | Titles opened, searches. Once a day at most, the series watched up to their last episode, to find the next one |
 | WatchHub | On, can be turned off | Title whose page is open |
-| Anime Kitsu | On, goes with the Anime tab | Anime opened, searches |
+| Anime Kitsu | On, goes with the Anime tab | Anime opened, searches, and those followed, as above |
 | OpenSubtitles | **Off** until you turn it on. Contacted once for its name | Title played |
 | Free movies (archive.org, mux.dev, unified-streaming.com) | **Off** until you turn it on | Movie played |
-| Addons you install | Until you turn them off | Titles opened, searches. The address of an addon may hold your personal settings |
+| Addons you install | Until you turn them off | Titles opened, searches, and the series followed, as above. The address of an addon may hold your personal settings |
 | Wikidata | Page of a title, without an MDBList key | IMDb id of the title |
 | AniList, ARM | Anime tab, page of an anime | Id of the anime |
 | TheIntroDB | On, can be turned off in Settings, Player. During playback | IMDb id, episode and duration |

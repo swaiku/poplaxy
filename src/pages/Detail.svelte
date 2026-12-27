@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
+  import { dayFromNow, episodeTag } from '$lib/i18n/format'
   import type { AnimeEntry, AnimeInfo, Meta, PageProps, Person, StreamResult, TitleInfo, Video } from '$lib/types'
   import { untrack } from 'svelte'
   import { ChevronDown } from '@lucide/svelte'
@@ -18,10 +19,10 @@
   } from '$lib/state/catalog'
   import { push } from '$lib/state/navigation'
   import { openTrailer } from '$lib/platform'
-  import { play, refreshSeen } from '$lib/state/playback'
+  import { play, refreshTitle } from '$lib/state/playback'
   import { pick } from '$lib/player/streams'
   import { faces, trailer } from '$lib/utils/protocol'
-  import { firstVideo, seasonOrder, toVideo } from '$lib/utils/progress'
+  import { firstVideo, seasonOrder, toVideo, upcoming } from '$lib/utils/progress'
   import { focus, leaving } from '$lib/utils/remote'
   import Actions from '$lib/components/detail/Actions.svelte'
   import SourceStatus from '$lib/components/detail/SourceStatus.svelte'
@@ -50,7 +51,7 @@
   const episodes = $derived(seasonOrder(meta.videos ?? []))
   const resume = $derived(app.progress.find((e) => e.meta.id === meta.id))
   let picked = $state.raw<Video>() // episode chosen in the list
-  const target = $derived(picked ?? ((isSeries && resume?.video) || firstVideo(meta)))
+  const target = $derived(picked ?? ((isSeries && !resume?.waiting && resume?.video) || firstVideo(meta)))
   const started = $derived(!!resume?.pos && resume.video.id === target?.id)
 
   // The page is complete with the addons alone: these two only add to it, when there is a key.
@@ -69,7 +70,15 @@
     const id = played
     if (id) fetchCharacters(id).then((found) => id === played && (characters = found))
   })
-  const status = $derived(anime?.state ?? (isSeries ? { Ended: t('Finished'), Continuing: t('Ongoing') }[meta.status ?? ''] : undefined))
+  const coming = $derived(isSeries ? upcoming(meta) : undefined)
+  const status = $derived(
+    anime?.state ??
+      (coming
+        ? t('Ongoing · {episode} {when}', { episode: episodeTag(toVideo(coming)), when: dayFromNow(Date.parse(coming.released!)) })
+        : isSeries
+          ? { Ended: t('Finished'), Continuing: t('Ongoing') }[meta.status ?? '']
+          : undefined),
+  )
   // A season of this page is already in its list of episodes; the rest has its own.
   function openEntry(entry: AnimeEntry) {
     if (!entry.season || !episodes.some((v) => v.season === entry.season)) return entry !== here && push('detail', { preview: entry.meta })
@@ -99,7 +108,7 @@
   fetchMeta(preview.type, preview.id).then((m) => {
     if (m) meta = m
     loading = false
-    refreshSeen(meta)
+    refreshTitle(meta)
     fetchAnime(meta).then((found) => (anime = found))
   })
 

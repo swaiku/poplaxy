@@ -38,6 +38,7 @@ scripts/                          release and commit checks
 
 - **Navigation.** `state/navigation.ts` keeps a stack of screens. Those below stay mounted: going back is instant and finds its place again. The remote uses `@bbc/tv-lrud-spatial`, with the rules of the app in `utils/remote.ts`.
 - **Addons.** `utils/protocol.ts` speaks the [protocol of Stremio](https://github.com/Stremio/stremio-addon-sdk/blob/master/docs/protocol.md). `state/defaults.ts` lists those of a new installation; third-party links are off.
+- **Next episodes.** A series watched up to its last episode stays in the progress, hidden (`waiting`). The home page asks for its episodes again when the next one comes out, and once a day otherwise, then shows it in "Continue watching".
 - **Sources.** `player/streams.ts` reads the languages and the quality of each source from its text, and sorts them. See [below](#choosing-a-source).
 - **Web formats.** A browser only plays HLS and common MP4 files: no MKV, AC3 or DTS. The web version is meant for development and as a demo.
 - **Intros and credits.** Chapters of the file, otherwise TheIntroDB.

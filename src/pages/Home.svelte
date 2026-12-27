@@ -8,6 +8,7 @@
   import { app } from '$lib/state/app.svelte'
   import { fetchCatalog, fetchCredits, isOwn, rowsOf } from '$lib/state/catalog'
   import { episodeTag } from '$lib/i18n/format'
+  import { checkWaiting } from '$lib/state/playback'
   import { update } from '$lib/state/update.svelte'
   import { mergeResults } from '$lib/utils/search'
   import { focusFirst, inUse, leaving } from '$lib/utils/remote'
@@ -23,7 +24,7 @@
   const keyOf = (c: Catalog) => (isOwn(c) ? c.url : c.key) // a row only loads once
   const screen = $derived((type ?? 'home') as Screen)
   const rows = $derived(app.ready ? rowsOf(screen).filter((c) => !isOwn(c) || !c.url.endsWith('|')) : []) // an empty list has no row
-  const resume = $derived(type ? [] : app.progress)
+  const resume = $derived(type ? [] : app.progress.filter((e) => !e.waiting))
   const chosen = $derived(rows.filter((c) => app.prefs.screens?.[screen]?.spotlight?.includes(c.key)))
   // Featured movies: those of the first row, right below. Otherwise the top of the catalogs chosen for this screen,
   // or of the first two when "Continue watching" took the place of the first row.
@@ -65,6 +66,11 @@
     })
   })
   if (untrack(() => resume.length)) app.started = true // the first card to resume (data-first) takes the focus without waiting for the catalogs
+  // Without the addons there is nobody to ask.
+  const check = () => app.ready && !document.hidden && checkWaiting()
+  $effect(() => {
+    if (app.ready) untrack(check)
+  })
   let root: HTMLElement
   let height = $state(0)
   const ROW = 17.5 // rem
@@ -86,6 +92,9 @@
     if (app.stack.length === 1) focusFirst(root)
   }
 </script>
+
+<!-- A TV may keep the app open for days. -->
+<svelte:document onvisibilitychange={check} />
 
 <!-- The gauge is also the timer: the end of its animation brings the next title. -->
 {#snippet gauge()}<i

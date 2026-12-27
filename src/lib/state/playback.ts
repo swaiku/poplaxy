@@ -1,7 +1,20 @@
 import { t } from '$lib/i18n'
 import { pick } from '$lib/player/streams'
 import type { Meta, ProgressEntry, Stream, Video } from '$lib/types'
-import { alongside, firstVideo, isOver, isWatched, markTitle, toggled, updateProgress, withTitle, type Position } from '$lib/utils/progress'
+import {
+  alongside,
+  firstVideo,
+  isOver,
+  isWatched,
+  markTitle,
+  moveOn,
+  toggled,
+  toVideo,
+  updateProgress,
+  watchable,
+  withTitle,
+  type Position,
+} from '$lib/utils/progress'
 import { write } from '$lib/utils/storage'
 import { app, personal, save, toast } from './app.svelte'
 import { keyOf } from '$lib/utils/profiles'
@@ -17,23 +30,44 @@ export function saveProgress(position: Position) {
     write(keyOf('progress', id), next.progress)
     write(keyOf('seen', id), next.seen)
   }
-  app.progress = updateProgress(app.progress, position)
-  save('progress', app.progress)
+  setProgress(updateProgress(app.progress, position))
   if (!isOver(position) || app.seen.includes(position.video.id)) return
   setSeen(withTitle([...app.seen, position.video.id], position.meta))
 }
 
+function setProgress(progress: ProgressEntry[]) {
+  app.progress = progress
+  save('progress', progress)
+}
 function setSeen(seen: string[]) {
   app.seen = seen
   save('seen', seen)
 }
 /** With all its episodes known: some may have come out since it was watched. */
-export const refreshSeen = (meta: Meta) => setSeen(withTitle(app.seen, meta))
+export function refreshTitle(meta: Meta) {
+  setSeen(withTitle(app.seen, meta))
+  setProgress(moveOn(app.progress, meta))
+}
+
+/** Looks for the next episode of the series watched up to the last one, one at a time to stay light on a TV. */
+export async function checkWaiting() {
+  const { profile } = app
+  for (const { meta, waiting } of app.progress) {
+    if (!waiting || waiting > Date.now()) continue
+    const found = await fetchMeta(meta.type, meta.id)
+    if (app.profile !== profile) return
+    if (found) refreshTitle(found)
+  }
+}
 
 export function toggleSeen(meta: Meta) {
   const on = !isWatched(meta, app.seen)
   setSeen(markTitle(app.seen, meta, on))
-  if (on) forget(meta.id)
+  const entry = app.progress.find((e) => e.meta.id === meta.id)
+  if (!on) return entry?.waiting ? forget(meta.id) : undefined
+  const last = meta.videos?.find((v) => v.id === watchable(meta).at(-1))
+  const video = last ? toVideo(last) : firstVideo(meta)
+  if (video) setProgress(updateProgress(app.progress, { meta, video, pos: 1, dur: 1, credits: 0, source: entry?.source }))
 }
 
 /** Adds the title to one of the user's own lists, or takes it away. */
@@ -43,8 +77,7 @@ export function toggle(list: 'watchlist' | 'liked', meta: Meta) {
 }
 
 export function forget(id: string) {
-  app.progress = app.progress.filter((e) => e.meta.id !== id)
-  save('progress', app.progress)
+  setProgress(app.progress.filter((e) => e.meta.id !== id))
 }
 
 // The saved details are trimmed: the full ones are needed to know the next episode.
@@ -67,7 +100,7 @@ export async function resume(entry: Pick<ProgressEntry, 'meta' | 'video'> & Part
 
 /** Starts a title from the home page: where it was left, otherwise from the beginning. */
 export async function watch(meta: Meta) {
-  const started = app.progress.find((e) => e.meta.id === meta.id)
+  const started = app.progress.find((e) => e.meta.id === meta.id && !e.waiting)
   if (started) return resume(started)
   const page = app.stack.at(-1)
   const video = firstVideo(meta) ?? firstVideo((await fetchMeta(meta.type, meta.id)) ?? meta)

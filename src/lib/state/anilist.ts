@@ -1,13 +1,13 @@
 // Catalogs, characters, seasons and watch order of anime, from AniList: free and without a key, 30 requests a minute.
 // It has its own ids: ARM (arm.haglund.dev) gives those the addons know.
-import { locale, t } from '$lib/i18n'
+import { t } from '$lib/i18n'
+import { dayFromNow } from '$lib/i18n/format'
 import type { AnimeEntry, AnimeInfo, Catalog, Meta, Person, Stream } from '$lib/types'
 import { getJson } from '$lib/utils/http'
 import { isAnimeId, picture } from '$lib/utils/protocol'
 
 export const ANILIST = 'https://graphql.anilist.co/'
 const ARM = 'https://arm.haglund.dev/api/v2'
-const DAY = 86_400_000 // ms
 
 /** The same title elsewhere. Seasons often share an IMDb id. */
 export interface Ids {
@@ -151,10 +151,7 @@ export function animeState(media: Media[], series: boolean, now = Date.now()) {
   if (airing) {
     const next = airing.nextAiringEpisode
     if (!next) return t('Ongoing')
-    const midnight = (time: number) => new Date(time).setHours(0, 0, 0, 0)
-    const days = Math.max(0, Math.round((midnight(next.airingAt * 1000) - midnight(now)) / DAY))
-    const when = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day')
-    return t('Ongoing · episode {episode} {when}', { episode: next.episode, when })
+    return t('Ongoing · episode {episode} {when}', { episode: next.episode, when: dayFromNow(next.airingAt * 1000, now) })
   }
   if (list.some((m) => m.status === 'HIATUS')) return t('On hiatus')
   const coming = list.find((m) => m.status === 'NOT_YET_RELEASED')

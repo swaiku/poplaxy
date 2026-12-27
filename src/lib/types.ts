@@ -171,6 +171,8 @@ export interface ProgressEntry {
   dur: number
   at: number
   source?: SourceMemory
+  /** `video` was the last episode out: when to ask for the next one again, in ms. Not shown until then. */
+  waiting?: number
 }
 
 /** `foreign`: only when the audio is not in the viewer's language. */

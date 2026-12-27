@@ -153,6 +153,8 @@ export const fr: Record<string, string> = {
   Ongoing: 'En cours',
   Finished: 'Terminé',
   'Ongoing · episode {episode} {when}': 'En cours · épisode {episode} {when}',
+  'Ongoing · {episode} {when}': 'En cours · {episode} {when}',
+  'Out on {date}': 'Sortie le {date}',
   'On hiatus': 'En pause',
   Cancelled: 'Annulé',
   'More is coming': 'Suite annoncée',
