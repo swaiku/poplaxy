@@ -19,7 +19,17 @@ import type {
   Video,
 } from '$lib/types'
 import { getJson, isHttp } from '$lib/utils/http'
-import { extraNames, imdbId, isAnimeId, pressRatings, requiredExtras, resourceUrl, supports, trailerLinks } from '$lib/utils/protocol'
+import {
+  extraNames,
+  imdbId,
+  isAnimeId,
+  pressRatings,
+  requiredExtras,
+  resourceUrl,
+  supports,
+  trailerLinks,
+  wholeSeries,
+} from '$lib/utils/protocol'
 import { addRecent, mergeResults, plain, realFirst } from '$lib/utils/search'
 import { active } from './addons.svelte'
 import { ANILIST, animeCatalogs, animeGenres, animeSearch, fetchAnimeInfo, fetchAnimeList, fetchPlatforms } from './anilist'
@@ -137,6 +147,7 @@ export function browse(type: string | undefined, genre: string | undefined, sort
   })
 }
 
+const knowsImdb = () => active().some((a) => supports(a.manifest, 'meta', 'series', 'tt1'))
 const knowsKitsu = () => active().some((a) => supports(a.manifest, 'meta', 'series', 'kitsu:1'))
 
 const cache = new Map<string, Promise<Meta[]>>()
@@ -152,7 +163,7 @@ export function fetchCatalog(url: string) {
           ? getJson<Item[]>(url).then(itemMetas)
           : url.startsWith(ANILIST)
             ? fetchAnimeList(url, knowsKitsu())
-            : getJson<{ metas?: Meta[] }>(url).then((r) => r.metas ?? [])
+            : getJson<{ metas?: Meta[] }>(url).then(({ metas = [] }) => (knowsImdb() ? metas.map(wholeSeries) : metas))
     request.catch(() => cache.delete(url))
     cache.set(url, request)
   }

@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Manifest } from '$lib/types'
-import { addonBase, brings, faces, pressRatings, resourceUrl, supports, trailer, trailerLinks, years } from './protocol'
+import { addonBase, brings, faces, pressRatings, resourceUrl, supports, trailer, trailerLinks, wholeSeries, years } from './protocol'
+
+test('anime: the seasons are one series, a special or a movie stays apart', () => {
+  const id = (more: object) => wholeSeries({ id: 'kitsu:2', type: 'series', name: 'Show 2', animeType: 'TV', imdb_id: 'tt1', ...more }).id
+  assert.equal(id({}), 'tt1')
+  for (const more of [{ animeType: 'OVA' }, { animeType: undefined }, { type: 'movie' }, { imdb_id: undefined }, { imdb_id: '../x' }])
+    assert.equal(id(more), 'kitsu:2')
+  assert.equal(id({ id: 'tt5' }), 'tt5')
+})
 
 test('addon addresses', () => {
   assert.equal(addonBase('stremio://a.b/cfg/manifest.json'), 'https://a.b/cfg')

@@ -59,7 +59,7 @@ What each service receives is listed in [PRIVACY.md](../PRIVACY.md): update it w
 `search` in `state/catalog.ts` asks the addons, and `mergeResults` in `utils/search.ts` mixes their answers:
 
 1. One title of each addon in turn, in the order of relevance of that addon.
-2. A title already met is dropped, as is an anime that is also there under its IMDb id.
+2. A title already met is dropped, as is an anime that is also there under its IMDb id. Anime Kitsu has a title per season: `wholeSeries` turns each one into its whole series.
 3. The titles equal to the search go first. Accents, case, and the English or French article are ignored.
 4. `realFirst` puts the titles without a poster last, and leaves out those without a year either: they never came out.
 
