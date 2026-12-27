@@ -42,7 +42,7 @@ scripts/                          release and commit checks
 - **Web formats.** A browser only plays HLS and common MP4 files: no MKV, AC3 or DTS. The web version is meant for development and as a demo.
 - **Intros and credits.** Chapters of the file, otherwise TheIntroDB.
 - **Ratings.** IMDb from the catalog addon, Rotten Tomatoes and Metacritic from Wikidata. With an MDBList key, all of them come from there.
-- **TMDB.** With a key, it adds the actors, the texts and the saga of a title, and its catalogs replace those of Cinemeta, which still gives the episodes, the IMDb ratings and the search.
+- **TMDB.** With a key, it adds the actors, the texts and the saga of a title, the pictures of the episodes Cinemeta has none for, and its catalogs replace those of Cinemeta, which still gives the episodes, the IMDb ratings and the search.
 - **Anime.** AniList gives the tab, the state, the characters and the watch order. ARM turns its ids into those of IMDb and Kitsu.
 - **Streaming platforms.** WatchHub gives the pages of a title; for an anime without an IMDb id, AniList does.
 - **Radio.** Off by default. Radio Browser gives the stations (`utils/radio.ts`, `state/radio.svelte.ts`), and `state/listening.svelte.ts` plays them with the same engines, but stops where a movie would pause: live has no position to go back to. It goes on from page to page (`components/radio/RadioPlayer.svelte`) until it is closed or a video starts, and the menu shows it (`NowPlaying.svelte`). A station that is cut is asked for again for a few minutes, less and less often. After a minute without touching anything, `Ambient.svelte` takes the whole screen: some smoke on the page of the radio, the pictures of the first titles of the home page elsewhere.

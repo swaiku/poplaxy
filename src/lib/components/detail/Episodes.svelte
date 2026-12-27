@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Check, Play } from '@lucide/svelte'
   import { tick, untrack } from 'svelte'
+  import { SvelteSet } from 'svelte/reactivity'
   import Shelf from '$lib/components/Shelf.svelte'
   import { t } from '$lib/i18n'
   import { platform } from '$lib/platform'
@@ -11,6 +12,10 @@
   interface Props {
     /** In order. */
     episodes: Episode[]
+    /** Picture of the series, for the episodes without one. */
+    background?: string
+    /** Looks elsewhere for the pictures of a season, by episode id. */
+    pictures: (season: number) => Promise<Record<string, string>>
     /** Id of the episode to resume. */
     current?: string
     /** What "Play" starts. */
@@ -21,7 +26,7 @@
     /** Season shown. */
     season?: number
   }
-  let { episodes, current, target, first, onselect, season = $bindable() }: Props = $props()
+  let { episodes, background, pictures, current, target, first, onselect, season = $bindable() }: Props = $props()
   const uid = $props.id()
 
   const seasons = $derived([...new Set(episodes.map((v) => v.season))])
@@ -36,6 +41,17 @@
     void season
     if (platform.slow) limit = AHEAD
     tick().then(() => episodesEl?.scrollTo({ left: 0 }))
+  })
+
+  const broken = new SvelteSet<string>() // addresses: Cinemeta gives one even when there is no picture
+  let found = $state.raw<Record<string, string>>({})
+  const asked = new Set<number>()
+  $effect(() => {
+    const wanted = season
+    if (wanted === undefined || asked.has(wanted)) return
+    if (!episodes.some((v) => v.season === wanted && (!v.thumbnail || broken.has(v.thumbnail)))) return
+    asked.add(wanted)
+    pictures(wanted).then((more) => (found = { ...found, ...more }))
   })
 </script>
 
@@ -54,6 +70,7 @@
 <section class="shrink-0" data-block-exit="left right">
   <Shelf bind:el={episodesEl}>
     {#each episodes.filter((v) => v.season === season).slice(0, limit) as v, i (v.id)}
+      {const picture = $derived([v.thumbnail, found[v.id], background].find((src) => src && !broken.has(src)))}
       {const seen = $derived(isSeen(v.id, episodes, app.seen, current))}
       <div class="enter w-64 shrink-0" style:--i={Math.min(i, 9)}>
         <button
@@ -65,13 +82,13 @@
           onfocus={() => (limit = Math.max(limit, i + AHEAD))}
           onclick={() => onselect(toVideo(v))}
         >
-          {#if v.thumbnail}<img
-              src={v.thumbnail}
+          {#if picture}<img
+              src={picture}
               alt=""
               loading="lazy"
               decoding="async"
-              class="size-full object-cover {app.prefs.blurUnseen && !seen ? 'scale-110 blur-lg' : ''}"
-              onerror={(e) => e.currentTarget.remove()}
+              class="size-full object-cover {app.prefs.blurUnseen && picture !== background && !seen ? 'scale-110 blur-lg' : ''}"
+              onerror={() => broken.add(picture)}
             />{/if}
           {#if seen}<span class="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-black/80"
               ><Check class="size-4" /></span

@@ -5,7 +5,17 @@
   import { ChevronDown } from '@lucide/svelte'
   import { fetchCharacters } from '$lib/state/anilist'
   import { app, toast } from '$lib/state/app.svelte'
-  import { catalogs, fetchAnime, fetchCredits, fetchExtras, fetchMeta, fetchStreams, fetchTrailers, rowOf } from '$lib/state/catalog'
+  import {
+    catalogs,
+    fetchAnime,
+    fetchCredits,
+    fetchExtras,
+    fetchMeta,
+    fetchPictures,
+    fetchStreams,
+    fetchTrailers,
+    rowOf,
+  } from '$lib/state/catalog'
   import { push } from '$lib/state/navigation'
   import { openTrailer } from '$lib/platform'
   import { play, refreshSeen } from '$lib/state/playback'
@@ -168,6 +178,8 @@
     {#if isSeries && episodes.length}<Episodes
         current={resume?.video.id}
         {episodes}
+        pictures={(n) => fetchPictures(meta, n)}
+        background={meta.background?.replace('metahub.space/background/medium/', 'metahub.space/background/small/')}
         {target}
         first={resume?.video.season}
         bind:season

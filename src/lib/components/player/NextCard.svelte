@@ -1,11 +1,13 @@
 <script lang="ts">
   // Card of the next episode, over the end of the current one.
   import { Play, X } from '@lucide/svelte'
+  import { SvelteSet } from 'svelte/reactivity'
   import { fade } from 'svelte/transition'
   import { FADE } from '$lib/utils/motion'
   import { t } from '$lib/i18n'
   import { episodeTag } from '$lib/i18n/format'
   import { app } from '$lib/state/app.svelte'
+  import { fetchPictures } from '$lib/state/catalog'
   import type { Meta, Video } from '$lib/types'
   import { clock } from '$lib/utils/time'
 
@@ -20,9 +22,15 @@
   }
   let { meta, next, left, watchButton = $bindable(), onignore, onwatch }: Props = $props()
   const thumbnail = $derived(meta.videos?.find((v) => v.id === next.id)?.thumbnail)
-  let broken = $state(false)
-  const picture = $derived(thumbnail && !broken ? thumbnail : meta.background)
-  const blurred = $derived(app.prefs.blurUnseen && picture === thumbnail && !app.seen.includes(next.id))
+  const broken = new SvelteSet<string>()
+  let found = $state<string>() // elsewhere, when the addon has none
+  const missing = $derived(!thumbnail || broken.has(thumbnail))
+  $effect(() => {
+    const { id, season } = next
+    if (missing && season) fetchPictures(meta, season).then((pictures) => id === next.id && (found = pictures[id]))
+  })
+  const picture = $derived([thumbnail, found, meta.background].find((src) => src && !broken.has(src)))
+  const blurred = $derived(app.prefs.blurUnseen && picture !== meta.background && !app.seen.includes(next.id))
 </script>
 
 <section
@@ -37,7 +45,7 @@
         src={picture}
         alt=""
         class="absolute inset-0 size-full object-cover {blurred ? 'scale-110 blur-lg' : ''}"
-        onerror={() => (broken = true)}
+        onerror={() => broken.add(picture)}
       />
     </div>
   {/if}
