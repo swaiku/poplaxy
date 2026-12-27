@@ -48,15 +48,16 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 - **Made for the remote.** Everything can be reached with four arrows and OK, at a steady pace on a TV chip.
 - **Straight to your platforms.** Open a title in Netflix, Prime Video, Crunchyroll and others, in their own app on Android TV.
 - **Compatible with Stremio addons.** Catalogs, sources and subtitles, each one switched on or off in a press.
-- **A real player.** mpv on Linux and Media3 on Android TV: MKV, 4K and surround sound, where the device allows it.
+- **A real player.** mpv on Linux and Media3 on Android, with FFmpeg for the sound a device cannot decode: MKV, 4K and surround sound, where the device allows it.
 - **Audio and subtitles that follow you.** Set your languages once, in order. Subtitles have their own size, color and position.
 - **Skips and next episodes.** Intros, recaps and credits, then the next episode counts down.
 - **Profiles.** Each person has their own progress, lists and languages, and guests leave no trace.
 - **Anime.** Its own tab, with the watch order and the date of the next episode.
 - **Set up from a phone.** Scan a code on the TV, and type on a real keyboard. Save everything to a file from there too.
 - **No account, no ads, no tracking.** What you watch stays on your device. [See what is sent to whom](PRIVACY.md).
-- **Radio, if you want.** Live stations from all over the world, by country, language and genre, with your favorites one press away, and the song being played when the station gives it. Keep listening while you look for a movie, set a sleep timer, and let the screen go dark. They come from the open directory [Radio Browser](https://www.radio-browser.info). Off by default: turn it on in the welcome guide, or in Settings, Interface.
+- **Radio, if you want.** Live stations from all over the world, by country, language and genre, with your favorites one press away, and the song being played when the station gives it. Keep listening while you look for a movie, set a sleep timer, and let the screen go dark. On a phone, it goes on with the screen off. They come from the open directory [Radio Browser](https://www.radio-browser.info). Off by default: turn it on in the welcome guide, or in Settings, Interface.
 - **On your Discord profile, if you want.** On Linux, your contacts see what you are watching, or that you cannot choose. Off by default.
+- **In a small window.** On a phone or a tablet, what you watch or listen to goes on over the other apps.
 - **Part of your desktop.** On Linux, the media keys, the panel and the lock screen control playback.
 - **English and French.**
 
@@ -91,6 +92,7 @@ Everything is on the [releases page](https://github.com/swaiku/poplaxy/releases/
 | Platform | File | How |
 | --- | --- | --- |
 | **Android TV** 7 or later | `Poplaxy-android-tv.apk` | [From the TV or a phone](#on-android-tv), or `adb install -r Poplaxy-android-tv.apk` |
+| **Android phones and tablets**, 7 or later | `Poplaxy-android-tv.apk`, the same app | Download it on the device, then open it |
 | **Linux**, Flatpak | `Poplaxy-x86_64.flatpak` | `flatpak install Poplaxy-x86_64.flatpak` |
 | **Linux**, AppImage | `Poplaxy-x86_64.AppImage` | `chmod +x`, then open it |
 | **Linux**, Homebrew | The AppImage | `brew install --cask swaiku/tap/poplaxy` |
@@ -167,7 +169,7 @@ No dates, and the order may change. Vote with 👍 on the [issues](https://githu
 
 **More screens**
 
-- [ ] Android phones and tablets
+- [x] Android phones and tablets
 - [ ] Windows
 - [ ] Other TV systems: webOS, Tizen
 - [ ] macOS, iOS and tvOS, if it turns out to be possible

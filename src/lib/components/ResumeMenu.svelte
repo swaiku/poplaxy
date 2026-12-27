@@ -5,6 +5,7 @@
   import { fade } from 'svelte/transition'
   import { FADE } from '$lib/utils/motion'
   import { Play, RotateCcw, Info, List, CheckCheck, Trash2 } from '@lucide/svelte'
+  import { platform } from '$lib/platform'
   import { app } from '$lib/state/app.svelte'
   import { fetchStreams } from '$lib/state/catalog'
   import { push } from '$lib/state/navigation'
@@ -23,6 +24,7 @@
   const series = meta.type === 'series'
   let busy = $state('')
   let box = $state<HTMLElement>()
+  let height = $state(0) // the menu never goes past the screen, however low that is
 
   const page = app.stack.at(-1)!
   const card = from.getBoundingClientRect()
@@ -31,7 +33,8 @@
   function close() {
     page.onback = undefined
     onclose()
-    tick().then(() => (from.isConnected ? focus(from) : focusFirst()))
+    // Under a finger, the page stays where it is.
+    tick().then(() => (!from.isConnected ? focusFirst() : platform.touch ? from.focus({ preventScroll: true }) : focus(from)))
     return true
   }
   page.onback = close
@@ -70,10 +73,11 @@
   data-modal
   role="menu"
   aria-label={t('Options for {name}', { name: meta.name })}
-  class="surface fixed z-30 w-76 rounded-3xl p-2"
-  style="left:clamp(0.75rem, {card.left}px, 100vw - 19.75rem);{above
-    ? `bottom:${innerHeight - card.top + 12}px`
-    : `top:min(${card.bottom + 12}px, 100vh - 21.25rem)`}"
+  class="surface scroller fixed z-30 max-h-[calc(100vh-1.5rem-var(--safe-top)-var(--safe-bottom))] w-76 rounded-3xl p-2"
+  bind:offsetHeight={height}
+  style="left:clamp(0.75rem, {card.left}px, 100vw - 19.75rem);top:max(0.75rem + var(--safe-top), min({above
+    ? card.top - 12 - height
+    : card.bottom + 12}px, 100vh - 0.75rem - var(--safe-bottom) - {height}px))"
   transition:fade={{ duration: FADE.panel }}
 >
   {@render item(

@@ -8,9 +8,16 @@ type Send = <C extends keyof Commands>(command: C, value: Commands[C]) => void
 
 declare global {
   interface Window {
-    /** Bridge of the Android TV app (MainActivity.kt). Only used by $lib/platform. */
+    /** Bridge of the Android app (MainActivity.kt). Only used by $lib/platform. */
     android?: {
+      /** On a phone or a tablet rather than a TV. */
+      touch(): boolean
+      cinema(on: boolean): void
+      safe(): string
+      brightness(): number
+      brighten(level: number): void
       player(command: string, json: string): void
+      media(json: string): void
       phone(): string
       trailer(id: string): void
       open(app: string, page: string): void
@@ -26,8 +33,12 @@ declare global {
     }
     /** Called by the native engines with pieces of player state. */
     __player(patch: Partial<PlayerState>): void
-    /** Called by mpris.rs, for the media controls of the desktop. Only there during playback. */
+    /** Called by mpris.rs and MediaControls.kt, for the media controls of the system. Only there during playback. */
     __media?(action: MediaAction, value: number): void
+    /** Called by MainActivity.kt when the app shrinks to the small window of what plays, or comes back from it. */
+    __small?(small: boolean): void
+    /** Called by MainActivity.kt when the bars of the system come, go or move. */
+    __safe?(sides: number[]): void
     /** Called by PhoneServer.kt, answers with the current settings. */
     settings?(name: string, ...args: unknown[]): unknown
     /** Back button of the Android remote. */

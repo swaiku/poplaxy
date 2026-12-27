@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
-  import { phone } from '$lib/platform'
+  import { phone, platform } from '$lib/platform'
   import { app, setPref } from '$lib/state/app.svelte'
   import { push } from '$lib/state/navigation'
   import Group from './Group.svelte'
@@ -16,16 +16,18 @@
 
 <Group title={t('Display')}>
   <Language />
-  <Select
-    id="menu"
-    label={t('Menu position')}
-    options={[
-      ['top', t('Top')],
-      ['side', t('Side')],
-    ]}
-    value={app.prefs.menu ?? 'top'}
-    onchange={(v) => setPref('menu', v)}
-  />
+  {#if !platform.touch}
+    <Select
+      id="menu"
+      label={t('Menu position')}
+      options={[
+        ['top', t('Top')],
+        ['side', t('Side')],
+      ]}
+      value={app.prefs.menu ?? 'top'}
+      onchange={(v) => setPref('menu', v)}
+    />
+  {/if}
   <Steps
     id="zoom"
     label={t('Interface size')}

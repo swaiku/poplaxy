@@ -41,10 +41,12 @@ android {
 }
 
 dependencies {
+    implementation("androidx.core:core:1.7.0") // the one Media3 brings
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("androidx.media3:media3-exoplayer:1.11.2")
     implementation("androidx.media3:media3-exoplayer-hls:1.11.2")
     implementation("androidx.media3:media3-exoplayer-dash:1.11.2")
     implementation("androidx.media3:media3-ui:1.11.2")
+    implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1") // AC3, DTS and TrueHD, which many phones cannot decode
     testImplementation("junit:junit:4.13.2")
 }

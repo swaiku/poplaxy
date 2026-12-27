@@ -49,6 +49,8 @@ bun run android
 adb connect TV_ADDRESS && adb install -r android/app/build/outputs/apk/release/app-release.apk
 ```
 
+The same APK runs on a phone or a tablet, with its own menu and gestures: try both when a change touches the interface.
+
 An APK you build is signed with your debug key: uninstall the published one first.
 
 ## Branches

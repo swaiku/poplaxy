@@ -10,9 +10,10 @@ unsafe extern "C" {
     pub fn eglGetProcAddress(name: *const c_char) -> *mut c_void;
 }
 
-const OBSERVED: [(&str, mpv_format); 10] = [
+const OBSERVED: [(&str, mpv_format); 11] = [
     ("time-pos", mpv_format_MPV_FORMAT_DOUBLE),
     ("duration", mpv_format_MPV_FORMAT_DOUBLE),
+    ("demuxer-cache-time", mpv_format_MPV_FORMAT_DOUBLE),
     ("pause", mpv_format_MPV_FORMAT_FLAG),
     ("paused-for-cache", mpv_format_MPV_FORMAT_FLAG),
     ("seeking", mpv_format_MPV_FORMAT_FLAG),
@@ -224,6 +225,7 @@ fn translate(name: &str, value: Value) -> Option<Value> {
     Some(match name {
         "time-pos" => json!({ "pos": value.as_f64()? }),
         "duration" => json!({ "dur": value.as_f64().unwrap_or(0.0) }),
+        "demuxer-cache-time" => json!({ "loaded": value.as_f64()? }),
         "pause" => json!({ "paused": value }),
         "paused-for-cache" | "seeking" => json!({ "buffering": value.as_bool()? }),
         "eof-reached" => json!({ "ended": value == true }),
@@ -251,6 +253,7 @@ mod tests {
     fn translates_the_properties() {
         assert_eq!(translate("time-pos", json!(1.5)), Some(json!({ "pos": 1.5 })));
         assert_eq!(translate("time-pos", Value::Null), None);
+        assert_eq!(translate("demuxer-cache-time", json!(9.5)), Some(json!({ "loaded": 9.5 })));
         assert_eq!(translate("eof-reached", Value::Null), Some(json!({ "ended": false })));
         let radio = json!({ "icy-name": "Radio", "icy-title": "Artist - Song" });
         assert_eq!(translate("metadata", radio), Some(json!({ "song": "Artist - Song" })));

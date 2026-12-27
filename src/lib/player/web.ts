@@ -85,6 +85,7 @@ async function load({ url, start, volume }: LoadRequest) {
   const report = (names: string, patch: () => Partial<PlayerState>) =>
     names.split(' ').forEach((n) => el.addEventListener(n, () => el === video && emit(patch())))
   report('timeupdate', () => ({ pos: el.currentTime }))
+  report('progress timeupdate', () => ({ loaded: loadedTo(el) }))
   report('durationchange', () => ({ dur: Number.isFinite(el.duration) ? el.duration : 0 }))
   report('play pause', () => ({ paused: el.paused }))
   report('waiting seeking seeked canplay playing', () => ({ buffering: el.seeking || el.readyState < HTMLMediaElement.HAVE_FUTURE_DATA }))
@@ -123,6 +124,12 @@ async function load({ url, start, volume }: LoadRequest) {
     el.currentTime = start
   }
   play()
+}
+
+/** End of the downloaded part around the current position: a jump leaves others behind. */
+export function loadedTo({ buffered, currentTime }: Pick<HTMLVideoElement, 'buffered' | 'currentTime'>) {
+  for (let i = 0; i < buffered.length; i++) if (buffered.start(i) <= currentTime && currentTime <= buffered.end(i)) return buffered.end(i)
+  return 0
 }
 
 // When the browser refuses to play by itself, the interface shows the "Play" button.
