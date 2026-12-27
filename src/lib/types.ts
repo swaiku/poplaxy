@@ -61,6 +61,8 @@ export interface Meta {
   type: string
   name: string
   imdb_id?: string
+  /** Outside of the protocol: given by Anime Kitsu ("TV", "OVA", "special"…). */
+  animeType?: string
   poster?: string
   background?: string
   logo?: string

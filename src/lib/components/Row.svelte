@@ -76,7 +76,8 @@
   async function load() {
     failed = false
     try {
-      const all = (await fetchCatalog(catalog.url)).filter((m) => m.id !== without)
+      const received = await fetchCatalog(catalog.url)
+      const all = received.filter((m, i) => m.id !== without && received.findIndex((x) => x.id === m.id) === i) // the seasons of an anime share an id
       metas = all.slice(0, SHOWN)
       more = all.length > SHOWN || (!!catalog.page && all.length > 0)
       await tick()
