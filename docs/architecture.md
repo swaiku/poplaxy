@@ -71,7 +71,7 @@ Addons describe their sources in free text, each in its own way. `player/streams
 2. `voices` finds the languages of the audio and of the subtitles, from the flags, the codes and the usual tags. It tells what is written from what a flag alone suggests, since a flag may be about the subtitles.
 3. `score` gives the quality. Above the maximum, a source goes to the end, except a 4K on a screen larger than 1080p, which stays before a 720p.
 4. `rank` sorts by these keys, each one only used between equals:
-   1. the groups an addon made with a `[Label]`, in its own order;
+   1. what is ready to play before what the hosting service still has to fetch, then the groups an addon made with a `[Label]`, in its own order. The initials of the service are not a group;
    2. language, quality and addon, in the order of the settings;
    3. the file of the episode before that of a whole season;
    4. the order of the addon.

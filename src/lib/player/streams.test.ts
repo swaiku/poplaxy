@@ -66,6 +66,24 @@ test('rank: the labels of an addon keep its order, the preferences sort inside',
   assert.deepEqual(sort(mixed, { audio: ['fr'] }), ['[B] 2', '[A] 1', '[A] 3', '[C] 4'])
 })
 
+test('rank: the hosting service of a source is not a group, whether it is ready is', () => {
+  const s = (name: string, title: string): Stream => ({ name, title, addon: 'one', url: 'https://x/' })
+  const list = [
+    s('[TB⚡] 2160p', 'Show.S01E01.Title.2160p.WEB-DL.AAC2.0.H.264.DUAL-TEAM.mkv\n🌎'),
+    s('[TB⬇️] 1080p', 'Show.S01E01.FRENCH.1080p.mkv'),
+    s('[RD⚡] 1080p', 'Show.S01E01.Titre.MULTi.1080p.WEB.AAC.AV1-TEAM.mkv\n🌎'),
+    s('[RD⚡] 720p', 'Show.S01E01.VFF.720p.mkv'),
+  ]
+  const sorted = ['[RD⚡] 720p', '[RD⚡] 1080p', '[TB⚡] 2160p', '[TB⬇️] 1080p']
+  assert.deepEqual(sort(list, { audio: ['fr', 'en'], subs: ['fr'] }), sorted)
+  assert.equal(sort(list, { audio: ['en', 'fr'] })[0], '[TB⚡] 2160p')
+})
+
+test('rank: a French MULTi goes before the original version, even when English is second', () => {
+  const list = ['Show.2160p.WEB', 'Show.MULTi.1080p.WEB'].map((name) => ({ name, url: 'https://x/' }))
+  assert.equal(sort(list, { audio: ['fr', 'en'] })[0], 'Show.MULTi.1080p.WEB')
+})
+
 test('rank: names that are easy to get wrong', () => {
   const first = (names: [string, string][], options: Partial<Preferences> = {}) =>
     sort(
