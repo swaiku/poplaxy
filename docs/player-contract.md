@@ -38,6 +38,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | --- | --- | --- |
 | `pos`, `dur` | seconds | About 4 times per second is enough. `dur` is 0 while unknown |
 | `loaded` | seconds | Where what is already downloaded ends. Not needed for a radio |
+| `seekable` | `boolean` | False when the source can only be played from its beginning. Only sent by Media3, true otherwise |
 | `paused`, `buffering`, `ended` | `boolean` | |
 | `tracks` | `{ id, type, lang, title, selected, forced, codec, external }[]` | `forced`: only the lines a dub needs. `external` is the address of an added subtitle file, otherwise empty |
 | `chapters` | `{ title, time }[]` | |
