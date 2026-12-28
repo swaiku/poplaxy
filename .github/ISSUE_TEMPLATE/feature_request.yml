@@ -20,7 +20,7 @@ body:
     attributes:
       label: Platform
       multiple: true
-      options: [All, Android TV, Linux, Web, A new one]
+      options: [All, Android TV, Android phone or tablet, Linux, Web, A new one]
     validations: { required: true }
   - type: checkboxes
     id: rules
