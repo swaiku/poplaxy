@@ -41,6 +41,12 @@ flatpak install flathub org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.rust-sta
 bun run linux
 ```
 
+### Nix
+
+`nix develop` opens a shell with everything in the first table, except Flatpak and Podman. `nix run` builds the Linux app and opens it.
+
+When `bun.lock` or `packageManager` changes, `flake.nix` has a hash to update: set it to `lib.fakeHash`, run `nix build`, and copy the one it prints. The `Nix` check fails until then, also on the pull requests of Dependabot.
+
 ### Android TV
 
 ```sh
