@@ -7,7 +7,6 @@
   import { update } from '$lib/state/update.svelte'
   import Credit from './Credit.svelte'
   import Group from './Group.svelte'
-  import Qr from './Qr.svelte'
   import Toggle from './Toggle.svelte'
 
   const REPOSITORY = 'https://github.com/swaiku/poplaxy'
@@ -23,7 +22,7 @@
     ['TheIntroDB', t('Times of the intros and credits'), 'https://theintrodb.org'],
     ['GitHub', t('Tells when a new version is out'), 'https://github.com'],
     ['Radio Browser', t('Radio stations, when you turn them on'), 'https://www.radio-browser.info'],
-    ['Discord', t('Shows what you are watching, on Linux, when you turn it on'), 'https://discord.com'],
+    ...(platform.discord ? [['Discord', t('Shows what you are watching, on Linux, when you turn it on'), 'https://discord.com']] : []),
   ]
   const ARTWORK = [
     ['Sintel', t('Pictures of the subtitle preview, © Blender Foundation'), 'CC BY 3.0', 'https://durian.blender.org'],
@@ -31,8 +30,9 @@
   ]
   const COMPONENTS = [
     { title: t('Interface'), list: about.web },
-    { title: 'Linux', list: about.linux },
-    { title: 'Android', list: about.android },
+    ...(platform.components
+      ? [{ title: { linux: 'Linux', android: 'Android' }[platform.components], list: about[platform.components] }]
+      : []),
   ]
 </script>
 
@@ -50,6 +50,7 @@
         name={t('Version {version} is available', { version: update.version })}
         detail={LATEST.replace('https://', '')}
         url={LATEST}
+        open
       />
     {/if}
     <Toggle
@@ -60,12 +61,10 @@
       onclick={() => setPref('updates', !app.prefs.updates)}
     />
   </Group>
-  {#if platform.phoneSetup && update.version}<Qr text={LATEST} label={t('QR code to {address}', { address: LATEST })} />{/if}
 {/if}
 <Group title={t('Source code')}>
   <Credit name="GitHub" detail={REPOSITORY.replace('https://', '')} url={REPOSITORY} />
 </Group>
-{#if platform.phoneSetup}<Qr text={REPOSITORY} label={t('QR code to {address}', { address: REPOSITORY })} />{/if}
 
 <Group
   title={t('Services')}
