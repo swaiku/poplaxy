@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { alongside, firstVideo, isOver, isSeen, markTitle, moveOn, toggled, upcoming, withTitle, updateProgress } from './progress'
+import {
+  alongside,
+  firstVideo,
+  isOver,
+  isSeen,
+  losesPlace,
+  markTitle,
+  moveOn,
+  toggled,
+  upcoming,
+  withTitle,
+  updateProgress,
+} from './progress'
 
 const movie = { id: 'f', type: 'movie' }
 
@@ -18,6 +30,14 @@ test('progress: resume, finished movie, next episode', () => {
   assert.equal(updateProgress([], { meta: series, video: { id: 's:1:1' }, pos: 99, dur: 100 }, now)[0].video.id, 's:1:2')
   const [waiting] = updateProgress([], { meta: series, video: { id: 's:1:2' }, pos: 99, dur: 100 }, now)
   assert.deepEqual([waiting.video.id, waiting.waiting], ['s:1:2', now + DAY])
+})
+
+test('a source that only plays from its beginning keeps the place reached before', () => {
+  const list = updateProgress([], { meta: movie, video: { id: 'f' }, pos: 50, dur: 100 })
+  assert.equal(losesPlace(list, { video: { id: 'f' }, pos: 10 }, false), true)
+  assert.equal(losesPlace(list, { video: { id: 'f' }, pos: 60 }, false), false)
+  assert.equal(losesPlace(list, { video: { id: 'f' }, pos: 10 }, true), false)
+  assert.equal(losesPlace(list, { video: { id: 'g' }, pos: 10 }, false), false)
 })
 
 const DAY = 24 * 3600 * 1000

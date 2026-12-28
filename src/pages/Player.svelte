@@ -11,7 +11,7 @@
   import { saveProgress } from '$lib/state/playback'
   import { player, send } from '$lib/player/engine.svelte'
   import { episodeTag } from '$lib/i18n/format'
-  import { nextEpisode } from '$lib/utils/progress'
+  import { losesPlace, nextEpisode } from '$lib/utils/progress'
   import { createSeeker } from '$lib/player/seeker.svelte'
   import { followLanguages } from '$lib/player/languages.svelte'
   import { followDesktop } from '$lib/player/desktop.svelte'
@@ -41,6 +41,7 @@
   const BIG_STEP = 30 // s, key held down
   const VOLUME_STEP = 5
   const TAP_AGAIN = 280 // time for a second tap
+  const ONLY_FROM_START = 'This source only plays from the beginning, try another one'
   const props: PageProps['player'] = $props()
   const entry = app.stack.at(-1)!
   // Trailer: no resume, no next episode; when a link fails, the next one is tried.
@@ -106,6 +107,10 @@
     fetchSubtitles(meta.type, v.id, stream).then((s) => v === video && (externals = s))
   }
 
+  $effect(() => {
+    if (!player.seekable && untrack(() => app.progress.some((e) => e.video.id === video.id && e.pos))) toast(t(ONLY_FROM_START))
+  })
+
   // The marks depend on the duration, known once the video is open.
   let marked: Video | undefined
   $effect(() => {
@@ -118,6 +123,7 @@
     !others &&
     player.pos > 0 &&
     player.dur > 0 &&
+    !losesPlace(app.progress, { video, pos: player.pos }, player.seekable) &&
     saveProgress({ meta, video, pos: player.pos, dur: player.dur, credits, source: remember(stream) })
 
   let changing = $state(false)
@@ -204,6 +210,7 @@
   }
   function seekTo(to: number) {
     if (!player.dur) return
+    if (!player.seekable) return toast(t(ONLY_FROM_START))
     offer.restart(to)
     wake()
     seeker.seekTo(to)
