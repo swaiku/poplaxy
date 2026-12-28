@@ -66,6 +66,25 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.5.0" date="2026-12-28">
+      <description>
+        <p>Features</p>
+        <ul>
+          <li>Fill in the missing pictures of the episodes with TMDB</li>
+          <li>Show when the next episode comes out, and bring it back in "Continue watching"</li>
+          <li>Use Poplaxy on phones and tablets</li>
+          <li>Build and run Poplaxy with Nix</li>
+          <li>Update Poplaxy from the app, on Android and Flatpak</li>
+        </ul>
+        <p>Fixes</p>
+        <ul>
+          <li>Play a source in your language first, whichever service hosts it</li>
+          <li>Show an anime as one title with all its seasons</li>
+          <li>Scroll the About page with the remote, and only show what each app is made of</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.5.0</url>
+    </release>
     <release version="0.4.1" date="2026-12-26">
       <description>
         <p>Two fixes for Android TV.</p>
