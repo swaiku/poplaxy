@@ -1,6 +1,6 @@
 # Poplaxy
 
-Movie and series player: one Svelte interface, laid transparent over a native player on Linux and Android TV. Read [docs/architecture.md](docs/architecture.md) before a change that touches several parts, and [docs/player-contract.md](docs/player-contract.md) before touching playback.
+Movie and series player: one Svelte interface, laid transparent over a native player on Linux and Android (TV, phone, tablet). Read [docs/architecture.md](docs/architecture.md) before a change that touches several parts, and [docs/player-contract.md](docs/player-contract.md) before touching playback.
 
 ## Commands
 

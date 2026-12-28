@@ -31,11 +31,21 @@ export function firstVideo(meta: Watched): Video | undefined {
   return first && toVideo(first)
 }
 
-export function nextEpisode(meta: Watched, video: Video, now = Date.now()) {
+/** When the date is unknown, it is taken as out. */
+export const isUpcoming = (v: Episode, now = Date.now()) => Date.parse(v.released ?? '') > now
+
+/** The next episode to come out, when its date is known. */
+export const upcoming = (meta: Watched, now = Date.now()) => seasonOrder(meta.videos ?? []).find((v) => isUpcoming(v, now))
+
+function following(meta: Watched, video: Video) {
   const all = seasonOrder(meta.videos ?? [])
   const i = all.findIndex((v) => v.id === video.id)
-  const next = i >= 0 ? all[i + 1] : undefined
-  return next && !(Date.parse(next.released ?? '') > now) ? toVideo(next) : undefined
+  return i >= 0 ? all[i + 1] : undefined
+}
+
+export function nextEpisode(meta: Watched, video: Video, now = Date.now()) {
+  const next = following(meta, video)
+  return next && !isUpcoming(next, now) ? toVideo(next) : undefined
 }
 
 export interface Position {
@@ -49,7 +59,18 @@ export interface Position {
 }
 
 const WATCHED = 0.93 // share of a title after which it counts as watched, when the credits are unknown
-const KEPT = 50 // titles to resume
+const KEPT = 50 // titles to resume, and as many series that wait for an episode
+const RECHECK = 24 * 3600 * 1000 // ms: dates move, and new seasons are announced
+const FINISHED = /^(ended|finished)$/i // Cinemeta, Anime Kitsu
+
+/** When to look for the episode after `video`, which is not out. Nothing for a series that is over. */
+function nextCheck(meta: Watched, video: Video, now: number) {
+  if (meta.type !== 'series') return
+  if (!meta.videos) return now // the details could not be read
+  const next = following(meta, video)
+  if (!next && FINISHED.test(meta.status ?? '')) return
+  return Math.min(Date.parse(next?.released ?? '') || Infinity, now + RECHECK)
+}
 
 /** The same for someone who watches along: what they had already seen stays, and they never go back. Nothing when nothing changes. */
 export function alongside(theirs: { progress: ProgressEntry[]; seen: string[] }, position: Position, now = Date.now()) {
@@ -72,7 +93,7 @@ export const isOver = ({ pos, dur, credits = dur * WATCHED }: Position) => dur >
 export const watchable = (meta: Watched, now = Date.now()) =>
   meta.type === 'series'
     ? seasonOrder(meta.videos ?? [])
-        .filter((v) => !(Date.parse(v.released ?? '') > now))
+        .filter((v) => !isUpcoming(v, now))
         .map((v) => v.id)
     : [firstVideo(meta)!.id]
 
@@ -98,7 +119,7 @@ export function markTitle(seen: string[], meta: Watched, on: boolean) {
 export const isSeen = (id: string, episodes: Episode[], seen: string[], current?: string) =>
   seen.includes(id) || episodes.findIndex((v) => v.id === id) < episodes.findIndex((v) => v.id === current)
 
-// One entry per title. Once finished, a movie goes away and a series moves on to the next aired episode.
+// One entry per title. Once finished, a movie goes away and a series moves on to the next aired episode, or waits for it at the end of the list.
 export function updateProgress(list: ProgressEntry[], position: Position, now = Date.now()) {
   const { meta, video, pos, dur, source } = position
   const rest = list.filter((e) => e.meta.id !== meta.id)
@@ -110,7 +131,23 @@ export function updateProgress(list: ProgressEntry[], position: Position, now = 
     at: now,
     source,
   })
-  if (!isOver(position)) return [entry(video, pos, dur), ...rest].slice(0, KEPT)
+  if (!isOver(position)) return kept([entry(video, pos, dur), ...rest])
   const next = nextEpisode(meta, video, now)
-  return next ? [entry(next, 0, 0), ...rest].slice(0, KEPT) : rest
+  if (next) return kept([entry(next, 0, 0), ...rest])
+  const waiting = nextCheck(meta, video, now)
+  return waiting ? kept([{ ...entry(video, 0, 0), waiting }, ...rest]) : rest
+}
+
+const kept = (list: ProgressEntry[]) => [...list.filter((e) => !e.waiting).slice(0, KEPT), ...list.filter((e) => e.waiting).slice(0, KEPT)]
+
+/** With the episodes of a series known again: the one it waited for may be out. */
+export function moveOn(list: ProgressEntry[], meta: Watched, now = Date.now()) {
+  const entry = list.find((e) => e.waiting && e.meta.id === meta.id)
+  if (!entry || !meta.videos) return list
+  // The saved name and pictures may come from a better source than the addon.
+  return updateProgress(
+    list,
+    { meta: { ...meta, ...entry.meta }, video: entry.video, pos: 1, dur: 1, credits: 0, source: entry.source },
+    now,
+  )
 }

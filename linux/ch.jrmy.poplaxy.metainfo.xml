@@ -66,6 +66,30 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.5.0" date="2026-12-28">
+      <description>
+        <p>Poplaxy now runs on Android phones and tablets, and can update itself.</p>
+        <p>Phones and tablets. It is the same app as on the TV, with a menu under your thumb. In the player, tap twice on a side to jump, slide on the left to set the brightness, and pinch to fill the screen. When you leave the app, what you watch goes on in a small window, and the radio keeps playing with the screen off.</p>
+        <p>Updates. On Android and with the Flatpak, a button now installs the new version from the app. Versions 0.4.1 and older do not have it: install this one the usual way, one last time.</p>
+        <p>Series. The page of a series says when its next episode comes out, and a series you are up to date with comes back in "Continue watching" that day. Series you had already finished are only followed once you mark them as watched again. With a TMDB key, missing pictures of episodes are filled in.</p>
+        <p>Playback. On Android, Poplaxy can now play the sound formats your device cannot decode, such as DTS and TrueHD.</p>
+        <p>Features</p>
+        <ul>
+          <li>Fill in the missing pictures of the episodes with TMDB</li>
+          <li>Show when the next episode comes out, and bring it back in "Continue watching"</li>
+          <li>Use Poplaxy on phones and tablets</li>
+          <li>Build and run Poplaxy with Nix</li>
+          <li>Update Poplaxy from the app, on Android and Flatpak</li>
+        </ul>
+        <p>Fixes</p>
+        <ul>
+          <li>Play a source in your language first, whichever service hosts it</li>
+          <li>Show an anime as one title with all its seasons</li>
+          <li>Scroll the About page with the remote, and only show what each app is made of</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.5.0</url>
+    </release>
     <release version="0.4.1" date="2026-12-26">
       <description>
         <p>Two fixes for Android TV.</p>

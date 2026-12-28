@@ -10,6 +10,7 @@
   import { tellDiscordBrowsing } from '$lib/player/discord.svelte'
   import { app, tell, toast } from '$lib/state/app.svelte'
   import { radio } from '$lib/state/listening.svelte'
+  import { layout } from '$lib/state/layout.svelte'
   import { back } from '$lib/state/navigation'
   import { checkUpdate } from '$lib/state/update.svelte'
   import { startRemote, focus, focusFirst } from '$lib/utils/remote'
@@ -64,7 +65,8 @@
   })
 
   // Before painting: the menu changes side without a jump.
-  $effect.pre(() => void document.documentElement.classList.toggle('side', !phone && app.prefs.menu === 'side'))
+  $effect.pre(() => void document.documentElement.classList.toggle('side', !phone && !platform.touch && app.prefs.menu === 'side'))
+  $effect.pre(() => void document.documentElement.classList.toggle('docked', layout.docked))
   $effect.pre(() => document.documentElement.style.setProperty('--zoom', String(app.prefs.zoom)))
 
   // The pages below stay mounted: going back is instant and finds its place again.
@@ -74,10 +76,17 @@
     if (!phone && !veiled)
       tick().then(() => {
         const target = entry.focus?.isConnected ? entry.focus : entry.tab && document.getElementById(entry.tab)
-        if (target) focus(target as HTMLElement, true)
+        // Under a finger the page is still where it was left.
+        if (platform.touch && entry.focus?.isConnected) (entry.focus as HTMLElement).focus({ preventScroll: true })
+        else if (target) focus(target as HTMLElement, true)
         else focusFirst()
       })
   })
+
+  window.__small = (small) => {
+    radio.small = small
+    document.documentElement.classList.toggle('small', small)
+  }
 
   // A failure on a phone only shows there: at least say it.
   const onerror = (e: Event) => phone && toast(t('Error: {message}', { message: (e as ErrorEvent).message }))

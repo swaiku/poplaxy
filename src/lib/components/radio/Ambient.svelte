@@ -26,7 +26,7 @@
   const alone = timer()
   const wait = () => alone.start(() => (radio.asleep = radio.on), ALONE)
   $effect(() => {
-    if (radio.on && !radio.asleep) wait()
+    if (radio.on && !radio.asleep && !radio.small) wait()
     return alone.clear
   })
   $effect(() => {
@@ -61,6 +61,8 @@
 </script>
 
 <svelte:window onkeydowncapture={key} onpointermove={(e) => moved(e) && touched()} onpointerdown={touched} onwheel={touched} />
+<!-- The time spent hidden does not count: a phone would come back to a dark screen. -->
+<svelte:document onvisibilitychange={touched} />
 
 {#if radio.asleep}
   <div class="fixed inset-0 z-50 overflow-hidden bg-black" in:fade={{ duration: FALLING }} out:fade={{ duration: WAKING }}>

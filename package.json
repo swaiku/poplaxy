@@ -1,11 +1,11 @@
 {
   "name": "poplaxy",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",
   "license": "GPL-3.0-or-later",
-  "description": "A fast, modern movie and series player for Android TV, Linux and the web",
+  "description": "A fast, modern movie and series player for Android, Android TV, Linux and the web",
   "homepage": "https://github.com/swaiku/poplaxy",
   "repository": {
     "type": "git",

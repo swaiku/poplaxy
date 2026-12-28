@@ -27,7 +27,7 @@
 </script>
 
 <div
-  class="absolute inset-x-6 bottom-6 mx-auto flex max-w-7xl items-center gap-3 transition-opacity duration-250 narrow:inset-x-3 narrow:bottom-3 narrow:gap-2 {shown
+  class="absolute inset-x-6 bottom-6 touch:bottom-3 mx-auto flex max-w-7xl items-center gap-3 transition-opacity duration-250 narrow:inset-x-3 narrow:bottom-3 narrow:gap-2 {shown
     ? ''
     : 'pointer-events-none opacity-0'}"
 >
@@ -35,7 +35,7 @@
     id="toggle"
     bind:this={playButton}
     data-first
-    class="icon surface size-20 narrow:size-14"
+    class="icon surface size-20 narrow:size-14 touch:size-14"
     aria-label={!playing ? t('Play') : live ? t('Stop') : t('Pause')}
     title={live ? t('Play or stop (Space)') : t('Play or pause (Space)')}
     onclick={ontoggle}
@@ -43,7 +43,7 @@
   >
     {#if playing}<Halt class="fill-current" />{:else}<Play class="translate-x-[6%] fill-current" />{/if}
   </button>
-  <div class="surface min-w-0 flex-1 rounded-3xl px-5 pt-2 pb-2.5 narrow:px-4">
+  <div class="surface min-w-0 flex-1 rounded-3xl px-5 pt-2 pb-2.5 narrow:px-4 touch:px-4 touch:pt-0.5 touch:pb-1">
     {@render line()}
     <div bind:this={buttons} class="lrud-container flex items-center gap-1" data-block-exit="right">{@render children()}</div>
   </div>

@@ -14,7 +14,7 @@ Poplaxy is a player. Issues, pull requests and discussions must not name, link t
 | --- | --- |
 | The interface | [Bun](https://bun.com) 1.5 or later, and Node for the type checker |
 | The Linux app | Flatpak, with the packages below |
-| The Android TV app | JDK 21 and the Android SDK |
+| The Android app | JDK 21 and the Android SDK |
 | The AppImage | Podman |
 
 ```sh
@@ -41,13 +41,21 @@ flatpak install flathub org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.rust-sta
 bun run linux
 ```
 
-### Android TV
+### Nix
+
+`nix develop` opens a shell with everything in the first table, except Flatpak and Podman. `nix run` builds the Linux app and opens it.
+
+When `bun.lock` or `packageManager` changes, `flake.nix` has a hash to update: set it to `lib.fakeHash`, run `nix build`, and copy the one it prints. The `Nix` check fails until then, also on the pull requests of Dependabot.
+
+### Android
 
 ```sh
 export JAVA_HOME=/path/to/jdk ANDROID_HOME=/path/to/Android/Sdk
 bun run android
 adb connect TV_ADDRESS && adb install -r android/app/build/outputs/apk/release/app-release.apk
 ```
+
+The same APK runs on a phone or a tablet, with its own menu and gestures: try both when a change touches the interface.
 
 An APK you build is signed with your debug key: uninstall the published one first.
 
@@ -93,7 +101,7 @@ The proof depends on what changes. Put it in the pull request:
 | A bug | The steps that caused it, and a test when it can be caught by one |
 | The interface | A picture or a video, and a try with the arrows alone |
 | Playback | A try in each player it touches: mpv, Media3, browser |
-| Android TV | A try on a TV or its emulator. Say which one |
+| Android | A try on a TV, a phone or an emulator, depending on what it touches. Say which one |
 | Speed | Numbers from before and after, on the same device |
 | Security: addons, addresses, the bridge, the phone server | A test with a hostile value, and a line by line review |
 | Documentation | Each statement compared with the code, each command run |

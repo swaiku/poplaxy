@@ -5,10 +5,13 @@ import android.media.MediaFormat
 import android.os.Handler
 import androidx.annotation.OptIn
 import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.decoder.DecoderInputBuffer
+import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.FormatHolder
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.audio.AudioOutputProvider
 import androidx.media3.exoplayer.audio.AudioSink
@@ -17,13 +20,21 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
 import androidx.media3.exoplayer.audio.TeeAudioProcessor
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 import androidx.media3.exoplayer.video.VideoRendererEventListener
 import java.nio.ByteBuffer
 
-/** Those of Media3, with what some TVs need. */
+/** Dolby Vision of the 4K discs (profile 7): an HDR10 picture any HEVC decoder reads, and a layer on top it ignores. */
+fun hasHdr10Inside(codecs: String?) = codecs != null && Regex("dv(he|h1)\\.07\\..*").matches(codecs)
+
+/** Those of Media3, with what some TVs and phones need. */
 @OptIn(UnstableApi::class)
 class Renderers(context: Context, private val meter: LevelMeter?) : DefaultRenderersFactory(context) {
+    init {
+        setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON) // FFmpeg, after the decoders of the device
+    }
+
     var video: Video? = null
         private set
 
@@ -45,15 +56,31 @@ class Renderers(context: Context, private val meter: LevelMeter?) : DefaultRende
             .setEventHandler(eventHandler)
             .setEventListener(eventListener)
             .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY)
-        out.add(Video(builder).also { video = it })
+        out.add(Video(context, builder).also { video = it })
     }
 
     /** Pixels to cut on each side of the picture. */
     class Cut(val x: Int, val y: Int)
 
     /** Can have the decoder cut the picture (HevcCrop.kt). It starts again for that: the player has to seek right after. */
-    class Video(builder: Builder) : MediaCodecVideoRenderer(builder) {
+    class Video(private val context: Context, builder: Builder) : MediaCodecVideoRenderer(builder) {
         private var cut: Cut? = null // playback thread
+
+        // Media3 gives up on this Dolby Vision without a decoder for it: a black screen.
+        private fun readable(format: Format): Format {
+            if (format.sampleMimeType != MimeTypes.VIDEO_DOLBY_VISION || !hasHdr10Inside(format.codecs)) return format
+            val decoders = MediaCodecUtil.getDecoderInfos(MimeTypes.VIDEO_DOLBY_VISION, false, false)
+            if (decoders.any { it.isFormatFunctionallySupported(context, format) }) return format
+            return format.buildUpon().setSampleMimeType(MimeTypes.VIDEO_H265).setCodecs(null).build()
+        }
+
+        override fun supportsFormat(mediaCodecSelector: MediaCodecSelector, format: Format) =
+            super.supportsFormat(mediaCodecSelector, readable(format))
+
+        override fun onInputFormatChanged(formatHolder: FormatHolder): DecoderReuseEvaluation? {
+            formatHolder.format = formatHolder.format?.let(::readable)
+            return super.onInputFormatChanged(formatHolder)
+        }
 
         override fun handleMessage(messageType: Int, message: Any?) {
             if (messageType != MSG_CUT) return super.handleMessage(messageType, message)

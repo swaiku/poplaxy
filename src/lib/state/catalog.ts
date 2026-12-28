@@ -19,14 +19,25 @@ import type {
   Video,
 } from '$lib/types'
 import { getJson, isHttp } from '$lib/utils/http'
-import { extraNames, imdbId, isAnimeId, pressRatings, requiredExtras, resourceUrl, supports, trailerLinks } from '$lib/utils/protocol'
+import {
+  extraNames,
+  imdbId,
+  isAnimeId,
+  pressRatings,
+  requiredExtras,
+  resourceUrl,
+  supports,
+  trailerLinks,
+  wholeSeries,
+} from '$lib/utils/protocol'
 import { addRecent, mergeResults, plain, realFirst } from '$lib/utils/search'
+import { seasonOrder } from '$lib/utils/progress'
 import { active } from './addons.svelte'
 import { ANILIST, animeCatalogs, animeGenres, animeSearch, fetchAnimeInfo, fetchAnimeList, fetchPlatforms } from './anilist'
 import { app, save } from './app.svelte'
 import { CINEMETA, LIBRE_KEY, WATCHHUB } from './defaults'
 import { fetchTitle, itemMetas, MDBLIST, mdblists, type Item } from './mdblist'
-import { COLLECTION, fetchCollection, fetchTitle as tmdbTitle, fetchTitles, genreNames, TMDB, tmdbCatalogs } from './tmdb'
+import { COLLECTION, fetchCollection, fetchStills, fetchTitle as tmdbTitle, fetchTitles, genreNames, TMDB, tmdbCatalogs } from './tmdb'
 
 const WIKIDATA = 'https://query.wikidata.org/sparql?format=json&query='
 const TYPES: Record<string, string> = { movie: t('Movies'), series: t('Series'), anime: t('Anime') }
@@ -137,6 +148,7 @@ export function browse(type: string | undefined, genre: string | undefined, sort
   })
 }
 
+const knowsImdb = () => active().some((a) => supports(a.manifest, 'meta', 'series', 'tt1'))
 const knowsKitsu = () => active().some((a) => supports(a.manifest, 'meta', 'series', 'kitsu:1'))
 
 const cache = new Map<string, Promise<Meta[]>>()
@@ -152,7 +164,7 @@ export function fetchCatalog(url: string) {
           ? getJson<Item[]>(url).then(itemMetas)
           : url.startsWith(ANILIST)
             ? fetchAnimeList(url, knowsKitsu())
-            : getJson<{ metas?: Meta[] }>(url).then((r) => r.metas ?? [])
+            : getJson<{ metas?: Meta[] }>(url).then(({ metas = [] }) => (knowsImdb() ? metas.map(wholeSeries) : metas))
     request.catch(() => cache.delete(url))
     cache.set(url, request)
   }
@@ -268,6 +280,14 @@ export async function fetchCredits(meta: Meta): Promise<TitleInfo> {
   )
 }
 
+/** Pictures of the episodes of a season, by id, for those the addon has none for. Nothing without a key of TMDB. */
+export async function fetchPictures(meta: Meta, season: number) {
+  const imdb = imdbId(meta)
+  const { tmdb } = app.prefs
+  if (!imdb || !tmdb || isAnimeId(meta.id)) return {} // the page of an anime only holds one season: the places would be wrong
+  return fetchStills(imdb, seasonOrder(meta.videos ?? []), season, tmdb).catch(() => ({}))
+}
+
 /** Titles already received, as a row can show them. */
 export function rowOf(title: string, url: string, metas: Meta[]): CatalogView {
   cache.set(url, Promise.resolve(metas))
@@ -302,7 +322,8 @@ export async function fetchStreams(type: string, id: string, ontrailer?: (youtub
   const all = [...(await answers), ...(await elsewhere)].filter((s) => !isFilmed(s))
   const { maxQuality, version, criteria, audio, subs, sources = [] } = app.prefs
   // On Android TV the interface is drawn in 1080p even on a 4K TV: 4K has to be chosen in the settings.
-  const maxHeight = maxQuality || Math.round(screen.height * devicePixelRatio)
+  // A phone held upright is higher than a movie on it will ever be.
+  const maxHeight = maxQuality || Math.round(Math.min(screen.width, screen.height) * devicePixelRatio)
   const numbers = isAnimeId(id) ? null : id.match(/:(\d+):(\d+)$/) // kitsu:12:3 has no season
   const episode: [number, number] | undefined = numbers ? [Number(numbers[1]), Number(numbers[2])] : undefined
   const streams = rank(all, { maxHeight, audio, subs, version, criteria, addons: sources, episode })

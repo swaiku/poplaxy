@@ -61,6 +61,8 @@ export interface Meta {
   type: string
   name: string
   imdb_id?: string
+  /** Outside of the protocol: given by Anime Kitsu ("TV", "OVA", "special"…). */
+  animeType?: string
   poster?: string
   background?: string
   logo?: string
@@ -169,6 +171,8 @@ export interface ProgressEntry {
   dur: number
   at: number
   source?: SourceMemory
+  /** `video` was the last episode out: when to ask for the next one again, in ms. Not shown until then. */
+  waiting?: number
 }
 
 /** `foreign`: only when the audio is not in the viewer's language. */
@@ -419,12 +423,14 @@ export interface Chapter {
   time: number
 }
 
-/** Buttons of the media controls of the desktop. `seek` goes to a time, `step` moves by some seconds. */
-export type MediaAction = 'play' | 'pause' | 'toggle' | 'stop' | 'next' | 'previous' | 'seek' | 'step'
+/** Buttons of the media controls of the desktop. `seek` goes to a time, `step` moves by some seconds, `rewind` and `forward` by those of the settings. */
+export type MediaAction = 'play' | 'pause' | 'toggle' | 'stop' | 'next' | 'previous' | 'seek' | 'step' | 'rewind' | 'forward'
 
 export interface PlayerState {
   pos: number
   dur: number
+  /** Where what is already downloaded ends, in seconds. */
+  loaded: number
   paused: boolean
   buffering: boolean
   tracks: Track[]
@@ -479,3 +485,6 @@ export interface TimelinePart {
   type: SegmentType | ''
   title: string
 }
+
+/** Installation of a new version: empty when none was asked for, `ready` once the app only has to start again. */
+export type UpdateStep = '' | 'running' | 'ready' | 'failed' | 'permissions'

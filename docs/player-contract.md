@@ -5,7 +5,7 @@ The interface never plays a video itself. It sends commands to an engine and sho
 | Engine | Used by | Code |
 | --- | --- | --- |
 | mpv | Linux app | `linux/src/player.rs` (commands), `linux/src/mpv.rs` (state) |
-| Media3 | Android TV app | `android/app/src/main/java/ch/jrmy/poplaxy/NativePlayer.kt` |
+| Media3 | Android app: TV, phone, tablet | `android/app/src/main/java/ch/jrmy/poplaxy/NativePlayer.kt` |
 | `<video>` and hls.js | Browser | `src/lib/player/web.ts` |
 
 The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/lib/player/engine.svelte.ts` picks the engine.
@@ -20,13 +20,13 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | `stop` | `null` | Frees the video and the network |
 | `pause` | `boolean` | |
 | `seek` | seconds | |
-| `volume` | 0 to 100 | Never sent on Android TV: the remote sets the volume of the TV |
+| `volume` | 0 to 100 | Never sent on Android: the remote or the buttons of the device set it |
 | `audio` | track id | |
 | `sub` | track id, or `null` for none | |
 | `addsub` | `{ url, lang }` | Loads a subtitle file and selects it |
 | `subdelay` | seconds | Not available with Media3. No control uses it for now |
 | `substyle` | `SubtitleStyle` | Size, position, colors, edge. Sent after each `load` |
-| `aspect` | `fit`, `fill`, `stretch`, `16:9`, `4:3` or `2.39:1` | `fill` crops, the ones after it distort. On TVs whose video chip ignores the crop of Android, H.265 in HDR is cut by the decoder (`HevcCrop.kt`), and the rest by the graphics chip (`CropView.kt`), without HDR. Both also cut the bars that are part of the picture, once |
+| `aspect` | `fit`, `fill`, `stretch`, `16:9`, `4:3` or `2.39:1` | `fill` crops, the ones after it distort. On Android it also pushes the black bars that are part of the picture out of the screen (`Bars.kt`), by the same amount until the end. On TVs whose video chip ignores the crop of Android, H.265 in HDR is cut by the decoder (`HevcCrop.kt`), and the rest by the graphics chip (`CropView.kt`), without HDR. Both only look for those bars once |
 | `surround`, `hwdec` | `boolean` | Only mpv (`platform.engineOptions`). Sent before each `load` |
 | `lift` | `boolean` | Moves the subtitles above the controls |
 
@@ -37,6 +37,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | Field | Value | Notes |
 | --- | --- | --- |
 | `pos`, `dur` | seconds | About 4 times per second is enough. `dur` is 0 while unknown |
+| `loaded` | seconds | Where what is already downloaded ends. Not needed for a radio |
 | `paused`, `buffering`, `ended` | `boolean` | |
 | `tracks` | `{ id, type, lang, title, selected, forced, codec, external }[]` | `forced`: only the lines a dub needs. `external` is the address of an added subtitle file, otherwise empty |
 | `chapters` | `{ title, time }[]` | |

@@ -165,22 +165,26 @@ function languagePlace(stream: Stream, { audio, subs, version }: Preferences) {
   const v = voices(stream)
   const there = v.audio.length ? v.audio : ['en'] // nothing announced: original version, counted as English
   // A flag alone may be a mistake of the addon.
-  const dub = Math.min(place(audio, there.includes('en') ? [...v.sure, 'en'] : v.sure), place(audio, there) + 0.5)
+  const named = Math.min(place(audio, there.includes('en') ? [...v.sure, 'en'] : v.sure), place(audio, there) + 0.5)
+  const unnamed = v.multi && !v.audio.length
+  const french = unnamed && FRENCH_MULTI.test(text(stream)) ? place(audio, ['fr']) + 0.75 : NEVER // very likely, after what is written
+  const dub = Math.min(named, french)
   const sub = Math.min(place(subs, v.subs), v.multiSubs ? subs.length : NEVER)
   if (version === 'any') return Math.min(dub, sub)
   if (version === 'sub') return sub < NEVER ? sub : v.dubbed && !v.dual ? NEVER + 1 : NEVER
   if (dub < NEVER || !audio.length) return dub
-  // The languages are not named: likely dubbed, then maybe dubbed and likely subtitled. Better than surely not dubbed.
-  const unnamed = v.multi && !v.audio.length
-  if (unnamed && audio.includes('fr') && FRENCH_MULTI.test(text(stream))) return NEVER - 1
+  // The languages are not named: maybe dubbed and likely subtitled. Better than surely not dubbed.
   if (unnamed && v.multiSubs) return NEVER - 0.5
   return NEVER + Math.min(sub, unnamed ? subs.length + 0.5 : NEVER) // at least subtitled
 }
 
+const SERVICE = /^[A-Z]{2,3}(?![A-Za-z])/ // initials of the hosting service: they say nothing of the source
+const NOT_READY = /⬇|⏳|\bdownload\b/i // the service still has to fetch the file
+
 /** "[Label] Name": whatever it means, the addon sorted its sources by it. A resolution is not one, the criteria take care of it. */
 function label({ name = '' }: Stream) {
   const found = name.match(/^\s*\[([^\]]+)\]/)?.[1] ?? ''
-  return RES.some(([re]) => re.test(found)) ? '' : found
+  return RES.some(([re]) => re.test(found)) ? '' : found.replace(SERVICE, '').trim()
 }
 
 /** Place of each label for its addon. Those it mixes are equal; one that starts after the end of the others comes after them. */
@@ -198,7 +202,7 @@ function labelPlaces(streams: Stream[]) {
   return places
 }
 
-// The blocks of each addon in its own order, then what matters to the viewer.
+// What is ready to play, the blocks of each addon in its own order, then what matters to the viewer.
 // The order of the addon is kept between equals (stable sort).
 export function rank(streams: Stream[], preferences: Preferences) {
   const { criteria, maxHeight, addons, episode: [season, number] = [] } = preferences
@@ -212,7 +216,12 @@ export function rank(streams: Stream[], preferences: Preferences) {
       const places = { language: languagePlace(stream, preferences), quality: -quality, addon: place(addons, [stream.addon ?? '']) }
       return {
         stream,
-        keys: [blocks.get(stream.addon)!.get(label(stream))!, ...criteria.map((c) => places[c]), Number(!exact?.test(text(stream)))],
+        keys: [
+          Number(NOT_READY.test(label(stream))),
+          blocks.get(stream.addon)!.get(label(stream))!,
+          ...criteria.map((c) => places[c]),
+          Number(!exact?.test(text(stream))),
+        ],
       }
     })
     .sort((a, b) => a.keys.reduce((found, key, i) => found || key - b.keys[i], 0))

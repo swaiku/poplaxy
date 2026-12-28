@@ -153,6 +153,8 @@ export const fr: Record<string, string> = {
   Ongoing: 'En cours',
   Finished: 'Terminé',
   'Ongoing · episode {episode} {when}': 'En cours · épisode {episode} {when}',
+  'Ongoing · {episode} {when}': 'En cours · {episode} {when}',
+  'Out on {date}': 'Sortie le {date}',
   'On hiatus': 'En pause',
   Cancelled: 'Annulé',
   'More is coming': 'Suite annoncée',
@@ -206,6 +208,8 @@ export const fr: Record<string, string> = {
   'Skip the intro': "Passer l'intro",
   'Skip the recap': 'Passer le résumé',
   'Skip the credits': 'Passer le générique',
+  'Brightness {level}%': 'Luminosité {level} %',
+  'Show or hide the controls': 'Afficher ou masquer les commandes',
   'Play or pause': 'Lecture ou pause',
   'Play or pause (Space)': 'Lecture ou pause (Espace)',
   Position: 'Position',
@@ -249,6 +253,7 @@ export const fr: Record<string, string> = {
     'source injoignable ou format que le navigateur ne sait pas lire, essaies-en une autre',
   'invalid address': 'adresse invalide',
   'the source does not answer, try another one': 'la source ne répond pas, essaies-en une autre',
+  'this device cannot decode the picture, try another source': "cet appareil ne sait pas décoder l'image, essaie une autre source",
   'the source does not answer or is not supported': "la source ne répond pas ou n'est pas prise en charge",
 
   // Settings: addons
@@ -367,6 +372,7 @@ export const fr: Record<string, string> = {
   Audio: 'Audio',
   '{seconds} s': '{seconds} s',
   Controls: 'Commandes',
+  'Back and forward buttons': 'Boutons reculer et avancer',
   'Left and right arrows': 'Flèches gauche et droite',
   'Held down, they move by 30 s.': 'Maintenues, elles avancent de 30 s.',
   'Arrows with Shift': 'Flèches avec Maj',
@@ -604,7 +610,18 @@ export const fr: Record<string, string> = {
   Fixes: 'Corrections',
   Performance: 'Performances',
   'Tell when a new version is out': 'Prévenir quand une nouvelle version est sortie',
-  'Asks GitHub at startup. Poplaxy installs nothing by itself.': "Demande à GitHub au démarrage. Poplaxy n'installe rien tout seul.",
+  'Asks GitHub at startup. Nothing is installed without asking you.':
+    "Demande à GitHub au démarrage. Rien n'est installé sans te demander.",
+  Update: 'Mettre à jour',
+  'Updating… {percent}%': 'Mise à jour… {percent} %',
+  Restart: 'Redémarrer',
+  'The update could not be installed. Try again later, or get it from the address in Settings, About.':
+    "La mise à jour n'a pas pu être installée. Réessaie plus tard, ou récupère-la à l'adresse indiquée dans Paramètres, À propos.",
+  'This version needs new permissions. Update it from your app store, or with: flatpak update ch.jrmy.poplaxy':
+    "Cette version demande de nouvelles permissions. Mets-la à jour depuis ton magasin d'apps, ou avec : flatpak update ch.jrmy.poplaxy",
+  'The new version is installed. It opens the next time Poplaxy starts.':
+    "La nouvelle version est installée. Elle s'ouvrira au prochain démarrage de Poplaxy.",
+  'Poplaxy closes to install the update. Open it again afterwards.': 'Poplaxy se ferme pour installer la mise à jour. Rouvre-le ensuite.',
   'Tells when a new version is out': 'Prévient quand une nouvelle version est sortie',
   'Source code': 'Code source',
   Services: 'Services',

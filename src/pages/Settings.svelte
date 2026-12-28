@@ -32,6 +32,7 @@
   import Subtitles from '$lib/components/settings/Subtitles.svelte'
   import { t } from '$lib/i18n'
   import { phone, platform } from '$lib/platform'
+  import { layout } from '$lib/state/layout.svelte'
   import { usingMouse } from '$lib/utils/remote'
 
   // `group`: title shown above the first section of a category.
@@ -60,7 +61,10 @@
     const { scrollLeft, clientWidth, scrollWidth } = bar
     more = { left: scrollLeft > 4, right: scrollLeft + clientWidth < scrollWidth - 4 }
   }
-  onMount(look)
+  onMount(() => {
+    look()
+    if (layout.docked) bar.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  })
 
   const Content = $derived(sections.find((x) => x.id === section)!.content)
 </script>
@@ -81,16 +85,16 @@
   >
 {/snippet}
 
-<div class="vt-content scroller h-full phone:h-auto">
+<div class="vt-content scroller {layout.docked ? 'below-menu' : 'h-full'} phone:h-auto">
   <!-- The sections and their content scroll separately, below the top menu. In a small window and on a phone, the page does. -->
   <div
-    class="mx-auto flex h-full max-w-5xl gap-6 pt-20 side:pt-4 narrow:h-auto narrow:flex-col narrow:px-(--gutter) narrow:pt-28 narrow:pb-8 phone:pt-14 phone:pb-10"
+    class="mx-auto flex h-full max-w-5xl gap-6 pt-20 side:pt-4 docked:px-[max(var(--safe-left),var(--safe-right))] narrow:h-auto narrow:flex-col narrow:px-(--gutter) narrow:pt-28 narrow:pb-8 docked:pt-0 docked:narrow:px-(--gutter) docked:narrow:pt-4 phone:pt-14 phone:pb-10"
   >
     <!-- With the remote, stopping on a section opens it, like the tabs of the menu. -->
     <nav
       bind:this={bar}
       onscroll={look}
-      class="flex w-60 shrink-0 flex-col gap-1 overflow-y-auto px-4 pt-8 pb-8 [scrollbar-width:none] *:shrink-0 narrow:w-full narrow:overflow-visible narrow:p-0 narrow:flex-row narrow:flex-wrap phone:sticky phone:top-14 phone:z-30 phone:-mx-(--gutter) phone:w-auto phone:flex-nowrap phone:overflow-x-auto! phone:self-stretch phone:border-b phone:border-white/10 phone:bg-base-100 phone:p-2!"
+      class="flex w-60 shrink-0 flex-col gap-1 overflow-y-auto px-4 pt-8 pb-8 [scrollbar-width:none] *:shrink-0 narrow:w-full narrow:overflow-visible narrow:p-0 narrow:flex-row narrow:flex-wrap docked:narrow:-mx-(--gutter) docked:narrow:w-auto docked:narrow:flex-nowrap docked:narrow:overflow-x-auto docked:narrow:px-(--gutter) phone:sticky phone:top-14 phone:z-30 phone:-mx-(--gutter) phone:w-auto phone:flex-nowrap phone:overflow-x-auto! phone:self-stretch phone:border-b phone:border-white/10 phone:bg-base-100 phone:p-2!"
       aria-label={t('Settings')}
       data-block-exit="down"
     >
@@ -117,7 +121,9 @@
     </nav>
 
     {#key section}
+      <!-- Going down from the last line does not leave for the list of sections. -->
       <section
+        data-block-exit="down"
         class="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pt-8 pb-8 [scrollbar-width:none] *:shrink-0 narrow:overflow-visible narrow:p-0"
       >
         <Content />

@@ -32,8 +32,9 @@
 
 <!-- Same area as the details page, otherwise the transition distorts the content between the two. -->
 <Backdrop src={meta.background ?? meta.poster} />
-<div class="vt-content scroller absolute inset-0 bg-base-100/70">
-  <div class="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-16">
+<!-- On a phone, the shadow carries the veil up under the bar of the system. -->
+<div class="vt-content scroller absolute inset-0 bg-base-100/70 shadow-[0_calc(-1*var(--safe-top))_0_rgb(11_16_32/0.7)]">
+  <div class="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-16 touch:px-(--gutter)">
     <h1 class="text-3xl font-extrabold">{meta.name}{video.episode ? ` · ${episodeTag(video)}` : ''}</h1>
     {#if !result}
       <span class="loading loading-spinner loading-xl"></span>
@@ -70,7 +71,7 @@
           onfocus={() => (limit = Math.max(limit, i + AHEAD))}
           onclick={() => play($state.snapshot(meta), $state.snapshot(video), s)}
         >
-          <span class="flex flex-wrap items-center gap-2 font-semibold"
+          <span class="flex flex-wrap items-center gap-2 font-semibold wrap-anywhere"
             >{s.name ?? 'Source'}<span class="badge badge-sm">{s.addon}</span>{#each describe(s).tags as tag (tag)}<span
                 class="badge badge-sm border-white/20 bg-white/10 text-white">{tag}</span
               >{/each}<VoiceBadges stream={s} />{#if s === chosen}<span class="badge badge-sm badge-accent">{t('Chosen by “Play”')}</span

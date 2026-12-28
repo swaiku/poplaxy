@@ -14,6 +14,7 @@
   import type { CatalogView, Meta } from '$lib/types'
   import { tick, untrack, type Snippet } from 'svelte'
   import { fetchCatalog } from '$lib/state/catalog'
+  import { layout } from '$lib/state/layout.svelte'
   import { focusIfLost, slide } from '$lib/utils/remote'
   import { push } from '$lib/state/navigation'
   import { rankAt } from '$lib/utils/card'
@@ -58,9 +59,9 @@
     }, SETTLED)
   }
 
-  // The row follows the featured movie, and so does the focus if it was on a card.
+  // The row follows the featured movie, and so does the focus if it was on a card. It stays still where no card opens.
   $effect(() => {
-    if (spot === undefined || !metas) return
+    if (layout.docked || spot === undefined || !metas) return
     const i = spot
     untrack(() => select(i))
     tick().then(() => {
@@ -76,7 +77,8 @@
   async function load() {
     failed = false
     try {
-      const all = (await fetchCatalog(catalog.url)).filter((m) => m.id !== without)
+      const received = await fetchCatalog(catalog.url)
+      const all = received.filter((m, i) => m.id !== without && received.findIndex((x) => x.id === m.id) === i) // the seasons of an anime share an id
       metas = all.slice(0, SHOWN)
       more = all.length > SHOWN || (!!catalog.page && all.length > 0)
       await tick()

@@ -35,6 +35,12 @@ export const CATALOG_TYPES = ['movie', 'series', 'anime']
 /** Ids of the anime databases, where each season is a title of its own: what IMDb or TMDB say is about the whole series. */
 export const isAnimeId = (id: string) => /^(kitsu|mal|anilist|anidb):/.test(id)
 
+/** A season of an anime becomes its whole series, known by IMDb: the seasons then share an id, and count as one title. A special keeps its own page. */
+export const wholeSeries = (meta: Meta): Meta =>
+  isAnimeId(meta.id) && meta.type === 'series' && meta.animeType === 'TV' && /^tt\d+$/.test(meta.imdb_id ?? '')
+    ? { ...meta, id: meta.imdb_id! }
+    : meta
+
 export const extraNames = (c: ManifestCatalog) => c.extra?.map((e) => e.name) ?? c.extraSupported ?? []
 export const requiredExtras = (c: ManifestCatalog) => c.extra?.filter((e) => e.isRequired).map((e) => e.name) ?? c.extraRequired ?? []
 

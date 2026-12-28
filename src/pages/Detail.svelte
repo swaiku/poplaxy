@@ -1,17 +1,28 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
+  import { dayFromNow, episodeTag } from '$lib/i18n/format'
   import type { AnimeEntry, AnimeInfo, Meta, PageProps, Person, StreamResult, TitleInfo, Video } from '$lib/types'
   import { untrack } from 'svelte'
   import { ChevronDown } from '@lucide/svelte'
   import { fetchCharacters } from '$lib/state/anilist'
   import { app, toast } from '$lib/state/app.svelte'
-  import { catalogs, fetchAnime, fetchCredits, fetchExtras, fetchMeta, fetchStreams, fetchTrailers, rowOf } from '$lib/state/catalog'
+  import {
+    catalogs,
+    fetchAnime,
+    fetchCredits,
+    fetchExtras,
+    fetchMeta,
+    fetchPictures,
+    fetchStreams,
+    fetchTrailers,
+    rowOf,
+  } from '$lib/state/catalog'
   import { push } from '$lib/state/navigation'
   import { openTrailer } from '$lib/platform'
-  import { play, refreshSeen } from '$lib/state/playback'
+  import { play, refreshTitle } from '$lib/state/playback'
   import { pick } from '$lib/player/streams'
   import { faces, trailer } from '$lib/utils/protocol'
-  import { firstVideo, seasonOrder, toVideo } from '$lib/utils/progress'
+  import { firstVideo, seasonOrder, toVideo, upcoming } from '$lib/utils/progress'
   import { focus, leaving } from '$lib/utils/remote'
   import Actions from '$lib/components/detail/Actions.svelte'
   import SourceStatus from '$lib/components/detail/SourceStatus.svelte'
@@ -40,7 +51,7 @@
   const episodes = $derived(seasonOrder(meta.videos ?? []))
   const resume = $derived(app.progress.find((e) => e.meta.id === meta.id))
   let picked = $state.raw<Video>() // episode chosen in the list
-  const target = $derived(picked ?? ((isSeries && resume?.video) || firstVideo(meta)))
+  const target = $derived(picked ?? ((isSeries && !resume?.waiting && resume?.video) || firstVideo(meta)))
   const started = $derived(!!resume?.pos && resume.video.id === target?.id)
 
   // The page is complete with the addons alone: these two only add to it, when there is a key.
@@ -59,7 +70,15 @@
     const id = played
     if (id) fetchCharacters(id).then((found) => id === played && (characters = found))
   })
-  const status = $derived(anime?.state ?? (isSeries ? { Ended: t('Finished'), Continuing: t('Ongoing') }[meta.status ?? ''] : undefined))
+  const coming = $derived(isSeries ? upcoming(meta) : undefined)
+  const status = $derived(
+    anime?.state ??
+      (coming
+        ? t('Ongoing · {episode} {when}', { episode: episodeTag(toVideo(coming)), when: dayFromNow(Date.parse(coming.released!)) })
+        : isSeries
+          ? { Ended: t('Finished'), Continuing: t('Ongoing') }[meta.status ?? '']
+          : undefined),
+  )
   // A season of this page is already in its list of episodes; the rest has its own.
   function openEntry(entry: AnimeEntry) {
     if (!entry.season || !episodes.some((v) => v.season === entry.season)) return entry !== here && push('detail', { preview: entry.meta })
@@ -89,7 +108,7 @@
   fetchMeta(preview.type, preview.id).then((m) => {
     if (m) meta = m
     loading = false
-    refreshSeen(meta)
+    refreshTitle(meta)
     fetchAnime(meta).then((found) => (anime = found))
   })
 
@@ -146,7 +165,7 @@
     {@attach leaving((v) => (below = v))}
     bind:offsetHeight={first}
     data-snap={snap(first)}
-    class="flex min-h-dvh shrink-0 flex-col pt-8 pb-3"
+    class="flex min-h-dvh touch:min-h-full shrink-0 flex-col pt-8 pb-3"
   >
     <div class="flex flex-1 flex-col justify-end gap-4 px-(--gutter) pb-2">
       <Title meta={full} ratings={extras.ratings} age={extras.age} state={status} />
@@ -168,6 +187,8 @@
     {#if isSeries && episodes.length}<Episodes
         current={resume?.video.id}
         {episodes}
+        pictures={(n) => fetchPictures(meta, n)}
+        background={meta.background?.replace('metahub.space/background/medium/', 'metahub.space/background/small/')}
         {target}
         first={resume?.video.season}
         bind:season

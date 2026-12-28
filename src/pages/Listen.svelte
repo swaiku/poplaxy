@@ -120,11 +120,15 @@
   <button {id} class="icon" aria-label={label} title={label} aria-expanded={expanded} {onclick}><Icon /></button>
 {/snippet}
 
+<!-- Under the bars of a phone too, like the picture of a title. -->
+<div class="vt-backdrop absolute inset-0">
+  {#if radio.on && !radio.asleep && !radio.small}<Smoke {station} />{/if}
+</div>
+<!-- Without much height, the logo goes next to the text. -->
 <div
-  class="vt-content relative isolate flex h-full flex-col items-center justify-center gap-6 bg-base-100 px-(--gutter) pt-16 pb-36 text-center"
+  class="vt-content relative flex h-full flex-col items-center justify-center gap-6 px-(--gutter) pt-16 pb-36 text-center short:flex-row short:gap-8 short:pb-28 short:text-left"
 >
-  {#if radio.on && !radio.asleep}<div class="absolute inset-0 -z-1"><Smoke {station} /></div>{/if}
-  <StationLogo {station} class="w-64 short:w-36" />
+  <StationLogo {station} class="w-64 shrink-0 short:w-36" />
   <div class="max-w-3xl">
     <h1 class="line-clamp-2 text-4xl font-bold text-balance narrow:text-2xl">{station.name}</h1>
     <p class="mt-3 text-white/60">{about}</p>

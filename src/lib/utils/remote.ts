@@ -93,9 +93,12 @@ const STILL_THERE = 0.75 // share of the first screen in view
 
 // Tells when the first screen of a page has been left. A scroll listener would force a layout on every frame.
 export const leaving = (change: (left: boolean) => void) => (node: HTMLElement) => {
-  const io = new IntersectionObserver(([e]) => change(e.intersectionRatio < STILL_THERE), {
+  // On its side, a phone is lower than the first screen, which is then never entirely in view.
+  const left = (e: IntersectionObserverEntry) =>
+    e.intersectionRect.height < STILL_THERE * Math.min(e.boundingClientRect.height, e.rootBounds?.height ?? Infinity)
+  const io = new IntersectionObserver((entries) => change(left(entries.at(-1)!)), {
     root: node.parentElement,
-    threshold: STILL_THERE,
+    threshold: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, STILL_THERE],
   })
   io.observe(node)
   return () => io.disconnect()
@@ -117,8 +120,11 @@ function neighbour(el: HTMLElement, key: string) {
 }
 
 // First focus of a page: the element marked data-first, otherwise the first one available, never the back button (.chrome).
-export const focusFirst = (root = scope()) =>
+// A finger needs none, and the keyboard would open over the search page.
+export function focusFirst(root = scope()) {
+  if (platform.touch && usingMouse()) return
   focus(find(root, '[data-first]') ?? find(root, 'button:not([tabindex="-1"], .chrome), input'), true)
+}
 
 // The page was opened before its content arrived: the focus joins it once loaded.
 export function focusIfLost() {
@@ -188,9 +194,12 @@ function move(e: KeyboardEvent) {
   // The top menu is reached by going up, never sideways.
   const sideways = rows && !side && ARROWS[e.key][0] && outside?.closest('.vt-nav')
   const elsewhere = sideways ? null : outside
-  const next: HTMLElement | null = (rows && nextFocus(from, e.key, rows)) || elsewhere
+  // Up and down stay in the settings while they can: the list of sections beside them may be closer than the next line.
+  const lines = ARROWS[e.key][1] ? from.closest<HTMLElement>('.vt-content nav + section') : null
+  const next: HTMLElement | null = (lines && nextFocus(from, e.key, lines)) || (rows && nextFocus(from, e.key, rows)) || elsewhere
   // From the menu, go to the first button (or the open settings section) rather than to whatever is below.
-  const leavesMenu = e.key === (side ? 'ArrowRight' : 'ArrowDown') && from.closest('.vt-nav')
+  const docked = html.classList.contains('docked')
+  const leavesMenu = !docked && e.key === (side ? 'ArrowRight' : 'ArrowDown') && from.closest('.vt-nav')
   const first = leavesMenu && find(root, '.vt-rows [data-snap] button, .vt-content nav [aria-current]')
   if (first) return focus(first)
   // From the sections of the settings, start at the top rather than at the same height.
@@ -210,6 +219,9 @@ function move(e: KeyboardEvent) {
     const menu = next.closest('nav')
     return focus((menu && menu !== from.closest('nav') && find(menu, '[aria-current]')) || next, quick)
   }
+  // The menu of a phone is at the other end of the page: going up from the top reaches it too.
+  const menu = docked && e.key === 'ArrowUp' && !from.closest('.vt-nav') && find(root, '.vt-nav [aria-current]')
+  if (menu) return focus(menu)
   // End of the list: a small bounce in the requested direction.
   const [x, y] = ARROWS[e.key]
   if (!e.repeat) from.animate({ translate: ['0 0', `${x}px ${y}px`, '0 0'] }, { duration: BOUNCE, easing: 'ease-out' })
@@ -235,8 +247,8 @@ export function startRemote() {
     if ((e.target as Element).closest('button:not(.chrome), a')) chime('select') // .chrome: going back has its own sound
   })
   on(window, 'keydown', (e) => {
-    using(false)
     const input = e.target instanceof HTMLInputElement ? e.target : null
+    if (!platform.touch || !input) using(false) // typing on a phone does not mean there is a keyboard to move with
     if (e.key === 'Escape' || (e.key === 'Backspace' && !input)) {
       e.preventDefault()
       back()
@@ -253,6 +265,7 @@ export function startRemote() {
     e.preventDefault()
     move(e)
   })
+  on(window, 'pointerdown', (e) => e.pointerType === 'touch' && using(true))
   // With a mouse, hovering is selecting.
   on(window, 'pointermove', (e) => {
     if (!moved(e)) return

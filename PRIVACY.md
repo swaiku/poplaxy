@@ -6,12 +6,12 @@ To show and play something, the app contacts the services below. Like any websit
 
 | Service | When | What it receives |
 | --- | --- | --- |
-| Cinemeta and its pictures (metahub.space) | On, can be turned off | Titles opened, searches |
+| Cinemeta and its pictures (metahub.space) | On, can be turned off | Titles opened, searches. Once a day at most, the series watched up to their last episode, to find the next one |
 | WatchHub | On, can be turned off | Title whose page is open |
-| Anime Kitsu | On, goes with the Anime tab | Anime opened, searches |
+| Anime Kitsu | On, goes with the Anime tab | Anime opened, searches, and those followed, as above |
 | OpenSubtitles | **Off** until you turn it on. Contacted once for its name | Title played |
 | Free movies (archive.org, mux.dev, unified-streaming.com) | **Off** until you turn it on | Movie played |
-| Addons you install | Until you turn them off | Titles opened, searches. The address of an addon may hold your personal settings |
+| Addons you install | Until you turn them off | Titles opened, searches, and the series followed, as above. The address of an addon may hold your personal settings |
 | Wikidata | Page of a title, without an MDBList key | IMDb id of the title |
 | AniList, ARM | Anime tab, page of an anime | Id of the anime |
 | TheIntroDB | On, can be turned off in Settings, Player. During playback | IMDb id, episode and duration |
@@ -20,7 +20,7 @@ To show and play something, the app contacts the services below. Like any websit
 | Radio Browser (radio-browser.info) | **Off** until you turn it on. Radio tab, and Explore | Country, language, genre, searches, including those for titles in Explore, and the station played |
 | Radio stations and their websites | The same | Station played. The logos of those shown are downloaded from their own websites |
 | Discord (Linux) | **Off** until you turn it on. While the app is open, never for a guest | That you are looking for a movie. During playback: title, episode, progress, and the address of the Cinemeta poster. On a radio: station, song, and the address of its logo. Handed to the Discord app of your computer, which shows them on your profile |
-| GitHub | On, can be turned off in Settings, About. At startup | Nothing, it only gives the number and the notes of the latest version |
+| GitHub | On, can be turned off in Settings, About. At startup, and when you press Update | Nothing, it only gives the number and the notes of the latest version, then the new version itself |
 | Media controls of the desktop (Linux) | During playback. Only the name Poplaxy for a guest | Title, episode, progress, and the address of the Cinemeta poster, or the station, its song and its logo. The desktop downloads the picture. Stays on your computer, where the other apps of your session can read it, and the lock screen may show it |
 | YouTube and streaming platforms | When you open a trailer or a title there | Handled by their own app or website |
 

@@ -37,7 +37,7 @@
 </script>
 
 <div class="vt-backdrop absolute inset-0 transition-opacity duration-300 {hidden ? 'opacity-0' : ''}">
-  <div class="absolute top-0 right-0 h-[80%] w-[80%] overflow-hidden narrow:h-[60%] narrow:w-full">
+  <div class="absolute top-0 right-0 h-[80%] w-[80%] overflow-hidden narrow:h-[60%] narrow:w-full touch:w-full">
     <!-- A list rather than a key around an if, which would cut from one picture to the next without the fade. -->
     {#each shown ? [shown] : [] as url (url)}
       <img
