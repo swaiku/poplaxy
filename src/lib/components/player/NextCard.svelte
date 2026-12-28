@@ -16,11 +16,13 @@
     next: Video
     /** Seconds before it starts by itself, null when it waits for the viewer. */
     left: number | null
+    /** The controls are hidden: there is room lower. */
+    low: boolean
     watchButton?: HTMLElement
     onignore: () => void
     onwatch: () => void
   }
-  let { meta, next, left, watchButton = $bindable(), onignore, onwatch }: Props = $props()
+  let { meta, next, left, low, watchButton = $bindable(), onignore, onwatch }: Props = $props()
   const thumbnail = $derived(meta.videos?.find((v) => v.id === next.id)?.thumbnail)
   const broken = new SvelteSet<string>()
   let found = $state<string>() // elsewhere, when the addon has none
@@ -35,7 +37,7 @@
 
 <section
   data-offer
-  class="surface above-bar flex w-136 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl"
+  class="surface above-bar {low ? 'low' : ''} flex w-136 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl"
   aria-label={t('Up next')}
   transition:fade={{ duration: FADE.offer }}
 >

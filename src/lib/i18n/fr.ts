@@ -208,6 +208,8 @@ export const fr: Record<string, string> = {
   'Skip the intro': "Passer l'intro",
   'Skip the recap': 'Passer le résumé',
   'Skip the credits': 'Passer le générique',
+  'Brightness {level}%': 'Luminosité {level} %',
+  'Show or hide the controls': 'Afficher ou masquer les commandes',
   'Play or pause': 'Lecture ou pause',
   'Play or pause (Space)': 'Lecture ou pause (Espace)',
   Position: 'Position',
@@ -251,6 +253,7 @@ export const fr: Record<string, string> = {
     'source injoignable ou format que le navigateur ne sait pas lire, essaies-en une autre',
   'invalid address': 'adresse invalide',
   'the source does not answer, try another one': 'la source ne répond pas, essaies-en une autre',
+  'this device cannot decode the picture, try another source': "cet appareil ne sait pas décoder l'image, essaie une autre source",
   'the source does not answer or is not supported': "la source ne répond pas ou n'est pas prise en charge",
 
   // Settings: addons
@@ -369,6 +372,7 @@ export const fr: Record<string, string> = {
   Audio: 'Audio',
   '{seconds} s': '{seconds} s',
   Controls: 'Commandes',
+  'Back and forward buttons': 'Boutons reculer et avancer',
   'Left and right arrows': 'Flèches gauche et droite',
   'Held down, they move by 30 s.': 'Maintenues, elles avancent de 30 s.',
   'Arrows with Shift': 'Flèches avec Maj',

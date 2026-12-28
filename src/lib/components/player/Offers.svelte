@@ -11,15 +11,17 @@
     skipLabel?: string
     /** Position to go back to. */
     undo: number | null
+    /** The controls are hidden: there is room lower. */
+    low: boolean
     skipButton?: HTMLElement
     onskip: () => void
     onundo: (to: number) => void
   }
-  let { skipLabel, undo, skipButton = $bindable(), onskip, onundo }: Props = $props()
+  let { skipLabel, undo, low, skipButton = $bindable(), onskip, onundo }: Props = $props()
 </script>
 
 {#if skipLabel || undo !== null}
-  <div class="above-bar flex gap-2" transition:fade={{ duration: FADE.offer }}>
+  <div class="above-bar flex gap-2 {low ? 'low' : ''}" transition:fade={{ duration: FADE.offer }}>
     {#if skipLabel}
       <button id="skip" bind:this={skipButton} class="pill surface" onclick={onskip}><SkipForward class="size-5" />{skipLabel}</button>
     {:else if undo !== null}

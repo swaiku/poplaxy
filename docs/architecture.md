@@ -5,7 +5,7 @@
         │  commands: load, seek…  ▲
         ▼                         │  state: position, tracks…
    ┌──────────────┬───────────────┴───┬────────────────────┐
-   │ Linux        │ Android TV        │ Browser            │
+   │ Linux        │ Android           │ Browser            │
    │ Rust, GTK 4  │ Kotlin, WebView   │                    │
    │ mpv          │ Media3            │ <video> and hls.js │
    └──────────────┴───────────────────┴────────────────────┘
@@ -37,6 +37,8 @@ scripts/                          release and commit checks
 ## How it works
 
 - **Navigation.** `state/navigation.ts` keeps a stack of screens. Those below stay mounted: going back is instant and finds its place again. The remote uses `@bbc/tv-lrud-spatial`, with the rules of the app in `utils/remote.ts`.
+- **Phones and tablets.** The same APK as the TV: `MainActivity.kt` tells which device it is, and `platform.touch` the rest of the app. The menu goes to the bottom, posters do not open, nothing is selected ahead, and a video turns the screen on its side (`cinema`). The page stays between the system bars, the camera and the keyboard.
+- **Narrow windows.** Under 860 px, a window takes the layout of a phone: `state/layout.svelte.ts` decides, and the `docked` variant styles it. What only makes sense under a finger stays behind `platform.touch`.
 - **Addons.** `utils/protocol.ts` speaks the [protocol of Stremio](https://github.com/Stremio/stremio-addon-sdk/blob/master/docs/protocol.md). `state/defaults.ts` lists those of a new installation; third-party links are off.
 - **Next episodes.** A series watched up to its last episode stays in the progress, hidden (`waiting`). The home page asks for its episodes again when the next one comes out, and once a day otherwise, then shows it in "Continue watching".
 - **Sources.** `player/streams.ts` reads the languages and the quality of each source from its text, and sorts them. See [below](#choosing-a-source).
@@ -48,10 +50,11 @@ scripts/                          release and commit checks
 - **Streaming platforms.** WatchHub gives the pages of a title; for an anime without an IMDb id, AniList does.
 - **Radio.** Off by default. Radio Browser gives the stations (`utils/radio.ts`, `state/radio.svelte.ts`), and `state/listening.svelte.ts` plays them with the same engines, but stops where a movie would pause: live has no position to go back to. It goes on from page to page (`components/radio/RadioPlayer.svelte`) until it is closed or a video starts, and the menu shows it (`NowPlaying.svelte`). A station that is cut is asked for again for a few minutes, less and less often. After a minute without touching anything, `Ambient.svelte` takes the whole screen: some smoke on the page of the radio, the pictures of the first titles of the home page elsewhere.
 - **Discord.** On Linux, `player/presence.ts` writes the activity and `linux/src/discord.rs` hands it to the socket of the Discord app. Off by default.
-- **Media controls.** On Linux, `linux/src/mpris.rs` publishes the video or the radio on D-Bus (MPRIS) for the panel, the lock screen and the media keys. It reads the state of mpv, and hands the buttons to the page (`player/desktop.svelte.ts`), which knows the next episode.
+- **Media controls.** On Linux, `linux/src/mpris.rs` publishes the video or the radio on D-Bus (MPRIS) for the panel, the lock screen and the media keys. It reads the state of mpv, and hands the buttons to the page (`player/desktop.svelte.ts`), which knows the next episode. On a phone or a tablet, `MediaControls.kt` does the same with a media session, from the state of Media3.
+- **Small window.** On a phone or a tablet, leaving the app while something plays turns it into a small window (picture-in-picture): the page hides over a video, and shows `components/radio/Small.svelte` for a radio. Closing it pauses the video, or closes the radio. Only a radio goes on with the screen off. The player and the page stay in the activity: `PlaybackService` only tells the system that they are in use.
 - **Settings from a phone.** The TV serves the interface on the local network (`PhoneServer.kt`), protected by the code of the QR. `state/tv.ts` sends the commands, `state/addons.svelte.ts` runs them.
 - **Profiles.** Each person has their own data, under keys that end with `@id`; the first one keeps the plain keys (`utils/profiles.ts`). Nothing is kept for a guest.
-- **Icons.** `linux/icon.png` and the images in `android/app/src/main/res/drawable-nodpi/` are exports of the SVG files in `src/assets/`.
+- **Icons.** `linux/icon.png` and the images in `android/app/src/main/res/drawable-nodpi/` are exports of the SVG files in `src/assets/`. Since Android 8, the icon is `drawable-anydpi-v26/icon.xml`, whose front is `mark.svg` as a vector; `drawable/mark.xml` is the same in one color.
 
 What each service receives is listed in [PRIVACY.md](../PRIVACY.md): update it when a request is added.
 

@@ -16,6 +16,7 @@
   import { followLanguages } from '$lib/player/languages.svelte'
   import { followDesktop } from '$lib/player/desktop.svelte'
   import { nowPlaying } from '$lib/player/media'
+  import { gestures, sideOf } from '$lib/player/gestures'
   import { tellDiscord } from '$lib/player/discord.svelte'
   import { offerNext } from '$lib/player/next.svelte'
   import { GUEST } from '$lib/utils/profiles'
@@ -30,7 +31,7 @@
   import NextCard from '$lib/components/player/NextCard.svelte'
   import Offers from '$lib/components/player/Offers.svelte'
   import SubtitlesPanel from '$lib/components/player/SubtitlesPanel.svelte'
-  import { platform, toggleFullscreen, windowAction } from '$lib/platform'
+  import { brightness, cinema, platform, setBrightness, toggleFullscreen, windowAction } from '$lib/platform'
   import { focus, mouseTracker } from '$lib/utils/remote'
 
   // Times in ms, except those in seconds of video.
@@ -39,6 +40,7 @@
   const SAVE_EVERY = 15000
   const BIG_STEP = 30 // s, key held down
   const VOLUME_STEP = 5
+  const TAP_AGAIN = 280 // time for a second tap
   const props: PageProps['player'] = $props()
   const entry = app.stack.at(-1)!
   // Trailer: no resume, no next episode; when a link fails, the next one is tried.
@@ -62,7 +64,7 @@
 
   const seeker = createSeeker()
   const pos = $derived(seeker.pos)
-  const shown = $derived(awake || player.paused || player.ended || !!panel)
+  const shown = $derived(!radio.small && (awake || player.paused || player.ended || !!panel))
   const next = $derived(others ? undefined : nextEpisode(meta, video))
   const known = $derived(mergeSegments(player.chapters, online))
   const segments = $derived(next ? withEndCredits(known, player.dur, app.prefs.nextWait) : known)
@@ -165,6 +167,36 @@
     awake = true
     sleeping.start(() => (awake = false), CONTROLS_SHOWN)
   }
+  /** A mouse shows the controls by moving; a finger has to press the video for them. */
+  function press(e: MouseEvent) {
+    if (panel) closePanel()
+    else if (platform.touch) tap(sideOf(e.clientX, innerWidth))
+    else toggle()
+  }
+  // Two taps on a side jump, each one after that jumps again. The controls wait to know which it is.
+  const tapping = timer()
+  let last = { side: 0, at: 0 }
+  function tap(side: number) {
+    const again = side && side === last.side && performance.now() - last.at < TAP_AGAIN
+    last = { side, at: performance.now() }
+    tapping.clear()
+    if (!again) return side ? tapping.start(showOrHide, TAP_AGAIN) : showOrHide()
+    seekTo(pos + side * app.prefs.step)
+    tell(`${side > 0 ? '+' : '−'}${app.prefs.step} s`)
+  }
+  const showOrHide = () => (shown ? (awake = false) : wake())
+  const touching = gestures({
+    brightness,
+    onbrightness: (level) => {
+      setBrightness(level)
+      tell(t('Brightness {level}%', { level: Math.round(level * 100) }))
+    },
+    onpinch: (value) => {
+      aspect = value
+      send('aspect', value)
+      tell(value === 'fill' ? t('Fill the screen') : t('Original'))
+    },
+  })
   const toggle = () => {
     wake()
     player.paused = !player.paused
@@ -193,6 +225,8 @@
     next: () => playNext(),
     seek: seekTo,
     step: (by) => seekTo(pos + by),
+    rewind: () => seekTo(pos - app.prefs.step),
+    forward: () => seekTo(pos + app.prefs.step),
   })
   function setVolume(v: number) {
     muted = false
@@ -204,6 +238,7 @@
     send('volume', muted ? 0 : app.prefs.volume)
   }
   function fullscreen() {
+    if (!platform.fullscreen) return
     ownFullscreen = toggleFullscreen(ownFullscreen) ?? ownFullscreen
   }
   const hidingNotice = timer()
@@ -312,6 +347,7 @@
 
   onMount(() => {
     document.documentElement.classList.add('playing')
+    cinema(true)
     radio.close() // there is a single engine
     start(props.start)
     wake()
@@ -320,9 +356,11 @@
       clearInterval(saver)
       seeker.reset()
       sleeping.clear()
+      tapping.clear()
       if (!player.error) store()
       send('stop', null)
       windowAction('awake')
+      cinema(false)
       if (ownFullscreen) fullscreen()
       document.documentElement.classList.remove('playing', 'idle')
     }
@@ -340,16 +378,17 @@
 <button
   tabindex="-1"
   data-surface
-  class="absolute inset-0 cursor-[inherit]"
-  aria-label={t('Play or pause')}
-  onclick={() => (panel ? closePanel() : toggle())}
+  {@attach platform.touch && touching}
+  class="absolute inset-0 cursor-[inherit] touch:touch-none"
+  aria-label={platform.touch ? t('Show or hide the controls') : t('Play or pause')}
+  onclick={press}
   ondblclick={fullscreen}
   onwheel={wheel}
 ></button>
 
 <div class="pointer-events-none absolute inset-0 transition-opacity duration-250 {shown ? '' : 'opacity-0'}">
   <div class="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/60 to-transparent"></div>
-  <div class="absolute top-3 flex h-11 flex-col justify-center left-18">
+  <div class="absolute top-5 left-21 flex h-11 flex-col justify-center narrow:left-18">
     <h1 class="max-w-[60vw] truncate text-lg leading-tight font-bold">{meta.name}</h1>
     {#if line}<p class="max-w-[60vw] truncate text-xs text-white/70">{line}</p>{/if}
   </div>
@@ -394,12 +433,13 @@
       {meta}
       {next}
       left={app.prefs.autoNext ? offer.left : null}
+      low={!shown}
       bind:watchButton={skipButton}
       onignore={ignore}
       onwatch={playNext}
     />
   {:else}
-    <Offers {skipLabel} undo={seeker.undo} bind:skipButton onskip={skip} onundo={seekTo} />
+    <Offers {skipLabel} undo={seeker.undo} low={!shown} bind:skipButton onskip={skip} onundo={seekTo} />
   {/if}
 {/if}
 

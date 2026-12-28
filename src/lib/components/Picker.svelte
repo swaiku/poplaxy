@@ -8,6 +8,7 @@
   import { FADE } from '$lib/utils/motion'
   import { closeFirst } from '$lib/state/navigation'
   import { focus, keyboardOnDemand } from '$lib/utils/remote'
+  import { showsMore } from '$lib/utils/overflow'
   import { plain } from '$lib/utils/search'
 
   interface Props {
@@ -81,7 +82,7 @@
         </label>
       </form>
     {/if}
-    <div bind:this={list} role="listbox" aria-label={label} class="scroller min-h-0 flex-1">
+    <div bind:this={list} {@attach showsMore} role="listbox" aria-label={label} class="scroller min-h-0 flex-1">
       {#each found as [option, name], i (option)}
         <button id="pick-{i}" role="option" aria-selected={option === value} class="choice" onclick={() => pick(option)}
           >{name}{#if option === value}<Check class="size-5 shrink-0" />{/if}</button

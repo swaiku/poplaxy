@@ -26,6 +26,7 @@ let sleepFor = $state(0) // minutes
 let sleepAt = $state(0) // ms, 0 without a timer
 let now = $state(0) // ms
 let asleep = $state(false)
+let small = $state(false)
 
 let heard = false // it did work: worth asking again
 let tries = 0
@@ -129,6 +130,14 @@ export const radio = {
   },
   set asleep(value) {
     asleep = value
+  },
+  /** The app is only a small window over the others (Small.svelte). */
+  get small() {
+    return small
+  },
+  set small(value) {
+    small = value
+    asleep = false
   },
   /** `from`: the stations it was picked from, kept as they are: removing a favorite must not change what comes next. */
   play(next: Station, from: Station[] = []) {

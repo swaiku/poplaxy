@@ -28,14 +28,17 @@ const APACHE = '@bbc/tv-lrud-spatial' // the Gradle libraries come without the t
 
 /** The Linux packages add those of their own libraries (linux/). */
 function licenses() {
-  const libraries = android()
-  const other = libraries.find(({ license }) => license !== 'Apache-2.0')
+  const all = android()
+  const libraries = all.filter(({ license }) => license === 'Apache-2.0')
+  const shared = all.filter(({ license }) => license === 'GPL-3.0') // the text of Poplaxy's own license
+  const other = all.find((x) => !libraries.includes(x) && !shared.includes(x))
   if (other) throw new Error(`about.plugin.ts: the license text of ${other.name} is missing`)
-  const names = libraries.map(({ name, version }) => `${name} ${version}`).join('\n')
+  const list = (from: Component[]) => from.map(({ name, version }) => `${name} ${version}`).join('\n')
   return [
     `Poplaxy ${version} (GPL-3.0-or-later)\n\n${read('./LICENSE').trim()}`,
     ...web.map(({ name, version, license }) => `${name} ${version} (${license})\n\n${licenseText(name)}`),
-    `Android TV app (Apache-2.0)\n\n${names}\nand what they need: AndroidX, Guava, Kotlin, JSpecify\n\n${licenseText(APACHE)}`,
+    `Android app (Apache-2.0)\n\n${list(libraries)}\nand what they need: AndroidX, Guava, Kotlin, JSpecify\n\n${licenseText(APACHE)}`,
+    `Android app (GPL-3.0, the text is at the top of this file)\n\n${list(shared)}\nwith FFmpeg inside: https://ffmpeg.org`,
   ].join(`\n\n${'-'.repeat(80)}\n\n`)
 }
 
@@ -52,11 +55,13 @@ const NATIVE: Record<string, [license: string, url: string]> = {
   libplacebo: ['LGPL-2.1-or-later', 'https://code.videolan.org/videolan/libplacebo'],
   uchardet: ['MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later', 'https://www.freedesktop.org/wiki/Software/uchardet'],
   'org.gnome.Platform': ['LGPL-2.1-or-later and others', 'https://www.gnome.org'],
+  'androidx.core:core': ['Apache-2.0', 'https://developer.android.com/jetpack/androidx/releases/core'],
   'androidx.webkit:webkit': ['Apache-2.0', 'https://developer.android.com/jetpack/androidx/releases/webkit'],
   'androidx.media3:media3-exoplayer': ['Apache-2.0', 'https://github.com/androidx/media'],
   'androidx.media3:media3-exoplayer-hls': ['Apache-2.0', 'https://github.com/androidx/media'],
   'androidx.media3:media3-exoplayer-dash': ['Apache-2.0', 'https://github.com/androidx/media'],
   'androidx.media3:media3-ui': ['Apache-2.0', 'https://github.com/androidx/media'],
+  'org.jellyfin.media3:media3-ffmpeg-decoder': ['GPL-3.0', 'https://github.com/jellyfin/jellyfin-androidx-media'],
 }
 
 function native(name: string, version?: string): Component {

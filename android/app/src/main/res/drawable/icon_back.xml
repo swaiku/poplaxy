@@ -1,0 +1,10 @@
+<!-- The night of the app, a little lighter behind the galaxy. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:centerX="0.5"
+        android:centerY="0.5"
+        android:endColor="@color/background"
+        android:gradientRadius="60%"
+        android:startColor="#26325c"
+        android:type="radial" />
+</shape>

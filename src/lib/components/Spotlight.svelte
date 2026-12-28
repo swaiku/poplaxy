@@ -4,6 +4,7 @@
   import { Play, Info } from '@lucide/svelte'
   import { app } from '$lib/state/app.svelte'
   import { fetchCredits, fetchMeta } from '$lib/state/catalog'
+  import { layout } from '$lib/state/layout.svelte'
   import { push } from '$lib/state/navigation'
   import { watch } from '$lib/state/playback'
   import type { Snippet } from 'svelte'
@@ -62,7 +63,7 @@
     />
     <!-- The title does not change just before the press. -->
     <div class="flex gap-3 self-start" {@attach inUse((now) => ((used = now), hold()))}>
-      <button id="spot-play" class="btn" aria-busy={busy} onclick={start}>
+      <button id="spot-play" class="btn {layout.docked ? 'btn-primary' : ''}" aria-busy={busy} onclick={start}>
         {#if busy}<span class="loading loading-spinner size-4"></span>{:else}<Play class="size-4 fill-current" />{/if}{started
           ? t('Resume')
           : t('Play')}
@@ -71,21 +72,24 @@
     </div>
   </div>
   {#if next}
-    <div class="ml-auto w-52 narrow:w-36">
-      <p class="mb-2 text-sm font-semibold text-white/80">{t('Up next')}</p>
+    <!-- On a phone, only its countdown: the picture would leave a hole next to it. -->
+    <div class="ml-auto w-52 narrow:w-36 docked:narrow:w-full">
+      <p class="mb-2 docked:narrow:hidden text-sm font-semibold text-white/80">{t('Up next')}</p>
       <button
         id="spot-next"
-        class="tile relative block aspect-video w-full cursor-pointer overflow-hidden rounded-box bg-base-300"
+        class="tile relative block aspect-video w-full docked:narrow:aspect-auto docked:narrow:h-1 cursor-pointer overflow-hidden rounded-box bg-base-300"
         aria-label={t('Up next: {name}', { name: next.name })}
         onclick={onnext}
       >
         {#key next.id}
-          <img src={next.background} alt="" decoding="async" class="size-full object-cover" />
+          <img src={next.background} alt="" decoding="async" class="size-full object-cover docked:narrow:hidden" />
           <span
-            class="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/90 to-transparent px-3 pt-8 pb-5 text-left text-sm font-semibold"
+            class="absolute inset-x-0 bottom-0 truncate docked:narrow:hidden bg-linear-to-t from-black/90 to-transparent px-3 pt-8 pb-5 text-left text-sm font-semibold"
             >{next.name}</span
           >
-          <span class="absolute inset-x-3 bottom-2.5 h-1 overflow-hidden rounded-full bg-white/25">{@render gauge()}</span>
+          <span class="absolute inset-x-3 bottom-2.5 h-1 docked:narrow:inset-0 overflow-hidden rounded-full bg-white/25"
+            >{@render gauge()}</span
+          >
         {/key}
       </button>
     </div>

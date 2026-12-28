@@ -7,6 +7,7 @@
   import { followRadio, radio } from '$lib/state/listening.svelte'
   import { GUEST } from '$lib/utils/profiles'
   import Ambient from './Ambient.svelte'
+  import Small from './Small.svelte'
 
   const station = $derived(radio.station!)
 
@@ -41,3 +42,4 @@
 <svelte:window onkeydowncapture={key} />
 
 <Ambient />
+{#if radio.small}<Small />{/if}

@@ -32,7 +32,7 @@
   const COMPONENTS = [
     { title: t('Interface'), list: about.web },
     { title: 'Linux', list: about.linux },
-    { title: 'Android TV', list: about.android },
+    { title: 'Android', list: about.android },
   ]
 </script>
 
