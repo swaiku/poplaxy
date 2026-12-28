@@ -5,12 +5,14 @@
   import { fade } from 'svelte/transition'
   import { t } from '$lib/i18n'
   import { closeFirst, openTab } from '$lib/state/navigation'
+  import { platform } from '$lib/platform'
   import { ignoreUpdate, update } from '$lib/state/update.svelte'
   import { FADE } from '$lib/utils/motion'
-  import { focus, focusFirst } from '$lib/utils/remote'
+  import { focusFirst } from '$lib/utils/remote'
+  import UpdateButton from './UpdateButton.svelte'
+  import UpdateStatus from './UpdateStatus.svelte'
 
   const SCROLL = 0.6 // share of the notes one press moves by
-  let see: HTMLElement
 
   function close() {
     ignoreUpdate()
@@ -22,7 +24,7 @@
     openTab('settings', {})
   }
   onMount(() => {
-    setTimeout(() => focus(see, true)) // after the page, which takes the focus back when it is returned to
+    setTimeout(() => focusFirst()) // after the page, which takes the focus back when it is returned to
     return closeFirst(() => {
       close()
       return true
@@ -72,11 +74,16 @@
         {/each}
       </div>
     {/if}
+    {#if platform.selfUpdate}<UpdateStatus />{/if}
     <div class="flex justify-end gap-2">
       <button id="update-ignore" class="pill h-11! px-4!" onclick={close}><X class="size-4" />{t('Ignore')}</button>
-      <button id="update-see" bind:this={see} class="pill h-11! bg-white/20 px-4!" onclick={open}
-        >{t('See the update')}<ArrowRight class="size-4" /></button
-      >
+      {#if platform.selfUpdate}
+        <UpdateButton id="update-install" />
+      {:else}
+        <button id="update-see" data-first class="pill h-11! bg-white/20 px-4!" onclick={open}
+          >{t('See the update')}<ArrowRight class="size-4" /></button
+        >
+      {/if}
     </div>
   </div>
 </div>

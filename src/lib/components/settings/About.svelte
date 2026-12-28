@@ -5,6 +5,7 @@
   import { phone, platform } from '$lib/platform'
   import { app, setPref } from '$lib/state/app.svelte'
   import { update } from '$lib/state/update.svelte'
+  import UpdateButton from '../UpdateButton.svelte'
   import Credit from './Credit.svelte'
   import Group from './Group.svelte'
   import Toggle from './Toggle.svelte'
@@ -46,6 +47,9 @@
 {#if platform.nativePlayer || phone}
   <Group title={t('Updates')}>
     {#if update.version}
+      {#if platform.selfUpdate}
+        <div><UpdateButton id="about-update" line /></div>
+      {/if}
       <Credit
         name={t('Version {version} is available', { version: update.version })}
         detail={LATEST.replace('https://', '')}
@@ -57,7 +61,7 @@
       id="updates-toggle"
       on={app.prefs.updates}
       label={t('Tell when a new version is out')}
-      hint={t('Asks GitHub at startup. Poplaxy installs nothing by itself.')}
+      hint={t('Asks GitHub at startup. Nothing is installed without asking you.')}
       onclick={() => setPref('updates', !app.prefs.updates)}
     />
   </Group>

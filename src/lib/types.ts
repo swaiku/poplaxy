@@ -485,3 +485,6 @@ export interface TimelinePart {
   type: SegmentType | ''
   title: string
 }
+
+/** Installation of a new version: empty when none was asked for, `ready` once the app only has to start again. */
+export type UpdateStep = '' | 'running' | 'ready' | 'failed' | 'permissions'

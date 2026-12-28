@@ -99,7 +99,7 @@ Everything is on the [releases page](https://github.com/swaiku/poplaxy/releases/
 | **Linux**, Homebrew | The AppImage | `brew install --cask swaiku/tap/poplaxy` |
 | **Linux**, Nix | Built on your computer | `nix run github:swaiku/poplaxy`, the version in development |
 
-On Linux, the Flatpak updates with your other apps, or with `flatpak update`. The one from Homebrew updates with `brew upgrade`. An AppImage you downloaded updates with [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). A Flatpak of version 0.3.0 has to be replaced by hand once: `flatpak uninstall ch.jrmy.poplaxy`, which keeps your data, then install the new one.
+On Linux, the Flatpak updates from the app, with your other apps, or with `flatpak update`. The one from Homebrew updates with `brew upgrade`. An AppImage you downloaded updates with [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). A Flatpak of version 0.3.0 has to be replaced by hand once: `flatpak uninstall ch.jrmy.poplaxy`, which keeps your data, then install the new one.
 
 On a computer plugged into a TV, start it with `--tv`: full screen, and sized for a couch.
 
@@ -113,7 +113,7 @@ There are two easy ways. The first time, the TV asks you to allow the app you us
 
 - **With a phone or a computer**, on the same network: install [LocalSend](https://localsend.org), which is open source, on both. Download [the APK](https://github.com/swaiku/poplaxy/releases/latest/download/Poplaxy-android-tv.apk), send it to the TV, and open it there.
 
-To update, do the same again: your settings and lists are kept.
+To update, press **Update** when the app offers it, on the home page or in Settings, About. The first time, the TV asks you to allow Poplaxy to install apps. Doing the same as above again works too. Either way, your settings and lists are kept.
 
 ### Keyboard
 

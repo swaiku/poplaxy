@@ -2,7 +2,7 @@
 /// <reference types="vite/client" />
 import type { Activity } from '$lib/player/presence'
 import type { Media } from '$lib/player/media'
-import type { Commands, MediaAction, PlayerState } from '$lib/types'
+import type { Commands, MediaAction, PlayerState, UpdateStep } from '$lib/types'
 
 type Send = <C extends keyof Commands>(command: C, value: Commands[C]) => void
 
@@ -21,6 +21,7 @@ declare global {
       phone(): string
       trailer(id: string): void
       open(app: string, page: string): void
+      update(): void
     }
     /** Bridge of the Linux app (main.rs). Only used by $lib/platform. */
     linux?: {
@@ -30,9 +31,13 @@ declare global {
       open(url: string): void
       discord(activity: Activity | null): void
       media(media: Media | null): void
+      /** Only in the Flatpak. */
+      update?(action: 'install' | 'restart'): void
     }
     /** Called by the native engines with pieces of player state. */
     __player(patch: Partial<PlayerState>): void
+    /** Called by Updater.kt and update.rs while a new version is installed. */
+    __update?(step: UpdateStep, percent: number): void
     /** Called by mpris.rs and MediaControls.kt, for the media controls of the system. Only there during playback. */
     __media?(action: MediaAction, value: number): void
     /** Called by MainActivity.kt when the app shrinks to the small window of what plays, or comes back from it. */

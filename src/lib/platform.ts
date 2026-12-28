@@ -42,6 +42,8 @@ export const platform = {
   discord: !!linux,
   /** Native components this app comes with, for the About screen. A phone shows those of its TV. */
   components: linux ? ('linux' as const) : android || phone ? ('android' as const) : undefined,
+  /** The app can install its new version; otherwise the person, or their software center, does it. */
+  selfUpdate: !!(android ?? linux)?.update,
   /** The page draws the title bar, and the top right corner holds the window buttons. */
   titleBar: !!linux,
 }
@@ -107,6 +109,15 @@ export const showOnDiscord = (activity: Activity | null) => linux?.discord(activ
 
 /** Shows what plays in the media controls of the system, or removes them. */
 export const showMedia = (media: Media | null) => (touch ? android?.media(JSON.stringify(media)) : linux?.media(media))
+
+/** Installs the latest version, and tells how it goes through `window.__update`. Android then closes the app by itself. */
+export function installLatest() {
+  if (linux) linux.update?.('install')
+  else android?.update()
+}
+
+/** Closes the app and opens the version that was just installed. */
+export const restartUpdated = () => linux?.update?.('restart')
 
 /** Lets phones in and gives the address to open; empty without a local network. */
 export const phoneAddress = () => android?.phone() ?? ''

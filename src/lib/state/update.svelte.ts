@@ -1,6 +1,7 @@
-// Tells when a new version is out. Installing it stays with the software center, or the person.
+// Tells when a new version is out, and has it installed where the app can do it.
 import about from 'virtual:about'
-import { platform } from '$lib/platform'
+import { installLatest, platform } from '$lib/platform'
+import type { UpdateStep } from '$lib/types'
 import { getJson } from '$lib/utils/http'
 import { readNotes, type Notes } from '$lib/utils/notes'
 import { load, write } from '$lib/utils/storage'
@@ -10,8 +11,16 @@ import { app } from './app.svelte'
 const LATEST = 'https://api.github.com/repos/swaiku/poplaxy/releases/latest'
 const TOLD = 'update' // the last version that was ignored or looked at: About keeps showing it
 
-/** `version`: the one that can be installed, empty when there is none. `offered`: the dialog has not been answered yet. */
-export const update = $state<{ version: string; notes: Notes[]; offered: boolean }>({ version: '', notes: [], offered: false })
+interface Update {
+  /** The one that can be installed, empty when there is none. */
+  version: string
+  notes: Notes[]
+  /** The dialog has not been answered yet. */
+  offered: boolean
+  step: UpdateStep
+  percent: number
+}
+export const update = $state<Update>({ version: '', notes: [], offered: false, step: '', percent: 0 })
 
 export async function checkUpdate() {
   if (!platform.nativePlayer || !app.prefs.updates) return
@@ -29,4 +38,10 @@ export async function checkUpdate() {
 export function ignoreUpdate() {
   update.offered = false
   write(TOLD, update.version)
+}
+
+export function installUpdate() {
+  window.__update = (step, percent) => Object.assign(update, { step, percent })
+  window.__update('running', 0)
+  installLatest()
 }
