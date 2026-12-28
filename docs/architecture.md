@@ -27,8 +27,8 @@ src/
     player/                       player contract, browser engine, sources, tracks, timeline
     utils/                        addon protocol, remote control, search, progress, sounds
     i18n/                         texts of the interface
-linux/                            Rust shell: window (main.rs), page (web.rs), player.rs and mpv.rs, discord.rs, mpris.rs
-android/                          Kotlin shell: MainActivity, NativePlayer, PhoneServer
+linux/                            Rust shell: window (main.rs), page (web.rs), player.rs and mpv.rs, discord.rs, mpris.rs, update.rs
+android/                          Kotlin shell: MainActivity, NativePlayer, PhoneServer, Updater
 public/libre/                     small addon with free movies, to try playback
 about.plugin.ts                   version and components of the About screen, read at build time
 scripts/                          release and commit checks
@@ -54,6 +54,7 @@ scripts/                          release and commit checks
 - **Small window.** On a phone or a tablet, leaving the app while something plays turns it into a small window (picture-in-picture): the page hides over a video, and shows `components/radio/Small.svelte` for a radio. Closing it pauses the video, or closes the radio. Only a radio goes on with the screen off. The player and the page stay in the activity: `PlaybackService` only tells the system that they are in use.
 - **Settings from a phone.** The TV serves the interface on the local network (`PhoneServer.kt`), protected by the code of the QR. `state/tv.ts` sends the commands, `state/addons.svelte.ts` runs them.
 - **Profiles.** Each person has their own data, under keys that end with `@id`; the first one keeps the plain keys (`utils/profiles.ts`). Nothing is kept for a guest.
+- **Updates.** `state/update.svelte.ts` asks GitHub for the latest version. The app installs it where `platform.selfUpdate` says so, and tells how it goes through `window.__update`. On Android, `Updater.kt` downloads the APK of the latest release and hands it to the system. In the Flatpak, `update.rs` asks the portal, then starts the new version. The portal refuses an update that needs more permissions than the installed version: when `finish-args` grows, the app says to use the app store or `flatpak update`. The AppImage only shows the address.
 - **Icons.** `linux/icon.png` and the images in `android/app/src/main/res/drawable-nodpi/` are exports of the SVG files in `src/assets/`. Since Android 8, the icon is `drawable-anydpi-v26/icon.xml`, whose front is `mark.svg` as a vector; `drawable/mark.xml` is the same in one color.
 
 What each service receives is listed in [PRIVACY.md](../PRIVACY.md): update it when a request is added.

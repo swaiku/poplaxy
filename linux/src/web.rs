@@ -1,6 +1,6 @@
 //! The page: its files, its web view, and the bridge that lets it talk to the app.
 
-use crate::{APP, player};
+use crate::{APP, player, update};
 use gtk::{gdk, gio, glib, prelude::*};
 use serde_json::Value;
 use std::path::{Component, Path, PathBuf};
@@ -17,6 +17,9 @@ window.linux = {
   discord: (activity) => post('discord', activity),
   media: (media) => post('media', media),
 };";
+
+/// Only for the Flatpak: the page offers the update when the app can install it.
+const BRIDGE_UPDATE: &str = "window.linux.update = (action) => post('update', action);";
 
 /// Comes from addons: nothing but an id may end up in the address that gets opened.
 fn is_youtube_id(id: &str) -> bool {
@@ -63,8 +66,13 @@ pub fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
     }
 
     let content = webkit::UserContentManager::new();
+    let bridge = if update::available() {
+        [BRIDGE, BRIDGE_UPDATE].concat()
+    } else {
+        BRIDGE.into()
+    };
     content.add_script(&webkit::UserScript::new(
-        BRIDGE,
+        &bridge,
         webkit::UserContentInjectedFrames::TopFrame,
         webkit::UserScriptInjectionTime::Start,
         &[],
@@ -91,6 +99,8 @@ pub fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
                         let url = format!("https://www.youtube.com/watch?v={}", text(1));
                         gtk::UriLauncher::new(&url).launch(Some(&window), gio::Cancellable::NONE, |_| {});
                     }
+                    "update" if text(1) == "install" => update::install(),
+                    "update" if text(1) == "restart" => update::restart(),
                     "discord" => crate::discord::show(message.get(1).unwrap_or(&Value::Null)),
                     "media" => crate::mpris::show(message.get(1).unwrap_or(&Value::Null)),
                     // Settings page of an addon, in the browser.

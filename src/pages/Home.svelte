@@ -89,7 +89,7 @@
     if (app.started) return
     app.started = true
     await tick()
-    if (app.stack.length === 1) focusFirst(root)
+    if (app.stack.length === 1 && !update.offered) focusFirst(root) // otherwise the dialog has it
   }
 </script>
 

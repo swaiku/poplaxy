@@ -46,6 +46,7 @@ import org.json.JSONTokener
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var player: NativePlayer
+    private lateinit var updater: Updater
     private var phone: PhoneServer? = null
     private val controls by lazy { MediaControls(this, player, ::act) }
 
@@ -92,6 +93,9 @@ class MainActivity : Activity() {
             isFocusable = false
         }
         player = NativePlayer(this, video, touch, { patch -> web.evaluateJavascript("window.__player?.($patch)", null) }, ::follow)
+        updater = Updater(this) { step, percent ->
+            runOnUiThread { web.evaluateJavascript("window.__update?.('$step', $percent)", null) }
+        }
         setContentView(
             FrameLayout(this).apply {
                 addView(video)
@@ -204,6 +208,10 @@ class MainActivity : Activity() {
         fun phone(): String = synchronized(this@MainActivity) {
             (phone ?: PhoneServer(this@MainActivity, ::settings).also { phone = it }).address()
         }
+
+        /** Takes no address: the page cannot choose what gets installed. */
+        @JavascriptInterface
+        fun update() = updater.install()
 
         // Comes from addons: nothing but an id may end up in the address that gets opened.
         @JavascriptInterface
@@ -336,6 +344,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         phone?.close()
         if (touch) controls.show(null)
+        updater.close()
         player.handle("stop", null)
         web.destroy()
         super.onDestroy()

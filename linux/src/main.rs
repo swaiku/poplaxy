@@ -4,6 +4,7 @@ mod discord;
 mod mpris;
 mod mpv;
 mod player;
+mod update;
 mod web;
 
 use gtk::{gdk, gio, glib, prelude::*};
@@ -204,5 +205,7 @@ fn main() -> glib::ExitCode {
         Some(window) => window.present(),
         None => build(app, tv),
     });
-    app.run_with_args::<&str>(&[])
+    let code = app.run_with_args::<&str>(&[]);
+    update::start_again();
+    code
 }
