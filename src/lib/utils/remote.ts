@@ -194,7 +194,9 @@ function move(e: KeyboardEvent) {
   // The top menu is reached by going up, never sideways.
   const sideways = rows && !side && ARROWS[e.key][0] && outside?.closest('.vt-nav')
   const elsewhere = sideways ? null : outside
-  const next: HTMLElement | null = (rows && nextFocus(from, e.key, rows)) || elsewhere
+  // Up and down stay in the settings while they can: the list of sections beside them may be closer than the next line.
+  const lines = ARROWS[e.key][1] ? from.closest<HTMLElement>('.vt-content nav + section') : null
+  const next: HTMLElement | null = (lines && nextFocus(from, e.key, lines)) || (rows && nextFocus(from, e.key, rows)) || elsewhere
   // From the menu, go to the first button (or the open settings section) rather than to whatever is below.
   const docked = html.classList.contains('docked')
   const leavesMenu = !docked && e.key === (side ? 'ArrowRight' : 'ArrowDown') && from.closest('.vt-nav')

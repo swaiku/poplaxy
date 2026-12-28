@@ -40,6 +40,8 @@ export const platform = {
   files: !android && !linux,
   /** The app can tell the Discord of this computer what is being watched. */
   discord: !!linux,
+  /** Native components this app comes with, for the About screen. A phone shows those of its TV. */
+  components: linux ? ('linux' as const) : android || phone ? ('android' as const) : undefined,
   /** The page draws the title bar, and the top right corner holds the window buttons. */
   titleBar: !!linux,
 }

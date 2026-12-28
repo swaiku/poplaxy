@@ -121,7 +121,9 @@
     </nav>
 
     {#key section}
+      <!-- Going down from the last line does not leave for the list of sections. -->
       <section
+        data-block-exit="down"
         class="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pt-8 pb-8 [scrollbar-width:none] *:shrink-0 narrow:overflow-visible narrow:p-0"
       >
         <Content />
