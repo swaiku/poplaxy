@@ -71,6 +71,17 @@ jobs:
       - run: ./gradlew testDebugUnitTest
         working-directory: android
 
+  # Catches the hashes of flake.nix that no longer match bun.lock or the version of Bun.
+  nix:
+    name: Nix
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - run: nix flake check --no-build
+      - run: nix build --print-build-logs
+
   # Slow, so not on every pull request: once merged into develop, and before a release.
   packages:
     name: Packages

@@ -13,8 +13,8 @@
       flake-utils,
     }:
 
-    # The native shell needs GTK 4, WebKitGTK and mpv: Linux only.
-    flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" ] (
+    # The native shell needs GTK 4, WebKitGTK and mpv: Linux only, on the same processor as the other packages.
+    flake-utils.lib.eachSystem [ "x86_64-linux" ] (
       system:
       let
         pkgs = import nixpkgs {
@@ -40,7 +40,6 @@
         inherit (nixpkgs) lib;
 
         # What `bun run android` builds with: the platform of compileSdk in android/app/build.gradle.kts. No emulator.
-        # Google only publishes the build tools for x86_64 Linux.
         androidBuildTools = "36.0.0"; # the default of the Android Gradle plugin 9.5
         android = pkgs.androidenv.composeAndroidPackages {
           platformVersions = [ "37.0" ];
@@ -51,30 +50,21 @@
           includeCmake = false;
         };
         androidHome = "${android.androidsdk}/libexec/android-sdk";
-        hasAndroid = system == "x86_64-linux";
 
         # The one version of the app is in package.json.
         packageJson = lib.importJSON ./package.json;
         version = packageJson.version;
 
         # The Bun of "packageManager" in package.json, which nixpkgs may not have yet.
-        # When it changes, set both hashes to lib.fakeHash, build, and copy the ones Nix prints.
+        # When it changes, set the hash to lib.fakeHash, build, and copy the one Nix prints.
         bunVersion = lib.removePrefix "bun@" packageJson.packageManager;
-        bun = pkgs.bun.overrideAttrs (old: {
+        bun = pkgs.bun.overrideAttrs {
           version = bunVersion;
-          src =
-            {
-              x86_64-linux = pkgs.fetchurl {
-                url = "https://github.com/oven-sh/bun/releases/download/bun-v${bunVersion}/bun-linux-x64-baseline.zip";
-                hash = "sha256-leV+7L4V1FcLA1O60Onu4zZWyKTlM67oZ3ga2+LacB0=";
-              };
-              aarch64-linux = pkgs.fetchurl {
-                url = "https://github.com/oven-sh/bun/releases/download/bun-v${bunVersion}/bun-linux-aarch64.zip";
-                hash = "sha256-JPAjC8twdHz0iSAZeiK6TgV9Z2NjgaOnZLanf3Bi8Vk=";
-              };
-            }
-            .${system};
-        });
+          src = pkgs.fetchurl {
+            url = "https://github.com/oven-sh/bun/releases/download/bun-v${bunVersion}/bun-linux-x64-baseline.zip";
+            hash = "sha256-leV+7L4V1FcLA1O60Onu4zZWyKTlM67oZ3ga2+LacB0=";
+          };
+        };
 
         # Everything the interface build reads: about.plugin.ts also opens linux/ and android/.
         webSrc = lib.fileset.toSource {
@@ -126,13 +116,7 @@
           dontFixup = true;
           outputHashMode = "recursive";
           outputHashAlgo = "sha256";
-          # Bun only installs the native binaries of the current processor.
-          outputHash =
-            {
-              x86_64-linux = "sha256-wPtiVesnz+vJYeuYgvFthWtkkJHo1S7DjTXme2iH+w8=";
-              aarch64-linux = lib.fakeHash;
-            }
-            .${system};
+          outputHash = "sha256-wPtiVesnz+vJYeuYgvFthWtkkJHo1S7DjTXme2iH+w8=";
         };
 
         # The interface, dist/, shipped in every app.
@@ -203,7 +187,7 @@
             homepage = "https://github.com/swaiku/poplaxy";
             license = lib.licenses.gpl3Plus;
             mainProgram = "poplaxy";
-            platforms = lib.platforms.linux;
+            platforms = [ "x86_64-linux" ];
           };
         };
       in
@@ -218,27 +202,23 @@
         devShells.default = pkgs.mkShell {
           inputsFrom = [ poplaxy ];
 
-          packages =
-            with pkgs;
-            [
-              bun
-              nodejs # bun run check: the Svelte mapper of TypeScript starts `node`
-              rustfmt
-              clippy
-              rust-analyzer
-              shellcheck
-              lefthook
+          packages = with pkgs; [
+            bun
+            nodejs # bun run check: the Svelte mapper of TypeScript starts `node`
+            rustfmt
+            clippy
+            rust-analyzer
+            shellcheck
+            lefthook
 
-              # bun run android: the JDK sets JAVA_HOME.
-              jdk21
-            ]
-            ++ lib.optional hasAndroid android.androidsdk;
+            # bun run android: the JDK sets JAVA_HOME.
+            jdk21
+            android.androidsdk
+          ];
 
           shellHook = ''
             export POPLAXY_DIST="$PWD/dist"
             export GSK_RENDERER=gl
-          ''
-          + lib.optionalString hasAndroid ''
             export ANDROID_HOME="${androidHome}"
             export ANDROID_SDK_ROOT="$ANDROID_HOME"
             # Gradle's own aapt2 is built for other distributions, and does not start on NixOS.
