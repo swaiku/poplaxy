@@ -68,6 +68,11 @@
   <releases>
     <release version="0.5.0" date="2026-12-28">
       <description>
+        <p>Poplaxy now runs on Android phones and tablets, and can update itself.</p>
+        <p>Phones and tablets. It is the same app as on the TV, with a menu under your thumb. In the player, tap twice on a side to jump, slide on the left to set the brightness, and pinch to fill the screen. When you leave the app, what you watch goes on in a small window, and the radio keeps playing with the screen off.</p>
+        <p>Updates. On Android and with the Flatpak, a button now installs the new version from the app. Versions 0.4.1 and older do not have it: install this one the usual way, one last time.</p>
+        <p>Series. The page of a series says when its next episode comes out, and a series you are up to date with comes back in "Continue watching" that day. Series you had already finished are only followed once you mark them as watched again. With a TMDB key, missing pictures of episodes are filled in.</p>
+        <p>Playback. On Android, Poplaxy can now play the sound formats your device cannot decode, such as DTS and TrueHD.</p>
         <p>Features</p>
         <ul>
           <li>Fill in the missing pictures of the episodes with TMDB</li>

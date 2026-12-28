@@ -4,6 +4,16 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 
 ## v0.5.0 (2026-12-28)
 
+Poplaxy now runs on Android phones and tablets, and can update itself.
+
+**Phones and tablets.** It is the same app as on the TV, with a menu under your thumb. In the player, tap twice on a side to jump, slide on the left to set the brightness, and pinch to fill the screen. When you leave the app, what you watch goes on in a small window, and the radio keeps playing with the screen off.
+
+**Updates.** On Android and with the Flatpak, a button now installs the new version from the app. Versions 0.4.1 and older do not have it: install this one the usual way, one last time.
+
+**Series.** The page of a series says when its next episode comes out, and a series you are up to date with comes back in "Continue watching" that day. Series you had already finished are only followed once you mark them as watched again. With a TMDB key, missing pictures of episodes are filled in.
+
+**Playback.** On Android, Poplaxy can now play the sound formats your device cannot decode, such as DTS and TrueHD.
+
 ### ✨ Features
 
 - Fill in the missing pictures of the episodes with TMDB (#22) ([897754d](https://github.com/swaiku/poplaxy/commit/897754d48c48f9e42f4e0cc39547a66f018d589e))
