@@ -1,7 +1,7 @@
 ![Poplaxy: find a movie, watch it where it is](docs/images/banner.webp)
 
 <p align="center">
-  <strong>A fast, modern movie and series player for Android TV, Linux and the web</strong>
+  <strong>A fast, modern movie and series player for Android, Android TV, Linux and the web</strong>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 ---
 
-Search a title, then open it on the streaming platform that has it, or play it right in the app. Poplaxy is made for a remote and a couch first, and feels at home on a desktop.
+Search a title, then open it on the streaming platform that has it, or play it right in the app. Poplaxy is made for a remote and a couch first, and feels at home on a phone, a tablet and a desktop.
 
 > [!IMPORTANT]
 > Poplaxy comes without any content, and does not host, provide or index any. What can be played depends on the addons you install yourself: only use sources you have the right to watch. The optional radio stations are listed by Radio Browser, not by Poplaxy, and played straight from the servers of each station.
@@ -46,7 +46,8 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 ## Features
 
 - **Made for the remote.** Everything can be reached with four arrows and OK, at a steady pace on a TV chip.
-- **Straight to your platforms.** Open a title in Netflix, Prime Video, Crunchyroll and others, in their own app on Android TV.
+- **Made for touch too.** On an Android phone or tablet, the menu is under your thumb, and gestures control the player.
+- **Straight to your platforms.** Open a title in Netflix, Prime Video, Crunchyroll and others, in their own app on Android.
 - **Compatible with Stremio addons.** Catalogs, sources and subtitles, each one switched on or off in a press.
 - **A real player.** mpv on Linux and Media3 on Android, with FFmpeg for the sound a device cannot decode: MKV, 4K and surround sound, where the device allows it.
 - **Audio and subtitles that follow you.** Set your languages once, in order. Subtitles have their own size, color and position.
@@ -135,7 +136,7 @@ To update, do the same again: your settings and lists are kept.
   <a href="https://vite.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Vite.svg?variant=outline&amp;logo=vite&amp;logoColor=9135ff&amp;mode=dark"><img alt="Vite" src="https://shieldcn.dev/badge/-Vite.svg?variant=outline&amp;logo=vite&amp;logoColor=9135ff&amp;mode=light"></picture></a>
 </p>
 
-**Android TV**
+**Android**
 
 <p>
   <a href="https://kotlinlang.org"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/-Kotlin.svg?variant=outline&amp;logo=kotlin&amp;logoColor=7f52ff&amp;mode=dark"><img alt="Kotlin" src="https://shieldcn.dev/badge/-Kotlin.svg?variant=outline&amp;logo=kotlin&amp;logoColor=7f52ff&amp;mode=light"></picture></a>
@@ -183,7 +184,8 @@ No dates, and the order may change. Vote with 👍 on the [issues](https://githu
 
 - [ ] Progress and lists synced with Trakt, Simkl or AniList
 - [ ] Tell when a followed series has a new episode
-- [ ] Picture in picture, and casting to another screen
+- [x] Picture in picture on phones and tablets
+- [ ] Casting to another screen
 - [ ] More languages
 
 ## Development

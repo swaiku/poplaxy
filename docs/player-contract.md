@@ -5,7 +5,7 @@ The interface never plays a video itself. It sends commands to an engine and sho
 | Engine | Used by | Code |
 | --- | --- | --- |
 | mpv | Linux app | `linux/src/player.rs` (commands), `linux/src/mpv.rs` (state) |
-| Media3 | Android TV app | `android/app/src/main/java/ch/jrmy/poplaxy/NativePlayer.kt` |
+| Media3 | Android app: TV, phone, tablet | `android/app/src/main/java/ch/jrmy/poplaxy/NativePlayer.kt` |
 | `<video>` and hls.js | Browser | `src/lib/player/web.ts` |
 
 The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/lib/player/engine.svelte.ts` picks the engine.
@@ -20,7 +20,7 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 | `stop` | `null` | Frees the video and the network |
 | `pause` | `boolean` | |
 | `seek` | seconds | |
-| `volume` | 0 to 100 | Never sent on Android TV: the remote sets the volume of the TV |
+| `volume` | 0 to 100 | Never sent on Android: the remote or the buttons of the device set it |
 | `audio` | track id | |
 | `sub` | track id, or `null` for none | |
 | `addsub` | `{ url, lang }` | Loads a subtitle file and selects it |
