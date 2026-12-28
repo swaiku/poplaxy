@@ -1,4 +1,11 @@
 <resources>
     <string name="no_trailer_app">No app can play the trailer</string>
     <string name="no_platform_app">The app of this platform is not installed</string>
+    <string name="playback">Playback</string>
+    <string name="rewind">Rewind</string>
+    <string name="forward">Fast forward</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
 </resources>

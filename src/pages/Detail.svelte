@@ -165,7 +165,7 @@
     {@attach leaving((v) => (below = v))}
     bind:offsetHeight={first}
     data-snap={snap(first)}
-    class="flex min-h-dvh shrink-0 flex-col pt-8 pb-3"
+    class="flex min-h-dvh touch:min-h-full shrink-0 flex-col pt-8 pb-3"
   >
     <div class="flex flex-1 flex-col justify-end gap-4 px-(--gutter) pb-2">
       <Title meta={full} ratings={extras.ratings} age={extras.age} state={status} />

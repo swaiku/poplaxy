@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showsMore } from '$lib/utils/overflow'
   // Subtitles in two columns: the language, then its versions.
   import { Check, ChevronDown } from '@lucide/svelte'
   import { untrack } from 'svelte'
@@ -86,12 +87,12 @@
   data-modal
   role="dialog"
   aria-label={t('Subtitles')}
-  class="surface above-bar flex h-88 max-h-[calc(100vh-13rem)] w-144 max-w-[calc(100vw-1.5rem)] gap-2 rounded-3xl p-3 narrow:h-auto narrow:flex-col narrow:overflow-auto"
+  class="surface above-bar flex h-88 max-h-[calc(100vh-13rem)] touch:max-h-[calc(100vh-7.75rem)] w-144 max-w-[calc(100vw-1.5rem)] gap-2 rounded-3xl p-3 narrow:h-auto narrow:flex-col narrow:overflow-auto"
   transition:fade={{ duration: FADE.panel }}
 >
   <section class="flex min-h-0 min-w-0 flex-1 flex-col narrow:flex-none">
     <h2 class="px-4 py-2 text-sm font-bold">{t('Languages')}</h2>
-    <div class="scroller min-h-0 flex-1" role="radiogroup" aria-label={t('Languages')}>
+    <div {@attach showsMore} class="scroller min-h-0 flex-1" role="radiogroup" aria-label={t('Languages')}>
       {@render line('sub-off', off, t('Off'), turnOff)}
       {@render languages(main)}
       {#if others.length}
@@ -108,7 +109,7 @@
 
   <section class="flex min-h-0 min-w-0 flex-[1.3] flex-col narrow:flex-none">
     <h2 class="px-4 py-2 text-sm font-bold">{t('Versions')}</h2>
-    <div class="scroller min-h-0 flex-1" role="radiogroup" aria-label={t('Versions')}>
+    <div {@attach showsMore} class="scroller min-h-0 flex-1" role="radiogroup" aria-label={t('Versions')}>
       {#if group}
         {#each group.versions as v, i (v.key)}
           {@render line(

@@ -14,7 +14,10 @@
   let { found, chosen, missing }: Props = $props()
 </script>
 
-<p class="flex h-6 min-w-0 items-center gap-2 text-sm text-white/60" role="status">
+<p
+  class="flex h-6 min-w-0 items-center gap-2 text-sm narrow:h-auto narrow:min-h-6 narrow:flex-wrap narrow:gap-y-1.5 text-white/60"
+  role="status"
+>
   {#if missing}
     {t('No episode yet')}
   {:else if !found}

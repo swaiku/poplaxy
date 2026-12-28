@@ -6,15 +6,15 @@
   import Steps from './Steps.svelte'
   import Toggle from './Toggle.svelte'
 
-  const computer = platform.pointer && !phone // a phone edits the settings of the TV
+  const computer = platform.pointer && !platform.touch && !phone // a phone edits the settings of the TV
   const seconds = (s: number) => t('{seconds} s', { seconds: s })
 </script>
 
 <Group title={t('Controls')}>
   <Steps
     id="step"
-    label={t('Left and right arrows')}
-    hint={t('Held down, they move by 30 s.')}
+    label={platform.touch ? t('Back and forward buttons') : t('Left and right arrows')}
+    hint={platform.touch ? undefined : t('Held down, they move by 30 s.')}
     value={app.prefs.step}
     min={5}
     max={30}

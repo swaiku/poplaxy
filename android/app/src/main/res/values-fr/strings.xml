@@ -1,4 +1,11 @@
 <resources>
     <string name="no_trailer_app">Aucune app pour lire la bande-annonce</string>
     <string name="no_platform_app">L\'app de cette plateforme n\'est pas installée</string>
+    <string name="playback">Lecture</string>
+    <string name="rewind">Reculer</string>
+    <string name="forward">Avancer</string>
+    <string name="play">Lire</string>
+    <string name="pause">Pause</string>
+    <string name="previous">Précédent</string>
+    <string name="next">Suivant</string>
 </resources>

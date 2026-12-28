@@ -322,7 +322,8 @@ export async function fetchStreams(type: string, id: string, ontrailer?: (youtub
   const all = [...(await answers), ...(await elsewhere)].filter((s) => !isFilmed(s))
   const { maxQuality, version, criteria, audio, subs, sources = [] } = app.prefs
   // On Android TV the interface is drawn in 1080p even on a 4K TV: 4K has to be chosen in the settings.
-  const maxHeight = maxQuality || Math.round(screen.height * devicePixelRatio)
+  // A phone held upright is higher than a movie on it will ever be.
+  const maxHeight = maxQuality || Math.round(Math.min(screen.width, screen.height) * devicePixelRatio)
   const numbers = isAnimeId(id) ? null : id.match(/:(\d+):(\d+)$/) // kitsu:12:3 has no season
   const episode: [number, number] | undefined = numbers ? [Number(numbers[1]), Number(numbers[2])] : undefined
   const streams = rank(all, { maxHeight, audio, subs, version, criteria, addons: sources, episode })

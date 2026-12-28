@@ -6,6 +6,7 @@
   import { t } from '$lib/i18n'
   import { app, hasSeen } from '$lib/state/app.svelte'
   import { fetchMeta } from '$lib/state/catalog'
+  import { layout } from '$lib/state/layout.svelte'
   import { cardInfo } from '$lib/utils/card'
   import { years } from '$lib/utils/protocol'
   import Score from './Score.svelte'
@@ -35,7 +36,9 @@
   let noWide = $state(false)
   let noLogo = $state(false)
   let focused = $state(false)
-  const opened = $derived(active ?? focused)
+  // On a phone an open card takes the whole width, and repeats the picture right above it.
+  const opens = $derived(wide && !layout.docked)
+  const opened = $derived(opens && (active ?? focused))
   function open() {
     focused = true
     onactive?.()
@@ -95,10 +98,10 @@
   style:--i={Math.min(i, 9)}
   class="tile enter relative shrink-0 cursor-pointer overflow-hidden rounded-box bg-base-300 {wide ? 'card' : ''} {opened
     ? 'open'
-    : ''} {wide ? '' : 'aspect-2/3 w-36'}"
+    : ''} {wide ? '' : 'aspect-2/3 w-36 docked:w-full'}"
   aria-label={[meta.name, seen && t('Watched'), badge, ...info.line, info.rating && `IMDb ${info.rating}`].filter(Boolean).join(', ')}
   onfocus={() => {
-    if (wide) opening.start(open, OPENING)
+    if (opens) opening.start(open, OPENING)
     onselect?.()
   }}
   onblur={() => {
@@ -124,7 +127,7 @@
   {/if}
   <!-- Under the wide picture; without one, it would mix with the title of the open card. -->
   {#if !(wide && opened && !background)}
-    <span class="absolute inset-y-0 left-1/2 w-36 -translate-x-1/2 text-xs font-semibold text-white">
+    <span class="absolute inset-y-0 left-1/2 w-36 -translate-x-1/2 docked:w-full text-xs font-semibold text-white">
       {#if badge}<span
           class="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-lg px-2.5 py-1 whitespace-nowrap {info.rank && info.release !== 'cinema'
             ? 'bg-black/85'
@@ -139,7 +142,8 @@
         >{/if}
     </span>
   {/if}
-  {#if wide && (near || opened)}
+  {#if gauge && !opens}<span class="absolute inset-x-2 bottom-1 h-1 overflow-hidden rounded-full bg-white/25">{@render gauge()}</span>{/if}
+  {#if opens && (near || opened)}
     <span class="wide absolute inset-y-0 left-1/2 w-96 -translate-x-1/2 {opened && (ready || !background) ? '' : 'opacity-0'}">
       {#if background}<img
           src={background}

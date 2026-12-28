@@ -8,6 +8,7 @@ import { handle } from './web'
 const EMPTY: PlayerState = {
   pos: 0,
   dur: 0,
+  loaded: 0,
   paused: false,
   buffering: true,
   tracks: [],

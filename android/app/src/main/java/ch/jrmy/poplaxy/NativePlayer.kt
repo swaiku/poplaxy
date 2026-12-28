@@ -11,6 +11,7 @@ import android.os.Looper
 import android.view.PixelCopy
 import android.view.Surface
 import android.view.SurfaceView
+import android.view.View
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -26,6 +27,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -38,19 +40,43 @@ import org.json.JSONObject
 
 /** Media3 behind the same contract as mpv on Linux: commands come in, pieces of state go out. */
 @OptIn(UnstableApi::class)
-class NativePlayer(private val context: Context, private val view: PlayerView, private val emit: (JSONObject) -> Unit) {
+class NativePlayer(
+    private val context: Context,
+    private val view: PlayerView,
+    /** A phone or a tablet: its radio goes on with the screen off. */
+    private val handheld: Boolean,
+    private val emit: (JSONObject) -> Unit,
+    /** It starts, waits, stops or jumps. */
+    private val changed: () -> Unit
+) {
     private var player: ExoPlayer? = null
     private var url = ""
     private var external: String? = null
     private val clock = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
         override fun run() {
-            player?.let { if (it.isPlaying) emit(JSONObject().put("pos", it.currentPosition / 1000.0).putOpt("level", level(it))) }
+            // Nothing to draw once hidden: a radio may go on for hours.
+            val seen = screen.windowVisibility == View.VISIBLE
+            player?.takeIf { seen }?.let {
+                val state = JSONObject()
+                if (it.isPlaying) state.put("pos", it.currentPosition / 1000.0).putOpt("level", level(it))
+                if (meter == null) state.put("loaded", it.bufferedPosition / 1000.0) // also goes on during a pause
+                if (state.length() > 0) emit(state)
+            }
             clock.postDelayed(this, if (meter == null) POSITION_EVERY else LEVEL_EVERY)
         }
     }
 
+    val playing get() = player?.run { playWhenReady && playbackState != Player.STATE_ENDED } == true
+    val waiting get() = player?.playbackState == Player.STATE_BUFFERING
+    val position get() = player?.currentPosition ?: 0
+    val duration get() = player?.duration?.takeIf { it != C.TIME_UNSET } ?: 0
+
+    /** Width of the whole picture for a height of 1, when it is shown as it is. */
+    val ratio get() = player?.videoSize?.let(::shape)?.takeIf { it > 0 && format == "fit" }
+
     private var meter: LevelMeter? = null
+    private val screen get() = view.parent as View // a hidden view cannot keep it on
 
     // The position of an HLS radio is that of a window that moves: the last level is close enough.
     private fun level(player: ExoPlayer) = meter?.at(if (player.isCurrentMediaItemDynamic) null else player.currentPosition)
@@ -85,8 +111,12 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private var lifted = false
     private var subtitlePosition = SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION
 
-    private fun placeSubtitles() =
-        view.subtitleView?.setBottomPaddingFraction(if (lifted) maxOf(ABOVE_CONTROLS, subtitlePosition) else subtitlePosition)
+    private fun placeSubtitles() {
+        val above = if (lifted) maxOf(ABOVE_CONTROLS, subtitlePosition) else subtitlePosition
+        // They are laid out with the picture, whose edges are past those of the screen once it fills it.
+        val past = if (frame.height > view.height) (frame.height - view.height) / 2f / frame.height else 0f
+        view.subtitleView?.setBottomPaddingFraction(past + above * (1 - 2 * past))
+    }
 
     private fun subtitleStyle(style: JSONObject) {
         val subtitles = view.subtitleView ?: return
@@ -124,6 +154,30 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         stopGpu()
         cut(null)
         place()
+        bars = Bars()
+        bar = 0f
+        enlarge()
+        if (format == "fill") measure.run()
+    }
+
+    private var bar = 0f
+
+    /** Pushes the bars that are part of the picture out of the screen, on top of what the view already does to fill it. */
+    private fun enlarge() {
+        val shape = player?.videoSize?.let(::shape) ?: 0f
+        val filled = format == "fill" && !STRETCHES_CROPS && shape > 0 && view.height > 0
+        val scale = if (filled) visible(shape, screen(), 0f).second / visible(shape, screen(), bar).second else 1f
+        view.videoSurfaceView?.run {
+            scaleX = scale
+            scaleY = scale
+        }
+    }
+
+    init {
+        frame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            placeSubtitles()
+            enlarge()
+        }
     }
 
     /** Also after each change of size: the view then goes back to the shape of the video. */
@@ -165,21 +219,32 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         override fun run() {
             val surface = (view.videoSurfaceView as SurfaceView).holder.surface
             val video = player?.videoSize ?: return
-            if (!surface.isValid || video.height == 0) return
+            if (!surface.isValid || video.height == 0) {
+                if (!STRETCHES_CROPS) clock.postDelayed(this, MEASURE_EVERY)
+                return
+            }
             val seen = Bitmap.createBitmap(COLUMNS, video.height, Bitmap.Config.ARGB_8888)
             PixelCopy.request(surface, seen, { result ->
                 if (format != "fill" || isCut || player == null) return@request
-                if (result != PixelCopy.SUCCESS) return@request cropWithGpu()
+                if (result != PixelCopy.SUCCESS) {
+                    if (STRETCHES_CROPS) cropWithGpu() else clock.postDelayed(this, WATCH_EVERY)
+                    return@request
+                }
                 val pixels = IntArray(seen.width * seen.height).also { seen.getPixels(it, 0, seen.width, 0, 0, seen.width, seen.height) }
                 val rows = IntArray(seen.height) { y ->
                     (0 until COLUMNS).maxOf { x -> pixels[y * COLUMNS + x].let { maxOf(Color.red(it), Color.green(it), Color.blue(it)) } }
                 }
-                val bar = bars.next(rows)
+                val found = bars.next(rows)
                 // Dark scenes say nothing: as long as it takes.
-                if (bars.seen < Bars.ENOUGH) {
+                if (bars.seen < if (STRETCHES_CROPS) Bars.ENOUGH else SURE) {
                     clock.postDelayed(this, MEASURE_EVERY)
-                } else if (bar > 0) {
-                    cutToScreen(bar)
+                } else if (!STRETCHES_CROPS) {
+                    bar = found
+                    enlarge()
+                    // Once found they are kept: the picture must not change size at each scene without bars.
+                    if (found == 0f && !bars.none) clock.postDelayed(this, WATCH_EVERY)
+                } else if (found > 0) {
+                    cutToScreen(found)
                 }
             }, clock)
         }
@@ -253,9 +318,12 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         val renderers = Renderers(context, meter)
         player = ExoPlayer.Builder(context, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
+            .setLoadControl(if (handheld && meter == null) farAhead() else DefaultLoadControl())
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build().apply {
                 addListener(listener)
+                if (handheld) setHandleAudioBecomingNoisy(true) // the headphones came off
+                if (handheld && meter != null) setWakeMode(C.WAKE_MODE_NETWORK)
                 // From the beginning, or from the present for a live stream, whose beginning may be hours ago.
                 val start = request.optDouble("start", 0.0)
                 setMediaItem(MediaItem.fromUri(url), if (start > 0) (start * 1000).toLong() else C.TIME_UNSET)
@@ -265,10 +333,18 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         renderer = renderers.video
         view.player = player
         view.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-        view.visibility = PlayerView.VISIBLE
-        view.keepScreenOn = true
+        if (meter == null) view.visibility = PlayerView.VISIBLE // a radio would show black around the page of a phone
+        screen.keepScreenOn = !(handheld && meter != null)
         clock.post(tick)
     }
+
+    /** For a phone that loses its network on the way. The memory it may take stays the one of Media3. */
+    private fun farAhead() = DefaultLoadControl.Builder().setBufferDurationsMs(
+        DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+        LOADED_AHEAD,
+        DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
+        DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS
+    ).build()
 
     private fun stop() {
         clock.removeCallbacks(tick)
@@ -276,12 +352,13 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         stopGpu()
         view.player = null
         view.visibility = PlayerView.GONE
-        view.keepScreenOn = false
+        screen.keepScreenOn = false
         player?.release()
         player = null
         renderer = null
         isCut = false
         format = "fit"
+        enlarge()
         external = null
     }
 
@@ -304,13 +381,31 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
         }
 
         // Also when another app takes the sound.
-        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = emit(JSONObject().put("paused", !playWhenReady))
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            emit(JSONObject().put("paused", !playWhenReady))
+            if (handheld && meter == null) screen.keepScreenOn = playWhenReady // its small window can stay there for long
+        }
+
+        override fun onEvents(player: Player, events: Player.Events) {
+            if (events.containsAny(
+                    Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                    Player.EVENT_PLAYBACK_STATE_CHANGED,
+                    Player.EVENT_POSITION_DISCONTINUITY
+                )
+            ) {
+                changed()
+            }
+        }
 
         // What a radio is playing.
         override fun onMediaMetadataChanged(metadata: MediaMetadata) =
             emit(JSONObject().put("song", listOfNotNull(metadata.artist, metadata.title).joinToString(" - ")))
 
         override fun onTracksChanged(tracks: Tracks) {
+            // Media3 goes on without a word, on a black screen.
+            if (meter == null && tracks.containsType(C.TRACK_TYPE_VIDEO) && !tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true)) {
+                return fail("this device cannot decode the picture, try another source")
+            }
             // The added subtitle shows up here: select it once.
             val added = tracks.groups.find { it.type == C.TRACK_TYPE_TEXT && isExternal(it) }
             if (added != null && !added.isSelected && pendingExternal) {
@@ -387,16 +482,19 @@ class NativePlayer(private val context: Context, private val view: PlayerView, p
     private companion object {
         const val EXTERNAL = "poplaxy-sub"
         const val POSITION_EVERY = 250L // ms
+        const val LOADED_AHEAD = 300_000 // ms
         const val LEVEL_EVERY = 200L // ms: each one draws the page again
         const val ABOVE_CONTROLS = 0.24f // share of the height
         const val WIDER = 1.01f // than the screen, from which there is something to cut on the sides
         const val COLUMNS = 32 // looked at to find the black bars
         const val MEASURE_EVERY = 400L // ms
+        const val SURE = 5 // measures that said something: the bars are then cut for the whole movie
+        const val WATCH_EVERY = 1000L // ms, as long as there are none
         val OWN_COLORS = Regex("dv(he|h1|av|a1)\\.05.*")
 
         // shortcut: only the chip seen doing it (Vestel Cosmos), add the others when someone reports a stretched "Fill the screen".
         val STRETCHES_CROPS = Build.HARDWARE == "m7322"
-
-        fun isHttp(url: String) = Uri.parse(url).scheme?.lowercase() in listOf("http", "https")
     }
 }
+
+fun isHttp(url: String) = Uri.parse(url).scheme?.lowercase() in listOf("http", "https")

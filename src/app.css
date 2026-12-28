@@ -39,6 +39,10 @@
 @custom-variant not-tv (html:not(.tv) &);
 /* Page opened on a phone to set up the TV (App.svelte). */
 @custom-variant phone (html.phone &);
+/* Android app on a phone or a tablet. */
+@custom-variant touch (html.touch &);
+/* The layout of a phone, also in a narrow window (layout.svelte.ts). */
+@custom-variant docked (html.docked &);
 /* Menu in a column on the left (Settings, Interface). The first page moves over by --side and the menu takes the room. */
 @custom-variant side (html.side &);
 @custom-variant short {
@@ -58,7 +62,62 @@
 html {
   --gutter: clamp(1.25rem, 5vw, 4rem);
   --side: 5.5rem;
+  --dock: 5.25rem;
+  --safe-top: 0px; /* bars of the system and camera of a phone (platform.ts) */
+  --safe-right: 0px;
+  --safe-bottom: 0px;
+  --safe-left: 0px;
   font-size: calc(max(16px, min(100vw / 90, 100vh / 60)) * var(--zoom, 1)); /* --zoom: App.svelte */
+}
+/* The keyboard is open: the menu would only take what is left of the screen. */
+.touch main:has(input:focus) > .vt-nav {
+  @variant short {
+    display: none;
+  }
+}
+/* On a phone everything stays clear of the bars, but the pictures go under them, and so does what scrolls at the bottom. */
+.touch main {
+  inset: var(--safe-top) 0 var(--safe-bottom);
+  overflow: visible;
+}
+.touch .vt-backdrop {
+  inset: calc(-1 * var(--safe-top)) 0 calc(-1 * var(--safe-bottom));
+}
+/* The player has no gutter: only a camera in a corner takes room there (MainActivity.kt). */
+.touch.playing main {
+  left: var(--safe-left);
+  right: var(--safe-right);
+}
+/* Something too wide must not drag the whole page sideways. */
+.touch .vt-content {
+  overflow-x: hidden;
+}
+.touch :is(.vt-rows, .below-menu, .vt-content.absolute) {
+  bottom: calc(-1 * var(--safe-bottom));
+  padding-bottom: calc(3rem + var(--safe-bottom));
+}
+/* The end of a page can be scrolled clear of the menu. */
+.docked main:has(> .vt-nav) :is(.vt-rows, .vt-content) {
+  padding-bottom: calc(var(--dock) + var(--safe-bottom));
+}
+.touch .vt-chrome {
+  margin-top: var(--safe-top);
+  left: var(--gutter);
+}
+/* In line with the play button (Bar.svelte). */
+.playing .vt-chrome {
+  top: 1.25rem;
+  left: calc(1.5rem + var(--safe-left));
+  @variant narrow {
+    left: 0.75rem;
+  }
+}
+.touch .inset-0[data-modal] {
+  padding-block: calc(var(--gutter) + var(--safe-top)) calc(var(--gutter) + var(--safe-bottom));
+}
+/* The margin already keeps clear of the camera: no need for both. */
+html.touch {
+  --gutter: max(clamp(1.25rem, 3vw, 2.5rem), var(--safe-left), var(--safe-right));
 }
 /* From a couch everything grows with the screen: same layout on a 1080p or 4K TV. */
 html.couch {
@@ -102,6 +161,12 @@ input {
   z-index: 1;
 }
 
+/* A finger leaves the selection on the last thing it pressed: no need to show it. A keyboard still does. */
+.docked.mouse .tile:focus {
+  transform: none;
+  outline: none;
+}
+
 /* Poster in a row: 2:3 at rest, 16:9 when the selection stops on it (.open, Poster.svelte). slide() in remote.ts computes the same widths. */
 .card {
   height: 13.5rem;
@@ -121,6 +186,10 @@ input {
 }
 .shelf:has(> .card.open)::after {
   width: 0;
+}
+/* No card opens there (Poster.svelte). */
+.docked .shelf::after {
+  display: none;
 }
 .card,
 .shelf::after {
@@ -241,7 +310,7 @@ input {
   }
 }
 
-:root:not(.phone) .btn:focus:not([tabindex='-1']),
+:root:not(.phone, .docked.mouse) .btn:focus:not([tabindex='-1']),
 .tab:focus {
   background: #fff;
   color: var(--color-base-100);
@@ -252,8 +321,12 @@ input {
   background: rgb(11 16 32 / 0.72);
   border: 1px solid rgb(255 255 255 / 0.1);
 }
+/* Posters pass under the menu. */
+.docked .vt-nav .surface {
+  background: rgb(11 16 32 / 0.9);
+}
 .btn:not(.btn-primary, .btn-ghost, :focus),
-.phone .btn:not(.btn-primary, .btn-ghost) {
+:is(.phone, .docked.mouse) .btn:not(.btn-primary, .btn-ghost) {
   background: rgb(255 255 255 / 0.1);
   border-color: rgb(255 255 255 / 0.1);
 }
@@ -264,6 +337,17 @@ input {
     position: absolute;
     right: max(1.5rem, 50% - 40rem);
     bottom: 8.5rem;
+    @variant touch {
+      bottom: 6.75rem; /* it is lower (Bar.svelte) */
+    }
+    transition: translate 250ms ease-out;
+  }
+  /* Level with the top of the bar, once it is hidden. */
+  .above-bar.low {
+    translate: 0 4.15rem;
+    @variant touch {
+      translate: 0 3.65rem;
+    }
     @variant narrow {
       right: 0.75rem;
     }
@@ -365,6 +449,10 @@ input {
   color: #fff;
 }
 
+.docked.mouse .pill.surface:focus {
+  background: rgb(11 16 32 / 0.72);
+}
+
 /* Outside the "components" layer, to win over .surface. */
 .icon:focus,
 .icon[aria-expanded='true'] {
@@ -398,17 +486,21 @@ input {
 }
 /* Same rounding everywhere: a larger radius on a single corner would shrink all the others. */
 .slider-part {
+  position: relative;
   flex-basis: 0;
   min-width: 0.15rem;
   overflow: hidden;
   border-radius: 1rem;
   background: rgb(255 255 255 / 0.24);
 }
-.slider-part i {
-  display: block;
-  height: 100%;
+.slider-part :is(i, b) {
+  position: absolute;
+  inset: 0;
   background: #fff;
   transform-origin: left;
+}
+.slider-part b {
+  opacity: 0.35;
 }
 .slider-part.intro,
 .slider-part.recap,
@@ -434,22 +526,37 @@ input {
   scale: 1;
 }
 /* Settings: the handle only shows once OK has picked it up. */
-:root:not(.phone) .rows .slider:focus:not(.held, :hover) .slider-knob {
+:root:not(.phone, .touch) .rows .slider:focus:not(.held, :hover) .slider-knob {
   scale: 1 0;
 }
 .slider.held :is(.slider-part i, .slider-knob) {
   background: var(--color-accent);
 }
 /* For fingers: taller, handle always visible. */
-.phone .slider {
+:is(.phone, .touch) .slider {
   height: 3rem;
+  margin-inline: 0.75rem; /* half of the handle, which goes past both ends */
 }
-.phone .slider-knob {
+:is(.phone, .touch) .slider-knob {
   width: 1.5rem;
   scale: 1;
 }
+/* Over a movie, it takes as little of the picture as it can. */
+.touch #timeline {
+  height: 2rem;
+  & .slider-track {
+    height: 0.3rem;
+  }
+  & .slider-knob {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+}
 .phone .toast {
   bottom: 2rem;
+}
+.docked .toast {
+  bottom: calc(var(--dock) + var(--safe-bottom) + 1rem);
 }
 .slider-tip {
   position: absolute;
@@ -471,6 +578,10 @@ input {
 .playing body {
   background: transparent;
 }
+/* In the small window of a phone, there is only room for the video. */
+.small.playing #app {
+  visibility: hidden;
+}
 .idle,
 .idle * {
   cursor: none;
@@ -491,6 +602,27 @@ input {
   overflow: auto;
   scrollbar-width: none;
 }
+/* A list that goes on fades out on that side (overflow.ts). */
+[data-more] {
+  --above: 0rem;
+  --below: 0rem;
+  mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
+}
+[data-more=''] {
+  mask-image: none;
+}
+[data-more='above'],
+[data-more='both'] {
+  --above: 2.5rem;
+}
+[data-more='below'],
+[data-more='both'] {
+  --below: 3.5rem;
+}
+:is([data-more='below'], [data-more='both']) + .more-arrow {
+  opacity: 1;
+}
+
 /* The radio being played, in the menu (NowPlaying.svelte). It opens over what is next to it, without moving anything:
    for the arrows, the button keeps the size of its logo. */
 .now {

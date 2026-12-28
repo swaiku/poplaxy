@@ -87,13 +87,14 @@
       value={pos}
       max={player.dur || 1}
       {parts}
+      loaded={player.loaded}
       label={t('Position')}
       text={clock}
       tip={(v: number) => [clock(v), partName(parts.find((p) => v >= p.from && v <= p.to))].filter(Boolean).join(' · ')}
       onchange={onseek}
     />
   {/snippet}
-  <div class="flex gap-1 narrow:hidden">
+  <div class="flex gap-1 narrow:hidden touch:flex">
     {@render jump('rewind', RotateCcw, t('Back {step} s (←)', { step: app.prefs.step }), -app.prefs.step)}
     {@render jump('forward', RotateCw, t('Forward {step} s (→)', { step: app.prefs.step }), app.prefs.step)}
   </div>

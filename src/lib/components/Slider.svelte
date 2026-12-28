@@ -18,6 +18,8 @@
     tip?: (value: number) => string
     /** Mouse only: the arrows pass over it instead of getting stuck. */
     skip?: boolean
+    /** A lighter part up to there: what is already downloaded. */
+    loaded?: number
     /** The arrows pass over it until OK picks it up. OK again keeps the value, going back restores it. */
     pickup?: boolean
     onchange: (value: number) => void
@@ -37,6 +39,7 @@
     label,
     text,
     skip = false,
+    loaded,
     pickup = false,
     onchange,
     onrelease,
@@ -75,7 +78,7 @@
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
     return clamp(min + Math.round((((e.clientX - r.left) / r.width) * span) / step) * step, min, max)
   }
-  const fill = (p: TimelinePart) => clamp((value - p.from) / (p.to - p.from || 1), 0, 1)
+  const fill = (p: TimelinePart, to = value) => clamp((to - p.from) / (p.to - p.from || 1), 0, 1)
 
   function down(e: PointerEvent & { currentTarget: HTMLElement }) {
     if (e.button) return
@@ -129,7 +132,9 @@
 >
   <div class="slider-track">
     {#each pieces as p (p.from)}
-      <span class="slider-part {p.type}" style="flex-grow:{p.to - p.from}"><i style="transform:scaleX({fill(p)})"></i></span>
+      <span class="slider-part {p.type}" style="flex-grow:{p.to - p.from}"
+        >{#if loaded}<b style="transform:scaleX({fill(p, loaded)})"></b>{/if}<i style="transform:scaleX({fill(p)})"></i></span
+      >
     {/each}
   </div>
   <span class="slider-knob" style="left:{((value - min) / span) * 100}%"></span>

@@ -423,12 +423,14 @@ export interface Chapter {
   time: number
 }
 
-/** Buttons of the media controls of the desktop. `seek` goes to a time, `step` moves by some seconds. */
-export type MediaAction = 'play' | 'pause' | 'toggle' | 'stop' | 'next' | 'previous' | 'seek' | 'step'
+/** Buttons of the media controls of the desktop. `seek` goes to a time, `step` moves by some seconds, `rewind` and `forward` by those of the settings. */
+export type MediaAction = 'play' | 'pause' | 'toggle' | 'stop' | 'next' | 'previous' | 'seek' | 'step' | 'rewind' | 'forward'
 
 export interface PlayerState {
   pos: number
   dur: number
+  /** Where what is already downloaded ends, in seconds. */
+  loaded: number
   paused: boolean
   buffering: boolean
   tracks: Track[]
