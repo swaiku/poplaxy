@@ -1,4 +1,5 @@
 // What is written on a poster, as chosen in the settings.
+import { t } from '$lib/i18n'
 import type { CardInfo, Meta } from '$lib/types'
 import { years } from './protocol'
 
@@ -20,12 +21,11 @@ export function cardInfo(meta: Meta, wanted: CardInfo[], rank?: number, now = Da
   const has = (info: CardInfo) => wanted.includes(info)
   const age = now - Date.parse(meta.released ?? '') // NaN when unknown: neither soon nor new
   const release = inCinemas(meta, now) ? 'cinema' : age < 0 ? 'soon' : age < NEW ? 'new' : undefined
+  const genre = (meta.genres ?? meta.genre)?.[0]
   return {
     rank: has('rank') ? rank : undefined,
     release: has('release') ? release : undefined,
     rating: has('rating') ? meta.imdbRating : undefined,
-    line: [has('genre') && (meta.genres ?? meta.genre)?.[0], has('year') && years(meta), has('runtime') && meta.runtime].filter(
-      (x): x is string => !!x,
-    ),
+    line: [has('genre') && genre && t(genre), has('year') && years(meta), has('runtime') && meta.runtime].filter((x): x is string => !!x),
   }
 }
