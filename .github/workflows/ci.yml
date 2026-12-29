@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, develop]
+    branches: [main]
   # By hand, to get the packages of a branch. These checks do not count for a pull request.
   workflow_dispatch:
 
@@ -82,9 +82,9 @@ jobs:
       - run: nix flake check --no-build
       - run: nix build --print-build-logs
 
-  # Slow, so not on every pull request: once merged into develop, and before a release.
+  # Slow, so not on every pull request: once merged into main, and before a release.
   packages:
     name: Packages
     needs: [web, linux, android]
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/develop' || startsWith(github.head_ref, 'release/')
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || startsWith(github.head_ref, 'release/')
     uses: ./.github/workflows/packages.yml

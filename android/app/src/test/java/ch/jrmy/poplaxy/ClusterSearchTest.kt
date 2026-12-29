@@ -31,13 +31,19 @@ class ClusterSearchTest {
         )
     }
 
-    private fun find(seconds: Int, from: Long): Int {
-        val search = ClusterSearch(seconds * 1_000_000L, from, file.size.toLong())
+    private fun clusters() = Clusters(sizes.size * 5_000_000L, file.size.toLong())
+
+    private var opened = 0
+
+    private fun find(seconds: Int, from: Long, known: Clusters = clusters()): Int {
+        val search = ClusterSearch(seconds * 1_000_000L, from, known)
+        opened = 0
         var input = open(from)
         repeat(40) {
             val at = search.run(input, 1_000_000)
             if (search.done) return at.toInt()
             input = open(at)
+            opened++
         }
         throw AssertionError("never ends")
     }
@@ -51,6 +57,17 @@ class ClusterSearchTest {
                 // Close enough counts, as does a small part of the file that is quickly read.
                 assertTrue("$seconds s from $from: $cluster", cluster >= 0 && cluster * 5 <= seconds && seconds - cluster * 5 < 45)
             }
+        }
+    }
+
+    @Test
+    fun `goes there in a few tries, and at once the second time`() {
+        val known = clusters()
+        for (seconds in listOf(120, 320, 452, 700, 999)) {
+            val first = find(seconds, known.guess(seconds * 1_000_000L), known)
+            assertTrue("$seconds s: $opened", opened <= 4)
+            assertEquals(first, find(seconds, first.toLong(), known))
+            assertEquals(0, opened)
         }
     }
 

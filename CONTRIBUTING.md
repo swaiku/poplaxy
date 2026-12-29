@@ -63,9 +63,8 @@ An APK you build is signed with your debug key: uninstall the published one firs
 
 | Branch | What it holds |
 | --- | --- |
-| `main` | What is released. Only changed by a release |
-| `develop` | The next release. Pull requests go here |
-| `feat/…`, `fix/…`, `docs/…` | Your work, started from `develop` |
+| `main` | The next release. Pull requests go here; what is published has a tag |
+| `feat/…`, `fix/…`, `docs/…` | Your work, started from `main` |
 
 Pull requests are squashed, so the title of the pull request becomes the commit, and a line of the changelog. Releases are described in [docs/releasing.md](docs/releasing.md).
 
