@@ -12,6 +12,17 @@ export function dayFromNow(time: number, now = Date.now()) {
   return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day')
 }
 
+/** "March 26", with the year when it is not this one. */
+export function shortDate(date = '', now = Date.now()) {
+  const day = new Date(date)
+  if (Number.isNaN(day.getTime())) return ''
+  const year = day.getFullYear() === new Date(now).getFullYear() ? undefined : 'numeric'
+  return day.toLocaleDateString(locale, { day: 'numeric', month: 'long', year })
+}
+
+/** "43 min left" */
+export const timeLeft = ({ pos, dur }: { pos: number; dur: number }) => t('{time} left', { time: `${Math.ceil((dur - pos) / 60)} min` })
+
 const regions = new Intl.DisplayNames(locale, { type: 'region' })
 /** "FR" */
 export const countryName = (code?: string | null) => (/^[a-z]{2}$/i.test(code ?? '') ? regions.of(code!.toUpperCase()) : undefined)

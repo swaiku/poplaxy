@@ -56,6 +56,12 @@ export interface Episode {
   imdbEpisode?: number
 }
 
+/** What TMDB adds to an episode. */
+export interface EpisodeInfo {
+  picture?: string
+  runtime?: string
+}
+
 export interface Meta {
   id: string
   type: string

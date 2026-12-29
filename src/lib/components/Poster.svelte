@@ -4,6 +4,7 @@
   import type { Snippet } from 'svelte'
   import { Check, Star } from '@lucide/svelte'
   import { t } from '$lib/i18n'
+  import { episodeTag, timeLeft } from '$lib/i18n/format'
   import { app, hasSeen } from '$lib/state/app.svelte'
   import { fetchMeta } from '$lib/state/catalog'
   import { layout } from '$lib/state/layout.svelte'
@@ -36,11 +37,14 @@
   let noWide = $state(false)
   let noLogo = $state(false)
   let focused = $state(false)
+  // Its details are already in large right above the row.
+  const featured = $derived(active !== undefined)
   // On a phone an open card takes the whole width, and repeats the picture right above it.
   const opens = $derived(wide && !layout.docked)
   const opened = $derived(opens && (active ?? focused))
   function open() {
     focused = true
+    if (!featured && (!meta.runtime || !genres || !meta.imdbRating)) ask()
     onactive?.()
   }
   // The covers of the anime databases are mostly drawings without a title. In a grid, the name is already below.
@@ -60,10 +64,25 @@
         : meta.background,
   )
 
-  // Some lists only give a name and a year: the rest is asked when the card comes on screen.
+  // Some lists only give a name and a year: the rest is asked when the card comes on screen, or when it opens.
   let details = $state.raw<Meta | null>(null)
   const genres = $derived(meta.genres ?? meta.genre) // maybe translated, unlike those of the details
   const info = $derived(cardInfo({ ...meta, ...details, genres: genres ?? details?.genres ?? details?.genre }, app.prefs.card, rank))
+  const GENRES = 2
+  const wideLine = $derived(
+    [
+      years(meta),
+      meta.runtime ?? details?.runtime,
+      (genres ?? details?.genres ?? details?.genre)
+        ?.slice(0, GENRES)
+        .map((g) => t(g))
+        .join(', '),
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  )
+  const rating = $derived(meta.imdbRating ?? details?.imdbRating)
+  const started = $derived(app.progress.find((e) => e.meta.id === meta.id && !e.waiting && e.pos && e.dur > e.pos))
   const badge = $derived(
     info.release === 'cinema'
       ? t('In cinemas')
@@ -75,21 +94,39 @@
             ? t('Coming soon')
             : '',
   )
+  const badgeLook = $derived(info.rank && info.release !== 'cinema' ? 'bg-black/85' : 'bg-accent text-accent-content')
   const bare = $derived(
     (!meta.imdbRating && app.prefs.card.includes('rating')) || (!genres && app.prefs.card.some((x) => x === 'genre' || x === 'runtime')),
   )
+  function ask() {
+    const { type, id } = meta
+    if (!details) fetchMeta(type, id).then((found) => id === meta.id && (details = found))
+  }
+  $effect(() => {
+    void meta.id
+    return () => (details = null)
+  })
   function complete(node: HTMLElement) {
     if (!bare) return
-    const { type, id } = meta
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
       io.disconnect()
-      fetchMeta(type, id).then((found) => id === meta.id && (details = found))
+      ask()
     })
     io.observe(node)
-    return () => (io.disconnect(), (details = null))
+    return () => io.disconnect()
   }
 </script>
+
+{#snippet name()}
+  {#if meta.logo && !noLogo}<img
+      src={meta.logo}
+      alt=""
+      decoding="async"
+      class="h-14 max-w-56 object-contain object-left-bottom"
+      onerror={() => (noLogo = true)}
+    />{:else}<span class="max-w-full truncate {featured ? '' : 'text-lg'} font-semibold">{meta.name}</span>{/if}
+{/snippet}
 
 <!-- wide: see .card in app.css. The poster keeps its size, the wide picture appears on top of it. -->
 <button
@@ -128,11 +165,6 @@
   <!-- Under the wide picture; without one, it would mix with the title of the open card. -->
   {#if !(wide && opened && !background)}
     <span class="absolute inset-y-0 left-1/2 w-36 -translate-x-1/2 docked:w-full text-xs font-semibold text-white">
-      {#if badge}<span
-          class="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-lg px-2.5 py-1 whitespace-nowrap {info.rank && info.release !== 'cinema'
-            ? 'bg-black/85'
-            : 'bg-accent text-accent-content'}">{badge}</span
-        >{/if}
       {#if untitled || info.line.length || info.rating}<span
           class="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-1.5 bg-linear-to-t from-black/95 via-black/70 to-transparent px-1 text-[0.7rem] pt-10 pb-2"
           >{#if untitled}<span class="line-clamp-3 w-full px-1 text-center text-sm leading-tight font-bold">{meta.name}</span
@@ -144,38 +176,54 @@
   {/if}
   {#if gauge && !opens}<span class="absolute inset-x-2 bottom-1 h-1 overflow-hidden rounded-full bg-white/25">{@render gauge()}</span>{/if}
   {#if opens && (near || opened)}
-    <span class="wide absolute inset-y-0 left-1/2 w-96 -translate-x-1/2 {opened && (ready || !background) ? '' : 'opacity-0'}">
+    <!-- The picture grows from the middle, like the poster under it; the text stays in its corner. -->
+    <span class="wide absolute inset-0 {opened && (ready || !background) ? '' : 'opacity-0'}">
       {#if background}<img
           src={background}
           alt=""
           decoding="async"
-          class="size-full object-cover"
+          class="absolute left-1/2 h-full w-96 max-w-none -translate-x-1/2 object-cover"
           onload={() => (ready = true)}
           onerror={() => (noWide = true)}
         />{/if}
-      <span
-        class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-linear-to-t from-black/90 to-transparent p-4 pt-12 text-left {gauge
-          ? 'pb-6'
-          : ''} text-sm font-semibold"
-      >
-        {#if meta.logo && !noLogo}<img
-            src={meta.logo}
-            alt=""
-            decoding="async"
-            class="h-14 max-w-56 object-contain object-left-bottom"
-            onerror={() => (noLogo = true)}
-          />{:else}<span class="truncate">{meta.name}</span>{/if}
-        <span class="flex shrink-0 flex-col items-end gap-1 font-normal text-soft"
-          >{#if info.release === 'cinema'}<span class="font-semibold text-accent">{t('In cinemas')}</span>{/if}{#if meta.imdbRating}<Score
-              name="IMDb"
-              value={meta.imdbRating}
-            />{/if}{years(meta)}</span
+      {#if featured}
+        <span
+          class="absolute bottom-0 left-0 flex w-96 items-end justify-between gap-3 bg-linear-to-t from-black/90 to-transparent p-4 pt-12 text-left {gauge
+            ? 'pb-6'
+            : ''} text-sm font-semibold"
         >
-      </span>
+          {@render name()}
+          <span class="flex shrink-0 flex-col items-end gap-1 font-normal text-soft"
+            >{#if meta.imdbRating}<Score name="IMDb" value={meta.imdbRating} />{/if}{years(meta)}</span
+          >
+        </span>
+      {:else}
+        <span
+          class="absolute bottom-0 left-0 flex w-96 flex-col items-start gap-2 bg-linear-to-t from-black/95 via-black/75 to-transparent p-4 pt-12 text-left text-sm"
+        >
+          {@render name()}
+          <span class="flex w-full items-center gap-2 text-soft empty:hidden"
+            >{#if rating}<Score name="IMDb" value={rating} />{/if}{#if wideLine}<span class="truncate">{wideLine}</span>{/if}</span
+          >
+          {#if started}<span class="flex w-full items-center gap-3 text-xs whitespace-nowrap text-soft"
+              >{#if started.video.episode}{episodeTag(started.video)}{/if}<progress
+                class="progress progress-accent h-1 flex-1"
+                value={started.pos}
+                max={started.dur}
+              ></progress>{timeLeft(started)}</span
+            >{/if}
+        </span>
+      {/if}
       {#if gauge}
         <span class="absolute inset-x-4 bottom-2.5 h-1 overflow-hidden rounded-full bg-white/25">{@render gauge()}</span>
       {/if}
     </span>
   {/if}
-  {#if seen}<span class="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-black/80"><Check class="size-4" /></span>{/if}
+  <!-- In the middle of the closed card: it does not move when the card opens. -->
+  {#if badge}<span
+      class="absolute top-0 -translate-x-1/2 rounded-b-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap {wide
+        ? 'left-18'
+        : 'left-1/2'} {badgeLook}">{badge}</span
+    >{/if}
+  {#if seen}<span class="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-black/80"><Check class="size-5" /></span>{/if}
 </button>

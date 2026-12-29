@@ -53,9 +53,9 @@
     bind:this={playButton}
     id="play-{meta.id}"
     data-first
-    class="btn btn-lg docked:narrow:-order-1 {onaddon ? 'docked:narrow:w-full' : 'docked:narrow:flex-[1_1_45%]'} {layout.docked
-      ? 'btn-primary'
-      : ''}"
+    class="btn btn-lg docked:narrow:-order-1 docked:narrow:px-4 docked:narrow:text-base whitespace-nowrap {onaddon
+      ? 'docked:narrow:w-full'
+      : 'docked:narrow:flex-auto'} {layout.docked ? 'btn-primary' : ''}"
     aria-busy={busy}
     onclick={() => (onaddon ? onaddon() : onplay())}
   >
@@ -67,8 +67,10 @@
   </button>
   {#if started}{@render named('restart', RotateCcw, t('Start over'), () => onplay(0))}{/if}
   {#if target && !onaddon}
-    <button id="sources-{meta.id}" class="btn btn-lg docked:narrow:-order-1 docked:narrow:flex-[1_1_45%]" onclick={onsources}
-      ><List class="size-5" />{t('Sources')}</button
+    <button
+      id="sources-{meta.id}"
+      class="btn btn-lg docked:narrow:-order-1 docked:narrow:flex-auto docked:narrow:px-4 docked:narrow:text-base"
+      onclick={onsources}><List class="size-5" />{t('Sources')}</button
     >
   {/if}
   {#each LISTS as { list, label, icon } (list)}

@@ -119,9 +119,22 @@ export function markTitle(seen: string[], meta: Watched, on: boolean) {
   return withTitle(on ? [...rest, ...ids] : rest, meta)
 }
 
-/** Watched, or before the episode to resume. `episodes` are in order. */
-export const isSeen = (id: string, episodes: Episode[], seen: string[], current?: string) =>
-  seen.includes(id) || episodes.findIndex((v) => v.id === id) < episodes.findIndex((v) => v.id === current)
+/** Ids of the episodes watched, or before the one to resume. `episodes` are in order. */
+export function seenAmong(episodes: Episode[], seen: string[], current?: string) {
+  const watched = new Set(seen)
+  const at = episodes.findIndex((v) => v.id === current)
+  return new Set(episodes.filter((v, i) => i < at || watched.has(v.id)).map((v) => v.id))
+}
+
+/** Cuts a long list into parts. A single one when it fits. */
+export const parts = <T>(list: T[], size: number) =>
+  Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size))
+
+/** `count` items in a row, starting just before the one at `index` when there are enough after it. */
+export function around<T>(list: T[], index: number, count: number) {
+  const from = Math.max(0, Math.min(index - 1, list.length - count))
+  return list.slice(from, from + count)
+}
 
 // One entry per title. Once finished, a movie goes away and a series moves on to the next aired episode, or waits for it at the end of the list.
 export function updateProgress(list: ProgressEntry[], position: Position, now = Date.now()) {

@@ -320,6 +320,11 @@ input {
   color: var(--color-base-100);
   outline: none;
 }
+/* Already white without the focus: it needs a ring. Same weight as the rule above, to win over it. */
+:root:not(.mouse, .docked.mouse) .btn-primary:focus:not([tabindex='-1']) {
+  outline: 0.15rem solid #fff;
+  outline-offset: 0.15rem;
+}
 
 .surface {
   background: rgb(11 16 32 / 0.72);
