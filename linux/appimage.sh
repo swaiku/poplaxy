@@ -40,5 +40,6 @@ done
 POPLAXY_DIST="$APPDIR/share/poplaxy" "$work/quick-sharun" "$CARGO_TARGET_DIR/release/poplaxy"
 # shellcheck disable=SC2016 # expanded when the app starts
 echo 'POPLAXY_DIST=${SHARUN_DIR}/share/poplaxy' >> "$APPDIR/.env"
+cp linux/sandbox.hook "$APPDIR/bin/"
 # Starts the app once, to store first the files it opens first: its window comes about a quarter sooner. Needs FUSE.
 OPTIMIZE_LAUNCH=1 GTK_A11Y=none dbus-run-session -- "$work/quick-sharun" --make-appimage

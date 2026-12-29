@@ -1,0 +1,6 @@
+#!/bin/sh
+# Read when the AppImage starts. Ubuntu, among others, forbids the sandbox of WebKit to programs it does not know: the
+# app would close at once. It then goes without, only there. The Flatpak always has one.
+if ! "$APPDIR/bin/bwrap" --unshare-user --ro-bind / / true 2>/dev/null; then
+  export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
+fi
