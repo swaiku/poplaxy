@@ -66,6 +66,33 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.6.0" date="2026-12-29">
+      <description>
+        <p>Series and anime are easier to follow, and every screen now has the same look.</p>
+        <p>Series. The episodes open where you left off, with their date, their length and the time left. Seasons say how far you are, and the long ones are cut into parts. With a TMDB key, the names and summaries of the episodes are in your language when a translation exists.</p>
+        <p>Home. A card that opens shows the rating, the year, the length and the genres, and how much is left of what you started.</p>
+        <p>Anime. The watch order and the characters are back. To find them, Poplaxy may send the name of the title to AniList.</p>
+        <p>Playback. On Android, resuming and jumping are faster in the videos that have no index, or whose index was hard to find.</p>
+        <p>Interface. Buttons, texts and dialogs are the same everywhere, and genres are translated. When no addon gives videos for a title, the main button offers to add one.</p>
+        <p>Features</p>
+        <ul>
+          <li>Say more on the open cards, and open the episodes where you left off</li>
+        </ul>
+        <p>Fixes</p>
+        <ul>
+          <li>Bring back the watch order and characters of anime, and ask the services for much less</li>
+        </ul>
+        <p>Performance</p>
+        <ul>
+          <li>Resume and jump faster in the videos that have no index, on Android</li>
+        </ul>
+        <p>Interface</p>
+        <ul>
+          <li>Give every screen the same look</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.6.0</url>
+    </release>
     <release version="0.5.1" date="2026-12-28">
       <description>
         <p>Fixes</p>

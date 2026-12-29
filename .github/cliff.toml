@@ -5,7 +5,8 @@ header = """
 
 Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).\n
 """
-# The number in the name of a group sorts it, then disappears. The gitmoji of each line goes too: the group shows it.
+# The number in the name of a group sorts it, then disappears. The gitmoji of each line goes too: the group shows it,
+# except under the hood, which mixes several kinds.
 body = """
 {% if version %}## {{ version }} ({{ timestamp | date(format="%Y-%m-%d") }})
 {% else %}## Unreleased
@@ -14,7 +15,8 @@ body = """
 ### {{ group | striptags | trim }}
 
 {% for commit in commits %}\
-- {{ commit.message | split(pat="\n") | first | split(pat=" ") | slice(start=1) | join(sep=" ") | trim }} \
+- {% if group is ending_with("Under the hood") %}{{ commit.message | split(pat="\n") | first | trim }}\
+{% else %}{{ commit.message | split(pat="\n") | first | split(pat=" ") | slice(start=1) | join(sep=" ") | trim }}{% endif %} \
 ([{{ commit.id | truncate(length=7, end="") }}](https://github.com/swaiku/poplaxy/commit/{{ commit.id }}))
 {% endfor %}\
 {% endfor %}\n
