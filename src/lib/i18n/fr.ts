@@ -525,10 +525,6 @@ export const fr: Record<string, string> = {
   'No direct link ({count} source(s) left out)': 'Aucun lien direct ({count} source(s) ignorée(s))',
   '{count} source(s) found, but none with a direct link': '{count} source(s) trouvée(s), mais aucune en lien direct',
   '{count} playable source(s)': '{count} source(s) lisible(s)',
-  'Version {n} of {total}': 'Version {n} sur {total}',
-  'Previous version': 'Version précédente',
-  'Next version': 'Version suivante',
-  Languages: 'Langues',
   // As Cinemeta writes them
   Biography: 'Biographie',
   'Game-Show': 'Jeu télévisé',
