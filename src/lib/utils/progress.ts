@@ -87,6 +87,10 @@ export function alongside(theirs: { progress: ProgressEntry[]; seen: string[] },
   }
 }
 
+/** A source that only plays from its beginning does not erase how far the viewer had got. */
+export const losesPlace = (list: ProgressEntry[], { video, pos }: Pick<Position, 'video' | 'pos'>, seekable: boolean) =>
+  !seekable && list.some((e) => e.video.id === video.id && e.pos > pos)
+
 export const isOver = ({ pos, dur, credits = dur * WATCHED }: Position) => dur > 0 && pos >= credits
 
 /** Ids to have seen for a title to be watched: the movie, or the episodes already out. None when they are not known. */

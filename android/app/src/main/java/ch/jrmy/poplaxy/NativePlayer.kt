@@ -21,6 +21,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
@@ -317,7 +318,7 @@ class NativePlayer(
         meter = if (request.optBoolean("levels")) LevelMeter() else null
         val renderers = Renderers(context, meter)
         player = ExoPlayer.Builder(context, renderers)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http)))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http), SeekableExtractors()))
             .setLoadControl(if (handheld && meter == null) farAhead() else DefaultLoadControl())
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .build().apply {
@@ -374,6 +375,15 @@ class NativePlayer(
                 JSONObject().put("buffering", state == Player.STATE_BUFFERING).put("ended", state == Player.STATE_ENDED)
                     .put("dur", if (player.duration == C.TIME_UNSET) 0 else player.duration / 1000.0)
             )
+        }
+
+        // The duration may only be known once the video is playing.
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            val player = player ?: return
+            if (timeline.isEmpty || timeline.getWindow(player.currentMediaItemIndex, Timeline.Window()).isPlaceholder) return
+            val state = JSONObject().put("seekable", player.isCurrentMediaItemSeekable)
+            if (player.duration != C.TIME_UNSET) state.put("dur", player.duration / 1000.0)
+            emit(state)
         }
 
         override fun onVideoSizeChanged(size: VideoSize) {

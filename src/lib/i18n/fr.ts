@@ -253,6 +253,7 @@ export const fr: Record<string, string> = {
     'source injoignable ou format que le navigateur ne sait pas lire, essaies-en une autre',
   'invalid address': 'adresse invalide',
   'the source does not answer, try another one': 'la source ne répond pas, essaies-en une autre',
+  'This source only plays from the beginning, try another one': 'Cette source ne se lit que depuis le début, essaies-en une autre',
   'this device cannot decode the picture, try another source': "cet appareil ne sait pas décoder l'image, essaie une autre source",
   'the source does not answer or is not supported': "la source ne répond pas ou n'est pas prise en charge",
 

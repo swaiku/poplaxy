@@ -431,6 +431,8 @@ export interface PlayerState {
   dur: number
   /** Where what is already downloaded ends, in seconds. */
   loaded: number
+  /** False when the source can only be played from its beginning. */
+  seekable: boolean
   paused: boolean
   buffering: boolean
   tracks: Track[]

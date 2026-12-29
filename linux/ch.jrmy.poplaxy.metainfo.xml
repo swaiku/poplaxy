@@ -66,6 +66,15 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.5.1" date="2026-12-28">
+      <description>
+        <p>Fixes</p>
+        <ul>
+          <li>Resume and move through the videos that have no index, on Android</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.5.1</url>
+    </release>
     <release version="0.5.0" date="2026-12-28">
       <description>
         <p>Poplaxy now runs on Android phones and tablets, and can update itself.</p>

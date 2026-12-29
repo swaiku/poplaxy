@@ -9,6 +9,7 @@ const EMPTY: PlayerState = {
   pos: 0,
   dur: 0,
   loaded: 0,
+  seekable: true,
   paused: false,
   buffering: true,
   tracks: [],
