@@ -13,3 +13,4 @@ linux/repo
 *.keystore
 .env*
 .claude/settings.local.json
+.direnv/
