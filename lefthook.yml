@@ -16,9 +16,7 @@ pre-commit:
 commit-msg:
   jobs:
     - name: gitmoji
-      # The changelog is sorted by it (.github/cliff.toml). In bytes: something that is not ASCII, then a space.
-      run: head -n 1 {1} | LC_ALL=C grep -qE '^([^ -~]+ [^ ]|(Merge|Revert|fixup!|squash!) )'
-      fail_text: 'Start the message with a gitmoji and a space, like "✨ Add profiles". See https://gitmoji.dev and CONTRIBUTING.md.'
+      run: bunx commitlint --edit {1}
 
 pre-push:
   parallel: true

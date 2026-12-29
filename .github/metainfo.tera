@@ -1,0 +1,23 @@
+    <release version="{{ version | trim_start_matches(pat="v") }}" date="{{ timestamp | date(format="%Y-%m-%d") }}">
+{#- For the software centers, without what only matters to those who work on the app. #}
+{%- set_global notes = "" %}
+{%- for group, commits in commits | filter(attribute="merge_commit", value=false) | group_by(attribute="group") %}
+{%- set title = group | striptags | trim | split(pat=" ") | slice(start=1) | join(sep=" ") %}
+{%- if title not in ["Dependencies and packages", "Documentation", "Under the hood"] %}
+{%- if not notes %}
+      <description>
+{%- set_global notes = "yes" %}
+{%- endif %}
+        <p>{{ title | escape_xml }}</p>
+        <ul>
+{%- for commit in commits %}
+          <li>{{ commit.message | split(pat="\n") | first | split(pat=" ") | slice(start=1) | join(sep=" ") | split(pat=" (#") | first | replace(from="`", to="") | trim | escape_xml }}</li>
+{%- endfor %}
+        </ul>
+{%- endif %}
+{%- endfor %}
+{%- if notes %}
+      </description>
+{%- endif %}
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/{{ version }}</url>
+    </release>
