@@ -56,7 +56,7 @@ rm homebrew-tap homebrew-tap.pub # if it is lost, make another one
 
 ## What is bundled
 
-The Flatpak and the AppImage hold GPL and LGPL libraries (mpv, FFmpeg, GTK, WebKitGTK…). Their licenses are in `share/licenses`. Their source code is that of the versions pinned in `linux/ch.jrmy.poplaxy.yml`, and of the [Arch Linux packages](https://archive.archlinux.org) of the day of the build for the AppImage.
+The Flatpak and the AppImage hold GPL and LGPL libraries (mpv, FFmpeg, GTK, WebKitGTK…). Their licenses are in `share/licenses`. Their source code is that of the versions pinned in `linux/ch.jrmy.poplaxy.yml`, and of the [Arch Linux packages](https://archive.archlinux.org) of the day of the build for the AppImage, except Mesa, which comes from [archlinux-pkgs-debloated](https://github.com/pkgforge-dev/archlinux-pkgs-debloated).
 
 ## Flathub
 

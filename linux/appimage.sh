@@ -11,6 +11,12 @@ TOOL_SHA256=262b260e78d9636ba48a4d932048c669e433d21be23a0b1dbb884ae561380ec6
 pacman -Syu --noconfirm --needed base-devel rust gtk4 webkitgtk-6.0 mpv gst-plugins-good wget strace xorg-server-xvfb xorg-xauth zsync file patchelf
 
 work=$(mktemp -d)
+# The drivers of Arch need LLVM, 37 MB of the AppImage, to draw without a graphics card. These are the same without it.
+# shortcut: neither signed nor pinned, since each build replaces the one before; build our own if that is not enough.
+wget -qO "$work/mesa.pkg.tar.zst" https://github.com/pkgforge-dev/archlinux-pkgs-debloated/releases/download/continuous/mesa-mini-x86_64.pkg.tar.zst
+sha256sum "$work/mesa.pkg.tar.zst" # to know later what a release was made with
+pacman -U --noconfirm "$work/mesa.pkg.tar.zst"
+
 wget -qO "$work/quick-sharun" "$TOOL"
 echo "$TOOL_SHA256  $work/quick-sharun" | sha256sum -c -
 chmod +x "$work/quick-sharun"
@@ -21,8 +27,6 @@ cargo test --locked --release --manifest-path linux/Cargo.toml
 cargo build --locked --release --manifest-path linux/Cargo.toml
 
 export APPDIR="$work/AppDir" OUTPATH="$PWD/release" OUTNAME=Poplaxy-x86_64.AppImage
-# The drivers of Arch as they are: larger, but no packages rebuilt by someone else.
-export I_WANT_FAT_APPIMAGE=1
 VERSION=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' package.json)
 export VERSION
 export DESKTOP="$PWD/linux/ch.jrmy.poplaxy.desktop" ICON="$PWD/linux/icon.png"
