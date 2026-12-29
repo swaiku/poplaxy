@@ -4,6 +4,18 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 
 ## v0.6.0 (2026-12-29)
 
+Series and anime are easier to follow, and every screen now has the same look.
+
+**Series.** The episodes open where you left off, with their date, their length and the time left. Seasons say how far you are, and the long ones are cut into parts. With a TMDB key, the names and summaries of the episodes are in your language when a translation exists.
+
+**Home.** A card that opens shows the rating, the year, the length and the genres, and how much is left of what you started.
+
+**Anime.** The watch order and the characters are back. To find them, Poplaxy may send the name of the title to AniList.
+
+**Playback.** On Android, resuming and jumping are faster in the videos that have no index, or whose index was hard to find.
+
+**Interface.** Buttons, texts and dialogs are the same everywhere, and genres are translated. When no addon gives videos for a title, the main button offers to add one.
+
 ### ✨ Features
 
 - Say more on the open cards, and open the episodes where you left off (#40) ([8a01541](https://github.com/swaiku/poplaxy/commit/8a01541a87251ff156a80cc36f341c5fde866569))
