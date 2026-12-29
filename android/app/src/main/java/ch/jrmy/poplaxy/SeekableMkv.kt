@@ -15,6 +15,7 @@ import androidx.media3.extractor.SeekMap
 import androidx.media3.extractor.SeekPoint
 import androidx.media3.extractor.mkv.MatroskaExtractor
 import androidx.media3.extractor.text.SubtitleParser
+import java.util.concurrent.ConcurrentSkipListMap
 
 /**
  * Media3 plays an MKV without an index from its beginning only: any seek goes back to 0, and so does resuming. Its parts
@@ -24,7 +25,7 @@ import androidx.media3.extractor.text.SubtitleParser
 class SeekableMkv(private val mkv: Extractor) : Extractor by mkv {
     private var length = C.LENGTH_UNSET.toLong()
     private var scale = 0L // ns per unit of time of the file
-    private var indexless = false
+    private var known: Clusters? = null // only without an index
     private var search: ClusterSearch? = null
 
     // Kotlin does not hand over the methods that Java gives a body to.
@@ -35,8 +36,9 @@ class SeekableMkv(private val mkv: Extractor) : Extractor by mkv {
     override fun init(output: ExtractorOutput) = mkv.init(
         object : ForwardingExtractorOutput(output) {
             override fun seekMap(seekMap: SeekMap) {
-                indexless = !seekMap.isSeekable && seekMap.durationUs > 0 && length > 0
-                super.seekMap(if (indexless) Guess(seekMap.durationUs, length) else seekMap)
+                val searched = !seekMap.isSeekable && seekMap.durationUs > 0 && length > 0
+                known = if (searched) Clusters(seekMap.durationUs, length) else null
+                super.seekMap(known?.let { Guess(seekMap.durationUs, it) } ?: seekMap)
             }
         }
     )
@@ -54,19 +56,16 @@ class SeekableMkv(private val mkv: Extractor) : Extractor by mkv {
 
     override fun seek(position: Long, timeUs: Long) {
         mkv.seek(position, timeUs)
-        search = if (indexless && timeUs > 0) ClusterSearch(timeUs, position, length) else null
+        search = known?.takeIf { timeUs > 0 }?.let { ClusterSearch(timeUs, position, it) }
     }
 
-    /** Where to start looking, as if each second took the same room. */
-    private class Guess(private val duration: Long, private val length: Long) : SeekMap {
+    /** Where to start looking. */
+    private class Guess(private val duration: Long, private val known: Clusters) : SeekMap {
         override fun isSeekable() = true
 
         override fun getDurationUs() = duration
 
-        override fun getSeekPoints(timeUs: Long): SeekMap.SeekPoints {
-            val share = (timeUs.toDouble() / duration).coerceIn(0.0, 1.0)
-            return SeekMap.SeekPoints(SeekPoint(timeUs, (length * share).toLong().coerceAtMost(length - 1)))
-        }
+        override fun getSeekPoints(timeUs: Long) = SeekMap.SeekPoints(SeekPoint(timeUs, known.guess(timeUs)))
     }
 
     private companion object {
@@ -88,14 +87,39 @@ class SeekableMkv(private val mkv: Extractor) : Extractor by mkv {
     }
 }
 
-/** Finds the last cluster that starts before `target`, in µs, by halving where it may be. */
+/** The clusters met so far, from their time in µs to their position: each search helps the next ones. */
+class Clusters(duration: Long, val length: Long) {
+    private val all = ConcurrentSkipListMap(mapOf(0L to 0L, duration to length)) // asked and filled from two threads
+
+    fun add(time: Long, position: Long) = all.putIfAbsent(time, position)
+
+    fun before(time: Long): Map.Entry<Long, Long> = all.floorEntry(time.coerceAtLeast(0))
+
+    /** The one to start from, when it is known already. */
+    fun found(time: Long) = before(time - ClusterSearch.EARLY).takeIf { time - ClusterSearch.EARLY - it.key <= ClusterSearch.CLOSE }?.value
+
+    fun after(time: Long): Map.Entry<Long, Long> = all.higherEntry(time) ?: all.lastEntry()
+
+    /** Where to read to come across the right cluster, as if each second took the same room between two known ones. */
+    fun guess(time: Long): Long {
+        found(time)?.let { return it }
+        val aim = time - ClusterSearch.AIM
+        val (from, low) = before(aim)
+        val (to, high) = after(aim)
+        val share = if (to > from) ((aim - from).toDouble() / (to - from)).coerceIn(0.0, 1.0) else 0.0
+        return (low + ((high - low) * share).toLong()).coerceIn(0, length - 1)
+    }
+}
+
+/** Finds a cluster that starts shortly before `time`, in µs. Each place read may be a new connection: as few as possible. */
 @OptIn(UnstableApi::class)
-class ClusterSearch(target: Long, private var probe: Long, length: Long) {
+class ClusterSearch(private val time: Long, private var probe: Long, private val known: Clusters) {
     // Its first picture may come a little after the start of a cluster: rather a few seconds decoded for nothing.
-    private val target = target - EARLY
-    private var low = 0L
-    private var high = length
-    var done = false
+    private val target = time - EARLY
+    private var low = known.before(target).value
+    private var high = known.length
+    private var tries = 0
+    var done = known.found(time) != null
         private set
 
     /** Where to read next: from there on for good once `done`. */
@@ -104,42 +128,46 @@ class ClusterSearch(target: Long, private var probe: Long, length: Long) {
             probe = probe.coerceIn(low, high - 1)
             if (input.position != probe) return probe
             val cluster = next(input, high)
-            val time = cluster?.let { it.time * scale / 1000 }
-            if (cluster == null || time!! > target) {
+            val at = cluster?.let { it.time * scale / 1000 }
+            if (at != null) known.add(at, cluster.position)
+            if (at == null || at > target) {
                 high = probe
             } else {
                 low = cluster.position
-                if (target - time <= CLOSE) done = true
+                if (target - at <= CLOSE) done = true
             }
             if (high - low <= NEAR) done = true
-            probe = low + (high - low) / 2
+            // Halving always ends, when the bitrate changes too much to guess.
+            probe = if (++tries % 3 == 0) low + (high - low) / 2 else known.guess(time)
         }
         return low
     }
 
     private class Cluster(val position: Long, val time: Long)
 
-    /** Reads on without keeping anything: a cluster can take 50 MB in 4K. */
+    /** Reads on until the next one, and stops there. Nothing is kept: a cluster can take 50 MB in 4K. */
     private fun next(input: ExtractorInput, end: Long): Cluster? {
-        val seen = ByteArray(CHUNK + START)
-        var kept = 0 // from the chunk before, when a cluster may start at its end
-        while (true) {
-            val from = input.position - kept
-            val read = input.read(seen, kept, CHUNK)
-            if (read == C.RESULT_END_OF_INPUT) return null
-            val size = kept + read
+        val seen = ByteArray(CHUNK)
+        while (input.position < end) {
+            input.resetPeekPosition()
+            var size = 0
+            while (size < CHUNK) size += input.peek(seen, size, CHUNK - size).takeIf { it > 0 } ?: break
             for (i in 0..size - START) {
-                if (from + i >= end) return null
-                time(seen, i)?.let { return Cluster(from + i, it) }
+                if (input.position + i >= end) return null
+                val time = time(seen, i) ?: continue
+                input.skipFully(i)
+                return Cluster(input.position, time)
             }
-            kept = minOf(size, START - 1)
-            seen.copyInto(seen, 0, size - kept, size)
+            if (size < CHUNK) return null
+            input.skipFully(CHUNK - START + 1) // one may start at the end of this chunk
         }
+        return null
     }
 
     companion object {
-        private const val EARLY = 3_000_000L // µs
-        private const val CLOSE = 5_000_000L // µs, about the length of a cluster
+        const val EARLY = 3_000_000L // µs
+        const val CLOSE = 7_000_000L // µs, more than most clusters last
+        const val AIM = EARLY + CLOSE - 1_000_000L // µs before the time asked for: the next cluster is then close enough
         private const val NEAR = 256 * 1024L // bytes
         private const val CHUNK = 64 * 1024 // bytes
         const val START = 4 + 8 + 6 + 10 // bytes: mark and size of a cluster, its checksum if any, then its time
