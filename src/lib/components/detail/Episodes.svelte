@@ -17,7 +17,7 @@
     episodes: Episode[]
     /** Picture of the series, for the episodes without one. */
     background?: string
-    /** Looks elsewhere for the pictures and lengths of a season, by episode id. */
+    /** Looks elsewhere for the pictures, lengths and texts of a season, by episode id. */
     details: (season: number) => Promise<Record<string, EpisodeInfo>>
     /** Usual length of an episode. */
     runtime?: string
@@ -38,9 +38,10 @@
   const started = $derived(resume?.pos && resume.dur > resume.pos ? resume : undefined)
   const seen = $derived(seenAmong(episodes, app.seen, current))
   const length = (v: Episode) => found[v.id]?.runtime ?? (runtime && `~${runtime}`)
+  const nameOf = (v: Episode) => found[v.id]?.name ?? v.name ?? v.title ?? ''
   const label = (v: Episode) =>
     [
-      t('Episode {episode}, {name}', { episode: episodeNumber(v), name: v.name ?? v.title ?? '' }),
+      t('Episode {episode}, {name}', { episode: episodeNumber(v), name: nameOf(v) }),
       seen.has(v.id) && t('Watched'),
       started?.video.id === v.id ? timeLeft(started) : length(v),
       isUpcoming(v) && t('Out on {date}', { date: shortDate(v.released) }),
@@ -141,8 +142,8 @@
   <span class="block truncate text-xs text-faint"
     >{[t('Episode {episode}', { episode: episodeNumber(v) }), !isUpcoming(v) && shortDate(v.released)].filter(Boolean).join(' · ')}</span
   >
-  <span class="block truncate font-semibold {seen.has(v.id) ? 'text-faint' : ''}">{v.name ?? v.title ?? ''}</span>
-  <span class="mt-0.5 line-clamp-2 text-xs text-faint">{v.overview ?? v.description ?? ''}</span>
+  <span class="block truncate font-semibold {seen.has(v.id) ? 'text-faint' : ''}">{nameOf(v)}</span>
+  <span class="mt-0.5 line-clamp-2 text-xs text-faint">{found[v.id]?.overview ?? v.overview ?? v.description ?? ''}</span>
 {/snippet}
 
 <section class="shrink-0" data-block-exit="left right">

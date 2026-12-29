@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
   import { dayFromNow, episodeTag } from '$lib/i18n/format'
-  import type { AnimeEntry, AnimeInfo, Meta, PageProps, Person, StreamResult, TitleInfo, Video } from '$lib/types'
+  import type { AnimeEntry, AnimeInfo, EpisodeInfo, Meta, PageProps, Person, StreamResult, TitleInfo, Video } from '$lib/types'
   import { tick, untrack } from 'svelte'
   import { ChevronDown } from '@lucide/svelte'
   import { fetchCharacters } from '$lib/state/anilist'
@@ -56,6 +56,7 @@
 
   // The page is complete with the addons alone: these two only add to it, when there is a key.
   let extras = $state.raw<TitleInfo>({})
+  let infos = $state.raw<Record<string, EpisodeInfo>>({}) // of the episodes shown so far
   let answered = $state(false) // by MDBList, which may have titles to recommend
   fetchExtras(preview).then((found) => ((extras = found), (answered = true)))
   let credits = $state.raw<TitleInfo>({})
@@ -95,6 +96,7 @@
     runtime: meta.runtime ?? extras.runtime ?? credits.runtime,
     country: meta.country ?? extras.country ?? credits.country,
     awards: meta.awards ?? extras.awards,
+    videos: meta.videos?.map((v) => ({ ...v, name: infos[v.id]?.name ?? v.name })), // the player names the next ones
   })
   const cast = $derived(credits.cast?.length ? credits.cast : faces(meta))
   // Both know the same series, MDBList also knows the universes.
@@ -145,14 +147,15 @@
   })
   const chosen = $derived(found && pick(found.streams, resume?.source))
 
+  const named = (video: Video) => ({ ...video, name: infos[video.id]?.name ?? video.name })
   async function start(video: Video, from?: number) {
     if (busy) return
     busy = true
     const { streams: list, links, skipped, asked } = await streams(video)
     busy = false
     const stream = pick(list, resume?.source)
-    if (stream) return play($state.snapshot(full), $state.snapshot(video), stream, from)
-    if (links.length) return push('sources', { meta, video, request: streams(video) })
+    if (stream) return play($state.snapshot(full), $state.snapshot(named(video)), stream, from)
+    if (links.length) return push('sources', { meta: full, video: named(video), request: streams(video) })
     pending.delete(video.id)
     if (skipped)
       toast(t('{count} source found, but without a direct link|{count} sources found, but none with a direct link', { count: skipped }))
@@ -192,7 +195,7 @@
         onaddon={helpless ? addAddon : undefined}
         bind:playButton
         onplay={(from) => target && start(target, from)}
-        onsources={() => target && push('sources', { meta, video: target, request: streams(target) })}
+        onsources={() => target && push('sources', { meta: full, video: named(target), request: streams(target) })}
         ontrailer={trailers.length || youtube ? showTrailer : undefined}
       />
       <SourceStatus {found} {chosen} missing={!target && !loading} />
@@ -201,7 +204,7 @@
     {#if isSeries && episodes.length}<Episodes
         {resume}
         {episodes}
-        details={(n) => fetchEpisodes(meta, n)}
+        details={(n) => fetchEpisodes(meta, n).then((more) => ((infos = { ...infos, ...more }), more))}
         runtime={full.runtime}
         background={meta.background?.replace('metahub.space/background/medium/', 'metahub.space/background/small/')}
         {target}

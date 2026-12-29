@@ -243,22 +243,29 @@ async function find(media: 'movie' | 'tv', imdb: string, key: string) {
 }
 
 export interface Still {
+  name?: string
+  overview?: string
   air_date?: string | null
   still_path?: string | null
   /** In minutes. */
   runtime?: number | null
 }
+const UNNAMED = /^[eé]pisode \d+$/i // what TMDB answers when nobody translated the name
 const SAME_DAY = 2 * 86_400_000 // ms: the date depends on the time zone
-/** Pictures and lengths by episode id. TMDB often cuts the seasons elsewhere: the episodes are matched by their place in the whole series, and only when the dates agree. */
+/** Pictures, lengths and texts by episode id. TMDB often cuts the seasons elsewhere: the episodes are matched by their place in the whole series, and only when the dates agree. */
 export function matchStills(episodes: Episode[], stills: Still[]): Record<string, EpisodeInfo> {
   return Object.fromEntries(
     episodes.flatMap(({ id, released }, i) => {
-      const { air_date: date, still_path: path, runtime } = stills[i] ?? {}
+      const { air_date: date, still_path: path, runtime, name = '', overview } = stills[i] ?? {}
       const near = Math.abs(Date.parse(date ?? '') - Date.parse(released ?? '')) <= SAME_DAY // false when one is unknown
-      if (!near || (!path && !runtime)) return []
-      return [
-        [id, { picture: path ? `https://image.tmdb.org/t/p/w500${path}` : undefined, runtime: runtime ? `${runtime} min` : undefined }],
-      ]
+      if (!near) return []
+      const info: EpisodeInfo = {
+        picture: path ? `https://image.tmdb.org/t/p/w500${path}` : undefined,
+        runtime: runtime ? `${runtime} min` : undefined,
+        name: UNNAMED.test(name) ? undefined : name || undefined,
+        overview: overview || undefined,
+      }
+      return Object.values(info).some(Boolean) ? [[id, info]] : []
     }),
   )
 }
@@ -298,10 +305,12 @@ export async function fetchStills(imdb: string, episodes: Episode[], season: num
         const path = `tv/${series.id}/season/${number}`
         const found = await seasons(path, async () =>
           // Without their crew and guests, which are most of the answer.
-          (await getJson<{ episodes: Still[] }>(address(path, key))).episodes.map(({ air_date, still_path, runtime }) => ({
+          (await getJson<{ episodes: Still[] }>(address(path, key))).episodes.map(({ air_date, still_path, runtime, name, overview }) => ({
             air_date,
             still_path,
             runtime,
+            name,
+            overview,
           })),
         )
         found.slice(0, count).forEach((still, i) => (all[first + i] = still))
