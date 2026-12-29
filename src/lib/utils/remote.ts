@@ -183,8 +183,12 @@ export function mouseTracker() {
 }
 
 const BOUNCE = 220 // ms
+const FAST = 300 // ms between two presses: the browser starts its scrolling over at each one, and would never catch up
+let pressed = -FAST // time of the last arrow
 
 function move(e: KeyboardEvent) {
+  const fast = e.repeat || e.timeStamp - pressed < FAST
+  pressed = e.timeStamp
   const root = scope()
   const from = focused()
   if (!from || !root?.contains(from)) {
@@ -193,7 +197,7 @@ function move(e: KeyboardEvent) {
     if (!root?.contains(document.activeElement)) focus(find(root, '.chrome'))
     return
   }
-  const quick = e.repeat && (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+  const quick = fast && (e.key === 'ArrowUp' || e.key === 'ArrowDown')
   const beside = neighbour(from, e.key)
   if (beside) return focus(beside, quick)
   // The content of the page first: the row above, off screen, is further away than the tab bar.
@@ -222,7 +226,7 @@ function move(e: KeyboardEvent) {
     return rows?.scrollTo({ top: 0, behavior: 'smooth' })
   }
   // Row linked to the featured titles: entered through the movie shown above it.
-  const enters = !quick && next?.matches('.card') && !from.matches('.card')
+  const enters = !e.repeat && next?.matches('.card') && !from.matches('.card')
   const shown = enters && find(next?.parentElement, '.card.open')
   if (shown) return focus(shown)
   if (next) {
