@@ -1,6 +1,6 @@
 <script lang="ts">
   // What can be done with a title: play it, pick a source, keep it in a list…
-  import { Bookmark, Check, Clapperboard, Eye, Heart, List, Play, RotateCcw } from '@lucide/svelte'
+  import { Bookmark, Check, Clapperboard, Eye, Heart, List, Play, Puzzle, RotateCcw } from '@lucide/svelte'
   import { t } from '$lib/i18n'
   import { episodeTag } from '$lib/i18n/format'
   import { app } from '$lib/state/app.svelte'
@@ -22,8 +22,10 @@
     onplay: (from?: number) => void
     onsources: () => void
     ontrailer?: () => void
+    /** Instead of playing, when no addon gives videos. */
+    onaddon?: () => void
   }
-  let { meta, full, target, started, loading, busy, playButton = $bindable(), onplay, onsources, ontrailer }: Props = $props()
+  let { meta, full, target, started, loading, busy, playButton = $bindable(), onplay, onsources, ontrailer, onaddon }: Props = $props()
 
   const LISTS = [
     { list: 'watchlist', label: t('My list'), icon: Bookmark },
@@ -34,56 +36,47 @@
   const seenLabel = $derived(seen ? t('Watched') : isSeries ? t('Mark every episode as watched') : t('Mark as watched'))
 </script>
 
+{#snippet named(id: string, Icon: typeof Play, label: string, onclick: () => void, pressed?: boolean, look = '')}
+  <button
+    id="{id}-{meta.id}"
+    class="btn btn-lg btn-square relative"
+    aria-label={label}
+    aria-pressed={pressed}
+    title={layout.docked ? label : undefined}
+    {onclick}><Icon class="size-5 {look}" /><span class="name" aria-hidden="true">{label}</span></button
+  >
+{/snippet}
+
 <!-- On a phone: what starts something on the first line, the rest below. -->
 <div class="flex flex-wrap gap-3">
   <button
     bind:this={playButton}
     id="play-{meta.id}"
     data-first
-    class="btn btn-lg docked:narrow:-order-1 docked:narrow:flex-[1_1_45%] {layout.docked ? 'btn-primary' : ''}"
+    class="btn btn-lg docked:narrow:-order-1 {onaddon ? 'docked:narrow:w-full' : 'docked:narrow:flex-[1_1_45%]'} {layout.docked
+      ? 'btn-primary'
+      : ''}"
     aria-busy={busy}
-    onclick={() => onplay()}
+    onclick={() => (onaddon ? onaddon() : onplay())}
   >
-    {#if busy || loading}<span class="loading loading-spinner"></span>{:else}<Play class="size-5 fill-current" />{/if}
-    {started ? t('Resume') : t('Play')}{isSeries && target ? ` ${episodeTag(target)}` : ''}
+    {#if onaddon}<Puzzle class="size-5" />{t('Add an addon')}
+    {:else}
+      {#if busy || loading}<span class="loading loading-spinner"></span>{:else}<Play class="size-5 fill-current" />{/if}
+      {started ? t('Resume') : t('Play')}{isSeries && target ? ` ${episodeTag(target)}` : ''}
+    {/if}
   </button>
-  {#if started}<button
-      id="restart-{meta.id}"
-      class="btn btn-lg btn-circle"
-      aria-label={t('Start over')}
-      title={t('Start over')}
-      onclick={() => onplay(0)}><RotateCcw class="size-5" /></button
-    >{/if}
-  {#if target}
+  {#if started}{@render named('restart', RotateCcw, t('Start over'), () => onplay(0))}{/if}
+  {#if target && !onaddon}
     <button id="sources-{meta.id}" class="btn btn-lg docked:narrow:-order-1 docked:narrow:flex-[1_1_45%]" onclick={onsources}
       ><List class="size-5" />{t('Sources')}</button
     >
   {/if}
-  {#each LISTS as { list, label, icon: Icon } (list)}
+  {#each LISTS as { list, label, icon } (list)}
     {const on = $derived(app[list].some((m) => m.id === meta.id))}
-    <button
-      id="{list}-{meta.id}"
-      class="btn btn-lg btn-circle"
-      aria-label={label}
-      aria-pressed={on}
-      title={label}
-      onclick={() => toggle(list, $state.snapshot(full))}><Icon class="size-5 {on ? 'fill-current' : ''}" /></button
-    >
+    {@render named(list, icon, label, () => toggle(list, $state.snapshot(full)), on, on ? 'fill-current' : '')}
   {/each}
-  {#if !loading && watchable(meta).length}<button
-      id="seen-{meta.id}"
-      class="btn btn-lg btn-circle"
-      aria-label={seenLabel}
-      aria-pressed={seen}
-      title={seenLabel}
-      onclick={() => toggleSeen(meta)}
-      >{#if seen}<Check class="size-5" strokeWidth={3} />{:else}<Eye class="size-5" />{/if}</button
-    >{/if}
-  {#if ontrailer}<button
-      id="trailer-{meta.id}"
-      class="btn btn-lg btn-circle"
-      aria-label={t('Trailer')}
-      title={t('Trailer')}
-      onclick={ontrailer}><Clapperboard class="size-5" /></button
-    >{/if}
+  {#if !loading && watchable(meta).length}
+    {@render named('seen', seen ? Check : Eye, seenLabel, () => toggleSeen(meta), seen, seen ? 'stroke-3' : '')}
+  {/if}
+  {#if ontrailer}{@render named('trailer', Clapperboard, t('Trailer'), ontrailer)}{/if}
 </div>

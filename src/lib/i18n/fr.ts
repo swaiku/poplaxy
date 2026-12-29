@@ -522,9 +522,6 @@ export const fr: Record<string, string> = {
   Reality: 'Téléréalité',
   'Sci-Fi & Fantasy': 'Science-fiction et fantastique',
   'War & Politics': 'Guerre et politique',
-  'No direct link ({count} source(s) left out)': 'Aucun lien direct ({count} source(s) ignorée(s))',
-  '{count} source(s) found, but none with a direct link': '{count} source(s) trouvée(s), mais aucune en lien direct',
-  '{count} playable source(s)': '{count} source(s) lisible(s)',
   // As Cinemeta writes them
   Biography: 'Biographie',
   'Game-Show': 'Jeu télévisé',
