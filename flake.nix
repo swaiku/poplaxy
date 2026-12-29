@@ -116,7 +116,7 @@
           dontFixup = true;
           outputHashMode = "recursive";
           outputHashAlgo = "sha256";
-          outputHash = "sha256-wPtiVesnz+vJYeuYgvFthWtkkJHo1S7DjTXme2iH+w8=";
+          outputHash = "sha256-u+8GQbLkhHTHHhHI3+yZSXdq0/sGCu2DqD1Czb+u24I=";
         };
 
         # The interface, dist/, shipped in every app.
