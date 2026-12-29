@@ -1,7 +1,10 @@
 //! Linux shell: the web interface in WebKitGTK, laid over the video mpv draws in the same window.
 
+#![deny(unsafe_code)]
+
 mod discord;
 mod mpris;
+#[allow(unsafe_code)] // the C API of mpv, and nothing else
 mod mpv;
 mod player;
 mod update;
@@ -37,7 +40,7 @@ thread_local! {
 }
 
 // mpv notifies from its own threads: the work always goes back through GTK's loop.
-unsafe extern "C" fn on_events(_: *mut c_void) {
+extern "C" fn on_events(_: *mut c_void) {
     glib::idle_add_once(|| {
         APP.with_borrow(|app| {
             let Some(app) = app else { return };
@@ -57,7 +60,7 @@ unsafe extern "C" fn on_events(_: *mut c_void) {
     });
 }
 
-unsafe extern "C" fn on_frame(_: *mut c_void) {
+extern "C" fn on_frame(_: *mut c_void) {
     glib::idle_add_full(glib::Priority::HIGH, || {
         APP.with_borrow(|app| {
             if let Some(app) = app
@@ -115,16 +118,9 @@ fn build(app: &gtk::Application, tv: bool) {
             eprintln!("OpenGL unavailable: {error}");
             return;
         }
-        let display = area.display();
-        // Gives mpv access to hardware decoding on Wayland.
-        let wayland = if display.type_().name() == "GdkWaylandDisplay" {
-            unsafe { gdk4_wayland_sys::gdk_wayland_display_get_wl_display(display.as_ptr() as *mut _) }
-        } else {
-            std::ptr::null_mut()
-        };
         APP.with_borrow_mut(|app| {
             let app = app.as_mut().unwrap();
-            app.mpv.attach_gl(wayland, on_frame);
+            app.mpv.attach_gl(&area.display(), on_frame);
         });
     });
     area.connect_unrealize(|area| {
@@ -140,7 +136,7 @@ fn build(app: &gtk::Application, tv: bool) {
         let (w, h) = (area.width() * scale, area.height() * scale);
         APP.with_borrow_mut(|app| {
             let Some(app) = app else { return };
-            app.mpv.draw(mpv::current_framebuffer(), w, h);
+            app.mpv.draw(w, h);
         });
         glib::Propagation::Stop
     });
@@ -179,8 +175,6 @@ fn build(app: &gtk::Application, tv: bool) {
     window.set_child(Some(&overlay));
     window.set_size_request(SMALLEST.0, SMALLEST.1);
 
-    // mpv refuses to start if numbers are written with a comma.
-    unsafe { libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr()) };
     APP.set(Some(App {
         mpv: Mpv::new(on_events),
         controls,
