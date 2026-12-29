@@ -31,7 +31,7 @@ linux/                            Rust shell: window (main.rs), page (web.rs), p
 android/                          Kotlin shell: MainActivity, NativePlayer, PhoneServer, Updater
 public/libre/                     small addon with free movies, to try playback
 about.plugin.ts                   version and components of the About screen, read at build time
-scripts/                          release and commit checks
+scripts/                          writes a release: version and notes
 ```
 
 ## How it works
