@@ -58,7 +58,6 @@ jobs:
       attestations: write
       contents: write
       id-token: write
-      pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.version.outputs.tag }}
@@ -79,11 +78,6 @@ jobs:
         run: |
           awk '/^## /{n++} n==1' CHANGELOG.md | tail -n +2 > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" packages/* --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
-      # develop gets the version, the changelog and the tag back, or the next changelog would start over.
-      - name: Bring main back into develop
-        run: |
-          gh pr create --base develop --head main --title "🔀 Bring $TAG back into develop" --body "Merge it with a merge commit, not a squash."
-          gh pr merge main --auto --merge || echo "::warning::Merge this pull request by hand."
 
   # Where `flatpak update` looks. After the release, so that nobody gets a version that was not published.
   flatpak-repository:

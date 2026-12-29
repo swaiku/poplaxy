@@ -2,7 +2,6 @@ version: 2
 updates:
   - package-ecosystem: bun
     directory: /
-    target-branch: develop
     schedule:
       interval: weekly
     # Leaves time for a bad or hijacked version to be found out.
@@ -15,7 +14,6 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: cargo
     directory: /linux
-    target-branch: develop
     schedule:
       interval: weekly
     # Leaves time for a bad or hijacked version to be found out.
@@ -28,7 +26,6 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: gradle
     directory: /android
-    target-branch: develop
     schedule:
       interval: weekly
     # Leaves time for a bad or hijacked version to be found out.
@@ -41,7 +38,6 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
-    target-branch: develop
     schedule:
       interval: weekly
     # Leaves time for a bad or hijacked version to be found out.

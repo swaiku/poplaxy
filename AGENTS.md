@@ -57,4 +57,4 @@ Do not say that something works because it should. Prove it the way the table of
 
 ## Git
 
-Branch from `develop` as `feat/…` or `fix/…`. Messages start with a gitmoji and say what changes for the user, in English: `✨ Reorder the profiles`. The changelog is made from them ([CONTRIBUTING.md](CONTRIBUTING.md#commit-messages)). Never push with `--mirror` or `--all`.
+Branch from `main` as `feat/…` or `fix/…`. Messages start with a gitmoji and say what changes for the user, in English: `✨ Reorder the profiles`. The changelog is made from them ([CONTRIBUTING.md](CONTRIBUTING.md#commit-messages)). Never push with `--mirror` or `--all`.

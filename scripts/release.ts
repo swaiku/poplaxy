@@ -18,7 +18,8 @@ const version = current
   .join('.')
 await Bun.write('package.json', manifest.replace(`"version": "${current}"`, `"version": "${version}"`))
 
-await $`bunx ${CLIFF} --config .github/cliff.toml --tag v${version} --output CHANGELOG.md`.quiet()
+// Only adds the new section: the others may have been edited by hand.
+await $`bunx ${CLIFF} --config .github/cliff.toml --tag v${version} --unreleased --prepend CHANGELOG.md`.quiet()
 
 // Software centers show the releases of this file.
 const metainfo = await Bun.file(METAINFO).text()

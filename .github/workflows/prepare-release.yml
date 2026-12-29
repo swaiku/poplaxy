@@ -1,7 +1,7 @@
 name: Prepare release
 
-# Manual button. Writes the version and the changelog on a release/vX.Y.Z branch taken from develop, and opens its pull
-# request to main. GitHub holds the CI of what a workflow opens until someone approves it, with a button on the page.
+# Manual button. Writes the version and the changelog on a release/vX.Y.Z branch taken from main, and opens its pull
+# request. GitHub holds the CI of what a workflow opens until someone approves it, with a button on the page.
 # Merging it publishes the release (release.yml).
 
 on:
@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: develop
+          ref: main
           fetch-depth: 0 # the changelog reads the history and the tags
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - name: Write the version and the changelog

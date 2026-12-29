@@ -10,6 +10,16 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 
 ## v0.5.0 (2026-12-28)
 
+Poplaxy now runs on Android phones and tablets, and can update itself.
+
+**Phones and tablets.** It is the same app as on the TV, with a menu under your thumb. In the player, tap twice on a side to jump, slide on the left to set the brightness, and pinch to fill the screen. When you leave the app, what you watch goes on in a small window, and the radio keeps playing with the screen off.
+
+**Updates.** On Android and with the Flatpak, a button now installs the new version from the app. Versions 0.4.1 and older do not have it: install this one the usual way, one last time.
+
+**Series.** The page of a series says when its next episode comes out, and a series you are up to date with comes back in "Continue watching" that day. Series you had already finished are only followed once you mark them as watched again. With a TMDB key, missing pictures of episodes are filled in.
+
+**Playback.** On Android, Poplaxy can now play the sound formats your device cannot decode, such as DTS and TrueHD.
+
 ### ✨ Features
 
 - Fill in the missing pictures of the episodes with TMDB (#22) ([897754d](https://github.com/swaiku/poplaxy/commit/897754d48c48f9e42f4e0cc39547a66f018d589e))
@@ -27,20 +37,31 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 ### 📝 Documentation
 
 - Say that Poplaxy runs on every Android device, not only TVs (#26) ([d5a59c4](https://github.com/swaiku/poplaxy/commit/d5a59c4d94ac8f85df6a749fe3da685a2ddc45e8))
-- Introduce the new features of v0.5.0 ([a4cc7bc](https://github.com/swaiku/poplaxy/commit/a4cc7bc50cf27a841a7e23000dc5273e94ca0c4c))
 
 ## v0.4.1 (2026-12-26)
+
+Two fixes for Android TV.
+
+**Fill the screen** now works on Vestel TVs whose video chip cannot crop, and keeps the HDR of most movies. The black bars that are part of the picture are cut too, and the size no longer changes during the movie. "Original" still shows everything.
+
+**Backups** restored from a phone show up right away, without closing the app.
 
 ### 🐛 Fixes
 
 - Fill the screen on Vestel TVs, and keep HDR while doing it (#16) ([d923af9](https://github.com/swaiku/poplaxy/commit/d923af9743abb64279736aea967b2d81bf630c1e))
 - Show the restored data right away on Android TV (#17) ([d22369c](https://github.com/swaiku/poplaxy/commit/d22369c1b62675c18dd8b1943b32117de3657f0d))
 
-### 📝 Documentation
-
-- Introduce the fixes of v0.4.1 ([0f077ef](https://github.com/swaiku/poplaxy/commit/0f077ef9e5a7fbe6106b98a0eb3825643013a1bc))
-
 ## v0.4.0 (2026-12-26)
+
+Poplaxy now has a radio, and fits better into the Linux desktop.
+
+**Radio.** Listen to stations from all over the world, found by name, country, language or genre, and keep your favorites. The sound goes on while you browse, with a sleep timer and a screen saver. It is off by default: turn it on in Settings, Interface, Menu.
+
+**Linux.** Control playback with the media keys, from the panel of your desktop or its lock screen. If you want, Discord can show what you are watching or listening to: this is off by default.
+
+**Playback.** The button to skip the intro always shows when the file marks it. For the other files, Poplaxy asks TheIntroDB, which receives the title you are watching: this is now on unless you had already changed your settings, and can be turned off in Settings, Player. On Android TV, movies have black around them, and TVs that could not crop the picture can now fill the screen.
+
+**Updates.** Poplaxy now tells you when a new version is out, and what it brings. If you installed the Flatpak of version 0.3.0, replace it by hand with this one, just once: the next versions will come with your other updates. On Linux, you can also install Poplaxy with Homebrew.
 
 ### ✨ Features
 
@@ -60,10 +81,6 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 ### 💄 Interface
 
 - Offer to skip the intro by default, and always when the file marks it (#5) ([6f3720f](https://github.com/swaiku/poplaxy/commit/6f3720f3ad062a676a90e8d201876f112b7656fb))
-
-### 📝 Documentation
-
-- Introduce the new features of v0.4.0 ([95b3b6a](https://github.com/swaiku/poplaxy/commit/95b3b6a97d20b6fe4228aa5f2ebb4e4e222e0c68))
 
 ## v0.3.0 (2026-12-25)
 
@@ -112,4 +129,3 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 - Split the player and the page of a title, and name their constants ([43e4d6b](https://github.com/swaiku/poplaxy/commit/43e4d6b52cd0baf8cf4a39b43f62ecb46e496ae7))
 - Check the code, build the packages and publish the releases ([8478249](https://github.com/swaiku/poplaxy/commit/847824930536e2ae471af642aa8a54b729b132a8))
 - Start the checks of a release from its pull request ([b075a6d](https://github.com/swaiku/poplaxy/commit/b075a6db4a6c53e14c56d31be63f01537020ffaf))
-
