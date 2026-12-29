@@ -101,9 +101,7 @@
       {#if phone}{@render arrow('left')}{/if}
       {#each sections as { id, label, icon: Icon, group } (id)}
         {const active = $derived(section === id)}
-        {#if group}<p
-            class="mt-4 mb-1 px-5 text-xs font-semibold tracking-wide text-white/50 uppercase first:mt-0 narrow:hidden phone:hidden"
-          >
+        {#if group}<p class="mt-4 mb-1 px-5 text-xs font-semibold tracking-wide text-faint uppercase first:mt-0 narrow:hidden phone:hidden">
             {group}
           </p>{/if}
         <button
@@ -111,7 +109,7 @@
           data-first={active || undefined}
           class="{phone
             ? 'flex h-14 min-w-18 flex-1 shrink-0 flex-col items-center justify-center gap-1 rounded-box text-[0.68rem] font-semibold whitespace-nowrap'
-            : 'pill'} {active ? 'bg-white/20' : 'text-white/70'}"
+            : 'pill'} {active ? 'bg-white/20' : 'text-soft'}"
           aria-current={active ? 'true' : undefined}
           onfocus={() => usingMouse() || (section = id)}
           onclick={() => (section = id)}><Icon class="size-5" />{label}</button

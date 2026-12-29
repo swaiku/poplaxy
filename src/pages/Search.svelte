@@ -5,7 +5,7 @@
   import { History } from '@lucide/svelte'
   import { app, toast } from '$lib/state/app.svelte'
   import { browse, genres, search, setRecent, sorts, type Sort } from '$lib/state/catalog'
-  import { focus } from '$lib/utils/remote'
+  import { focus, isTyping } from '$lib/utils/remote'
   import Grid from '$lib/components/Grid.svelte'
   import FilterButton from '$lib/components/FilterButton.svelte'
   import StationFilters from '$lib/components/radio/StationFilters.svelte'
@@ -108,18 +108,7 @@
 
   // Physical keyboard: typing from the results goes back to the field.
   function typeAhead(e: KeyboardEvent) {
-    if (
-      e.key.length === 1 &&
-      e.key !== ' ' &&
-      !e.ctrlKey &&
-      !e.altKey &&
-      !e.metaKey &&
-      document.activeElement !== input &&
-      !picking &&
-      !stations.picking &&
-      !input?.closest('main')?.inert
-    )
-      input?.focus()
+    if (isTyping(e) && document.activeElement !== input && !picking && !stations.picking && !input?.closest('main')?.inert) input?.focus()
   }
 </script>
 
@@ -162,7 +151,7 @@
     {#each TYPES as { label, value } (label)}
       <button
         id="filter-{value ?? 'all'}"
-        class="btn btn-sm {type === value ? 'btn-primary' : ''}"
+        class="btn {type === value ? 'btn-primary' : ''}"
         aria-pressed={type === value}
         onclick={() => (type = value)}>{label}</button
       >
@@ -173,7 +162,7 @@
     {:else if !active}
       <!-- The search of the addons cannot be combined with these. -->
       <span class="mx-2 h-6 w-px bg-white/20 narrow:hidden"></span>
-      {#if genreList.length}{@render filter('genre', chosenGenre ?? t('All genres'), !!chosenGenre)}{/if}
+      {#if genreList.length}{@render filter('genre', t(chosenGenre ?? 'All genres'), !!chosenGenre)}{/if}
       {#if sortList.length > 1}{@render filter('sort', SORTS[chosenSort], chosenSort !== 'popular')}{/if}
     {/if}
   </section>
@@ -189,7 +178,7 @@
         <h2 class="-mb-3 shrink-0 px-(--gutter) text-lg font-bold">{t('Radio stations')}</h2>
         <StationGrid id="radio" list={radios} onopen={remember} />
       {:else if !visible.length && !busy && !everywhere.busy}
-        <p class="enter text-center text-lg text-white/60" role="status">{t('No result for “{query}”.', { query })}</p>
+        <p class="enter text-center text-lg text-faint" role="status">{t('No result for “{query}”.', { query })}</p>
       {/if}
     {:else if app.ready}
       {#key shelf.map((c) => c.url).join()}<Endless catalogs={shelf} />{/key}
@@ -200,7 +189,7 @@
 {#if picking === 'genre'}
   <Picker
     label={t('Genre')}
-    options={[[undefined, t('All genres')], ...genreList.map((g) => [g, g] as const)]}
+    options={[[undefined, t('All genres')], ...genreList.map((g) => [g, t(g)] as const)]}
     value={chosenGenre}
     onpick={(g) => (genre = g)}
     onclose={stopPicking}

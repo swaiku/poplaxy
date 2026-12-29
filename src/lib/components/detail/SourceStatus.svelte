@@ -1,7 +1,7 @@
 <script lang="ts">
   // The source "Play" would start, or why there is none.
   import { t } from '$lib/i18n'
-  import SourceLine from '$lib/components/SourceLine.svelte'
+  import SourceLine from './SourceLine.svelte'
   import type { Stream, StreamResult } from '$lib/types'
 
   interface Props {
@@ -15,7 +15,7 @@
 </script>
 
 <p
-  class="flex h-6 min-w-0 items-center gap-2 text-sm narrow:h-auto narrow:min-h-6 narrow:flex-wrap narrow:gap-y-1.5 text-white/60"
+  class="flex h-6 min-w-0 items-center gap-2 text-sm narrow:h-auto narrow:min-h-6 narrow:flex-wrap narrow:gap-y-1.5 text-faint"
   role="status"
 >
   {#if missing}
@@ -29,7 +29,7 @@
     <span class="truncate">{t('Available on {names}', { names: [...new Set(found.links.map((s) => s.name))].join(', ') })}</span>
   {:else}
     {found.skipped
-      ? t('No direct link ({count} source(s) left out)', { count: found.skipped })
+      ? t('No direct link ({count} source left out)|No direct link ({count} sources left out)', { count: found.skipped })
       : found.asked
         ? t('No source found')
         : t('No video addon for this title')}

@@ -3,18 +3,17 @@
   import { platform } from '$lib/platform'
   import { app, setPref } from '$lib/state/app.svelte'
   import Group from './Group.svelte'
+  import Heading from './Heading.svelte'
   import Languages from './Languages.svelte'
   import Toggle from './Toggle.svelte'
 </script>
 
-<div>
-  <h2 class="text-lg font-bold">{t('Audio languages, by priority')}</h2>
-  <p class="text-sm text-white/60">
-    {t(
-      'The first one available is used, and sources that announce it go first. Without a choice, the default language of the file is used.',
-    )}
-  </p>
-</div>
+<Heading
+  title={t('Audio languages, by priority')}
+  hint={t(
+    'The first one available is used, and sources that announce it go first. Without a choice, the default language of the file is used.',
+  )}
+/>
 <Languages id="audio" value={app.prefs.audio} onchange={(v) => setPref('audio', v)} />
 {#if platform.engineOptions}
   <Group title={t('Output')}>

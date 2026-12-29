@@ -14,11 +14,6 @@
   let { id, name, label, on, open, onclick }: Props = $props()
 </script>
 
-<button
-  {id}
-  class="btn btn-sm {on ? 'btn-primary' : ''}"
-  aria-haspopup="listbox"
-  aria-expanded={open}
-  aria-label="{name}, {label}"
-  {onclick}>{label}<ChevronDown class="size-4 opacity-60" /></button
+<button {id} class="btn {on ? 'btn-primary' : ''}" aria-haspopup="listbox" aria-expanded={open} aria-label="{name}, {label}" {onclick}
+  >{label}<ChevronDown class="size-4 opacity-60" /></button
 >

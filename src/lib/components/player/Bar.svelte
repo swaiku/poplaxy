@@ -35,7 +35,7 @@
     id="toggle"
     bind:this={playButton}
     data-first
-    class="icon surface size-20 narrow:size-14 touch:size-14"
+    class="icon surface size-20 rounded-3xl narrow:size-14 touch:size-14"
     aria-label={!playing ? t('Play') : live ? t('Stop') : t('Pause')}
     title={live ? t('Play or stop (Space)') : t('Play or pause (Space)')}
     onclick={ontoggle}

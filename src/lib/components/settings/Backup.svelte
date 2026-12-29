@@ -7,6 +7,7 @@
   import { toast } from '$lib/state/app.svelte'
   import { callTv } from '$lib/state/tv'
   import { backupFile, collect, readBackup, type Saved } from '$lib/utils/backup'
+  import Heading from './Heading.svelte'
 
   let picker: HTMLInputElement
   let busy = $state(false)
@@ -44,18 +45,16 @@
   }
 </script>
 
-<div>
-  <h2 class="text-lg font-bold">{t('Backup')}</h2>
-  <p class="text-sm text-white/60">
-    {t('Addons, settings, profiles, lists and progress in one file, to keep them safe or move them to another device.')}
-  </p>
-</div>
+<Heading
+  title={t('Backup')}
+  hint={t('Addons, settings, profiles, lists and progress in one file, to keep them safe or move them to another device.')}
+/>
 <div class="flex flex-wrap gap-3">
-  <button id="backup-save" class="btn" disabled={busy} onclick={save}><Download class="size-5" />{t('Save to a file')}</button>
-  <button id="backup-restore" class="btn" disabled={busy} onclick={() => picker.click()}
-    ><Upload class="size-5" />{t('Restore a file')}</button
+  <button id="backup-save" class="btn btn-lg" disabled={busy} onclick={save}><Download class="size-5" />{t('Save to a file')}</button>
+  <button id="backup-restore" class="btn btn-lg" disabled={busy} onclick={() => picker.click()}
+    ><Upload class="size-4" />{t('Restore a file')}</button
   >
   <input bind:this={picker} type="file" accept=".json,application/json" class="hidden" tabindex="-1" onchange={bring} />
 </div>
 {#if done}<p role="status">{done}</p>{/if}
-<p class="text-sm text-white/60">{t('The file holds your keys and the private addresses of your addons: do not share it.')}</p>
+<p class="text-sm text-faint">{t('The file holds your keys and the private addresses of your addons: do not share it.')}</p>

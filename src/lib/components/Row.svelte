@@ -115,7 +115,7 @@
     </h2>
     <Shelf bind:el={shelf}>
       {#if failed}
-        <button id="{uid}-retry" class="btn mt-20" onclick={load}>{t('Loading failed, try again')}</button>
+        <button id="{uid}-retry" class="btn btn-lg mt-20" onclick={load}>{t('Loading failed, try again')}</button>
       {:else if metas}
         {#each metas.slice(0, limit) as meta, i (i)}<Poster
             wide
@@ -128,7 +128,7 @@
             active={spot === undefined ? undefined : i === spot}
             gauge={i === spot ? gauge : undefined}
             onactive={() => spot !== undefined && (spot = i)}
-          />{:else}<p class="text-white/60">{t('Nothing here.')}</p>{/each}
+          />{:else}<p class="text-faint">{t('Nothing here.')}</p>{/each}
         {#if more && limit >= metas.length}<button
             id="{uid}-all"
             class="tile card flex shrink-0 cursor-pointer flex-col items-center justify-center gap-3 rounded-box border border-white/10 bg-base-200 font-semibold"

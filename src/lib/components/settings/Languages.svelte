@@ -40,7 +40,7 @@
   {#snippet actions({ key }, i)}
     <button
       id="{id}-remove-{i}"
-      class="plain grid size-10 place-items-center rounded-xl focus:bg-white/20 phone:size-12"
+      class="plain grid size-10 place-items-center rounded-field focus:bg-white/20 phone:size-12"
       aria-label={t('Remove {name}', { name: langName(key) })}
       onclick={() => remove(key, i)}><X class="size-5" /></button
     >

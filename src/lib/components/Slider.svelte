@@ -25,7 +25,6 @@
     onchange: (value: number) => void
     /** The value is settled: pointer released, or key pressed. */
     onrelease?: () => void
-    oncancel?: () => void
     el?: HTMLElement
     id: string
     class?: string
@@ -43,7 +42,6 @@
     pickup = false,
     onchange,
     onrelease,
-    oncancel,
     tip,
     el = $bindable(),
     id,
@@ -93,7 +91,6 @@
   function key(e: KeyboardEvent) {
     if (e.key === 'Escape' && from !== null) {
       onchange(from)
-      oncancel?.()
       from = null
     } else if (skip) return
     else if (pickup && e.key === 'Enter') {

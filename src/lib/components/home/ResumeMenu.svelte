@@ -1,14 +1,14 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
   import type { ProgressEntry } from '$lib/types'
-  import { tick, untrack } from 'svelte'
+  import { onMount, tick, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { FADE } from '$lib/utils/motion'
   import { Play, RotateCcw, Info, List, CheckCheck, Trash2 } from '@lucide/svelte'
   import { platform } from '$lib/platform'
   import { app } from '$lib/state/app.svelte'
   import { fetchStreams } from '$lib/state/catalog'
-  import { push } from '$lib/state/navigation'
+  import { closeFirst, push } from '$lib/state/navigation'
   import { forget, markWatched, resume } from '$lib/state/playback'
   import { focus, focusFirst } from '$lib/utils/remote'
   interface Props {
@@ -31,16 +31,14 @@
   const above = card.top > innerHeight / 2 // the menu opens on the side that has room
 
   function close() {
-    page.onback = undefined
     onclose()
     // Under a finger, the page stays where it is.
     tick().then(() => (!from.isConnected ? focusFirst() : platform.touch ? from.focus({ preventScroll: true }) : focus(from)))
     return true
   }
-  page.onback = close
-  $effect(() => {
+  onMount(() => {
     box?.querySelector('button')?.focus()
-    return () => (page.onback = undefined)
+    return closeFirst(close)
   })
 
   // Starting may wait for the addons: the menu stays open with a spinner.
@@ -73,7 +71,7 @@
   data-modal
   role="menu"
   aria-label={t('Options for {name}', { name: meta.name })}
-  class="surface scroller fixed z-30 max-h-[calc(100vh-1.5rem-var(--safe-top)-var(--safe-bottom))] w-76 rounded-3xl p-2"
+  class="scroller fixed z-30 max-h-[calc(100vh-1.5rem-var(--safe-top)-var(--safe-bottom))] w-76 rounded-3xl border border-white/15 bg-base-200/20 p-2 shadow-xl backdrop-blur-md tv:bg-base-200/90 tv:backdrop-blur-none"
   bind:offsetHeight={height}
   style="left:clamp(0.75rem, {card.left}px, 100vw - 19.75rem);top:max(0.75rem + var(--safe-top), min({above
     ? card.top - 12 - height

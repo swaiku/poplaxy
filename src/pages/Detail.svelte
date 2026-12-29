@@ -2,7 +2,7 @@
   import { t } from '$lib/i18n'
   import { dayFromNow, episodeTag } from '$lib/i18n/format'
   import type { AnimeEntry, AnimeInfo, Meta, PageProps, Person, StreamResult, TitleInfo, Video } from '$lib/types'
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { ChevronDown } from '@lucide/svelte'
   import { fetchCharacters } from '$lib/state/anilist'
   import { app, toast } from '$lib/state/app.svelte'
@@ -17,13 +17,13 @@
     fetchTrailers,
     rowOf,
   } from '$lib/state/catalog'
-  import { push } from '$lib/state/navigation'
+  import { openTab, push } from '$lib/state/navigation'
   import { openTrailer } from '$lib/platform'
   import { play, refreshTitle } from '$lib/state/playback'
   import { pick } from '$lib/player/streams'
   import { faces, trailer } from '$lib/utils/protocol'
   import { firstVideo, seasonOrder, toVideo, upcoming } from '$lib/utils/progress'
-  import { focus, leaving } from '$lib/utils/remote'
+  import { focus, focusIfLost, leaving } from '$lib/utils/remote'
   import Actions from '$lib/components/detail/Actions.svelte'
   import SourceStatus from '$lib/components/detail/SourceStatus.svelte'
   import About from '$lib/components/detail/About.svelte'
@@ -130,11 +130,17 @@
     return request
   }
   let found = $state.raw<StreamResult>() // sources of what "Play" would start
+  let helpless = $state(false) // no addon gives videos: kept while another episode is looked for
   $effect(() => {
     if (loading || !target) return
     const id = target.id
     found = undefined
-    streams(target).then((r) => target?.id === id && (found = r))
+    streams(target).then((r) => {
+      if (target?.id !== id) return
+      found = r
+      helpless = !r.asked && !r.streams.length && !r.links.length
+      tick().then(focusIfLost) // the "Sources" button may be gone
+    })
   })
   const chosen = $derived(found && pick(found.streams, resume?.source))
 
@@ -147,8 +153,14 @@
     if (stream) return play($state.snapshot(full), $state.snapshot(video), stream, from)
     if (links.length) return push('sources', { meta, video, request: streams(video) })
     pending.delete(video.id)
-    if (skipped) toast(t('{count} source(s) found, but none with a direct link', { count: skipped }))
+    if (skipped)
+      toast(t('{count} source found, but without a direct link|{count} sources found, but none with a direct link', { count: skipped }))
     else toast(asked ? t('No source found for this title') : t('None of your addons has a video for this title.'))
+  }
+
+  function addAddon() {
+    sessionStorage.setItem('settings', 'addons')
+    openTab('settings', {})
   }
 
   // The episode becomes the one "Play" starts, and the selection goes there.
@@ -176,6 +188,7 @@
         {started}
         {loading}
         {busy}
+        onaddon={helpless ? addAddon : undefined}
         bind:playButton
         onplay={(from) => target && start(target, from)}
         onsources={() => target && push('sources', { meta, video: target, request: streams(target) })}
@@ -199,7 +212,7 @@
       <!-- The remote goes straight down into the section (tabindex -1). -->
       <button
         tabindex="-1"
-        class="mt-4 flex cursor-pointer items-center gap-2 self-center rounded-full px-4 py-1.5 text-sm font-semibold text-white/80"
+        class="mt-4 flex cursor-pointer items-center gap-2 self-center rounded-field px-4 py-1.5 text-sm font-semibold text-soft"
         onclick={() => aboutEl?.scrollIntoView({ behavior: 'smooth' })}>{t('About')}<ChevronDown class="size-5" /></button
       >
     {/if}
@@ -218,7 +231,7 @@
   {:else if !loading && similar}
     <!-- A row only loads once, and the genre may change when TMDB answers. -->
     {#key similar.url}<Row
-        catalog={{ ...similar, title: t('More like this · {genre}', { genre: genre ?? '' }) }}
+        catalog={{ ...similar, title: t('More like this · {genre}', { genre: t(genre ?? '') }) }}
         without={meta.id}
         class="h-68 shrink-0"
         hideEmpty

@@ -24,7 +24,7 @@
   style:background="hsl({hueOf(station.name)} 40% 28%)"
 >
   <span class="[container-type:size] grid size-full place-items-center" aria-hidden="true"
-    ><span class="text-[36cqw] font-extrabold text-white/80">{initials(station.name)}</span></span
+    ><span class="text-[36cqw] font-extrabold text-soft">{initials(station.name)}</span></span
   >
   {#if src}
     <!-- On white: most logos are drawn for a white page. -->

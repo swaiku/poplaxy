@@ -20,8 +20,9 @@
   --color-neutral-content: #f5f5f6;
   --color-error: #e5383b;
   --color-error-content: #ffffff;
-  --radius-selector: 2rem;
-  --radius-field: 2rem;
+  --size-field: 0.25rem; /* size of every button and field. Two sizes of buttons: btn-lg for what acts (12 times this, like input-lg and .pill), btn for what is chosen among others (10 times) */
+  --radius-selector: 0.4rem;
+  --radius-field: 0.75rem; /* corners of every button and field, except what moves around the app: menus, seasons and search are round */
   --radius-box: 0.9rem;
   --border: 1px;
   --depth: 0;
@@ -37,6 +38,7 @@
   }
 }
 @custom-variant not-tv (html:not(.tv) &);
+@custom-variant tv (html.tv &);
 /* Page opened on a phone to set up the TV (App.svelte). */
 @custom-variant phone (html.phone &);
 /* Android app on a phone or a tablet. */
@@ -55,7 +57,10 @@
 
 @theme {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-display: 'Anton', sans-serif;
+  --font-display: 'Anton', sans-serif; /* genres */
+  /* The three shades of text: white, then these. */
+  --color-soft: rgb(255 255 255 / 0.75);
+  --color-faint: rgb(255 255 255 / 0.6);
 }
 
 /* On a computer things keep their size up to a 1080p window and the layout adapts; beyond that they grow, or they would be tiny on a large screen. */
@@ -310,8 +315,7 @@ input {
   }
 }
 
-:root:not(.phone, .docked.mouse) .btn:focus:not([tabindex='-1']),
-.tab:focus {
+:root:not(.phone, .docked.mouse) .btn:focus:not([tabindex='-1']) {
   background: #fff;
   color: var(--color-base-100);
   outline: none;
@@ -323,7 +327,7 @@ input {
 }
 /* Posters pass under the menu. */
 .docked .vt-nav .surface {
-  background: rgb(11 16 32 / 0.9);
+  background: rgb(20 26 46 / 0.85);
 }
 .btn:not(.btn-primary, .btn-ghost, :focus),
 :is(.phone, .docked.mouse) .btn:not(.btn-primary, .btn-ghost) {
@@ -363,14 +367,24 @@ input {
       top: 0;
     }
   }
-  /* Round button, icon only. */
+  /* Name of a page. */
+  .page-title {
+    font-size: 2.25rem;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    @variant narrow {
+      font-size: 1.875rem;
+    }
+  }
+  /* Button with only an icon. */
   .icon {
     display: grid;
     flex-shrink: 0;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 50%;
+    border-radius: var(--radius-field);
     color: #fff;
     cursor: pointer;
     outline: none;
@@ -387,6 +401,24 @@ input {
   }
 }
 
+/* Name of a button with only an icon, above it: a remote has no tooltip. A finger would leave it there. */
+.btn > .name {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  z-index: 1;
+  display: none;
+  border-radius: 0.6rem;
+  background: var(--color-base-300);
+  padding: 0.35rem 0.7rem;
+  color: #fff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+html:not(.docked) .btn:focus > .name {
+  display: block;
+}
+
 /* Settings: lines of a block. The whole line lights up when something in it is selected, its buttons (.plain) have no look of their own. */
 .rows > :is(.plain:focus, :has(.plain:focus, .slider:focus)) {
   background: rgb(255 255 255 / 0.13);
@@ -401,9 +433,9 @@ input {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  height: 2.9rem;
+  height: calc(var(--size-field) * 12);
   border-radius: 2rem;
-  padding: 0 1.3rem;
+  padding: 0 1.25rem;
   font-size: 0.95rem;
   font-weight: 600;
   white-space: nowrap;
@@ -417,7 +449,7 @@ input {
   align-items: center;
   gap: 0.5rem;
   height: 2.2rem;
-  border-radius: 2rem;
+  border-radius: var(--radius-field);
   padding: 0 0.9rem;
   font-size: 0.85rem;
   font-weight: 600;

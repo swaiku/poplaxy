@@ -2,7 +2,7 @@
   import { ChevronDown, ExternalLink } from '@lucide/svelte'
   import { onMount } from 'svelte'
   import { t } from '$lib/i18n'
-  import { openLink, platform } from '$lib/platform'
+  import { followLink, platform } from '$lib/platform'
   import { addAddon, removeAddon, updateAddon } from '$lib/state/addons.svelte'
   import { app, toast } from '$lib/state/app.svelte'
   import { closeFirst } from '$lib/state/navigation'
@@ -72,29 +72,27 @@
           role="switch"
           aria-checked={!a.off}
           aria-label={t('Enable {name}', { name })}
-          class="plain flex h-12 items-center rounded-xl px-3 focus:bg-white/20"
+          class="plain flex h-12 items-center rounded-field px-3 focus:bg-white/20"
           onclick={() => updateAddon(a.base, { off: !a.off })}><Knob on={!a.off} /></button
         >
       </div>
       {#if open}
         <div class="flex flex-col gap-3 px-3 pt-2 pb-3">
-          {#if a.manifest?.description}<p class="line-clamp-4 text-sm text-white/60">{a.manifest.description}</p>{/if}
+          {#if a.manifest?.description}<p class="line-clamp-4 text-sm text-faint">{a.manifest.description}</p>{/if}
           {#if a.manifest?.behaviorHints?.configurable}
             {#if platform.phoneSetup}
               <p class="text-sm">{t('To change its settings, use your phone: Settings, Phone.')}</p>
             {:else}
               <a
                 id="addon-configure"
-                class="btn phone:btn-lg"
+                class="btn btn-lg"
                 href="{a.base}/configure"
                 target="_blank"
                 rel="noopener noreferrer"
-                onclick={(e) => {
-                  if (openLink(e.currentTarget.href)) e.preventDefault()
-                }}>{t('Open its settings')}<ExternalLink class="size-4" /></a
+                onclick={followLink}>{t('Open its settings')}<ExternalLink class="size-5" /></a
               >
               <form class="flex flex-col gap-3" onsubmit={(e) => submit(e, a)}>
-                <label class="text-sm text-white/60" for="addon-changed"
+                <label class="text-sm text-faint" for="addon-changed"
                   >{t('Once you are done, copy the installation address the page gives you and paste it here.')}</label
                 >
                 <div class="flex gap-3 phone:flex-col">
@@ -114,7 +112,7 @@
               </form>
             {/if}
           {/if}
-          <button id="addon-remove" class="btn phone:btn-lg" onclick={() => removeAddon(a.base)}>{t('Remove {name}', { name })}</button>
+          <button id="addon-remove" class="btn btn-lg" onclick={() => removeAddon(a.base)}>{t('Remove {name}', { name })}</button>
         </div>
       {/if}
     </li>
@@ -136,7 +134,7 @@
   />
   <button id="addon-add" class="btn btn-lg" disabled={busy || !url.trim()}>{t('Install')}</button>
 </form>
-<p class="text-sm text-white/60" role="status">
+<p class="text-sm text-faint" role="status">
   {message ||
     t(
       'Paste the address of a Stremio addon. It sees the titles you open: only install the ones you trust, for videos you have the right to watch.',

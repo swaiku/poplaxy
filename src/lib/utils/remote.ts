@@ -123,7 +123,8 @@ function neighbour(el: HTMLElement, key: string) {
 // A finger needs none, and the keyboard would open over the search page.
 export function focusFirst(root = scope()) {
   if (platform.touch && usingMouse()) return
-  focus(find(root, '[data-first]') ?? find(root, 'button:not([tabindex="-1"], .chrome), input'), true)
+  // A dialog that fades out is still there, but cannot take the focus.
+  focus(find(root, '[data-first]:not([inert] *)') ?? find(root, 'button:not([tabindex="-1"], .chrome), input'), true)
 }
 
 // The page was opened before its content arrived: the focus joins it once loaded.
@@ -140,6 +141,16 @@ export const inUse = (change: (used: boolean) => void) => (node: HTMLElement) =>
     on(node, 'pointerleave', () => change(false)),
   ]
   return () => stops.forEach((stop) => stop())
+}
+
+/** A letter of a physical keyboard, not a shortcut nor OK. */
+export const isTyping = (e: KeyboardEvent) => e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.altKey && !e.metaKey
+
+/** Calls `load` when the element is less than a screen away. */
+export const whenNear = (load: () => void) => (node: HTMLElement) => {
+  const io = new IntersectionObserver(([e]) => e.isIntersecting && load(), { root: node.closest('.scroller'), rootMargin: '100%' })
+  io.observe(node)
+  return () => io.disconnect()
 }
 
 // On the TV, moving onto a field must not open the on-screen keyboard: only OK does. A read-only field never opens it.
@@ -172,8 +183,12 @@ export function mouseTracker() {
 }
 
 const BOUNCE = 220 // ms
+const FAST = 300 // ms between two presses: the browser starts its scrolling over at each one, and would never catch up
+let pressed = -FAST // time of the last arrow
 
 function move(e: KeyboardEvent) {
+  const fast = e.repeat || e.timeStamp - pressed < FAST
+  pressed = e.timeStamp
   const root = scope()
   const from = focused()
   if (!from || !root?.contains(from)) {
@@ -182,7 +197,7 @@ function move(e: KeyboardEvent) {
     if (!root?.contains(document.activeElement)) focus(find(root, '.chrome'))
     return
   }
-  const quick = e.repeat && (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+  const quick = fast && (e.key === 'ArrowUp' || e.key === 'ArrowDown')
   const beside = neighbour(from, e.key)
   if (beside) return focus(beside, quick)
   // The content of the page first: the row above, off screen, is further away than the tab bar.
@@ -211,7 +226,7 @@ function move(e: KeyboardEvent) {
     return rows?.scrollTo({ top: 0, behavior: 'smooth' })
   }
   // Row linked to the featured titles: entered through the movie shown above it.
-  const enters = !quick && next?.matches('.card') && !from.matches('.card')
+  const enters = !e.repeat && next?.matches('.card') && !from.matches('.card')
   const shown = enters && find(next?.parentElement, '.card.open')
   if (shown) return focus(shown)
   if (next) {

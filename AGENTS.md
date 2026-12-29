@@ -21,7 +21,7 @@ Cargo needs GTK 4, WebKitGTK 6 and libmpv. Without them, `linux/Cargo.toml` only
 | Path | What it holds |
 | --- | --- |
 | `src/pages/` | One component per screen: puts the parts together, holds the state of that screen |
-| `src/lib/components/` | Shared components; those of a single screen in `detail/`, `player/`, `settings/` |
+| `src/lib/components/` | Shared components; those of a single screen in `home/`, `detail/`, `player/`, `radio/`, `settings/` |
 | `src/lib/state/` | State of the app and the services it asks |
 | `src/lib/player/` | Player contract, browser engine, choice of sources and tracks |
 | `src/lib/utils/` | Functions that know nothing of the state |

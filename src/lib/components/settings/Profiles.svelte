@@ -10,6 +10,7 @@
   import { focus, keyboardOnDemand } from '$lib/utils/remote'
   import Avatar, { DRAWINGS } from '../Avatar.svelte'
   import Group from './Group.svelte'
+  import Heading from './Heading.svelte'
   import Toggle from './Toggle.svelte'
 
   /** In the welcome guide: the profile in use is unfolded, and there is no way out before the end. */
@@ -51,14 +52,12 @@
 </script>
 
 {#if !welcome}
-  <div>
-    <h2 class="text-lg font-bold">{t('Profiles')}</h2>
-    <p class="text-sm text-white/60">
-      {t(
-        'When several people share this device. Each one has their own progress, lists, languages, menu and catalogs; the addons, the keys and the player settings are shared.',
-      )}
-    </p>
-  </div>
+  <Heading
+    title={t('Profiles')}
+    hint={t(
+      'When several people share this device. Each one has their own progress, lists, languages, menu and catalogs; the addons, the keys and the player settings are shared.',
+    )}
+  />
 {/if}
 <ul class="rows shrink-0 overflow-hidden rounded-box border border-white/10 bg-base-200">
   {#each app.profiles as profile (profile.id)}
@@ -77,13 +76,13 @@
           <span class="block truncate font-semibold">{profile.name}</span>
           {#if used}<span class="block text-sm font-normal opacity-60">{t('In use')}</span>{/if}
         </span>
-        <span class="flex shrink-0 items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold"
+        <span class="flex shrink-0 items-center gap-2 rounded-field bg-white/10 px-4 py-2 text-sm font-semibold"
           ><Pencil class="size-4" />{open ? t('Done') : t('Edit')}</span
         >
       </button>
       {#if open}
         <div class="flex flex-col gap-4 px-3 pt-4 pb-3">
-          <label class="text-sm text-white/60" for="profile-name">{t('Name')}</label>
+          <label class="text-sm text-faint" for="profile-name">{t('Name')}</label>
           <input
             id="profile-name"
             {@attach keyboardOnDemand}
@@ -97,7 +96,7 @@
               e.currentTarget.value = profile.name
             }}
           />
-          <p class="text-sm text-white/60">{t('Color')}</p>
+          <p class="text-sm text-faint">{t('Color')}</p>
           <div class="-mt-2 flex flex-wrap gap-2" role="group" aria-label={t('Color')}>
             {#each COLORS as color, i (color)}
               <button
@@ -112,7 +111,7 @@
               ></button>
             {/each}
           </div>
-          <p class="text-sm text-white/60">{t('Drawing')}</p>
+          <p class="text-sm text-faint">{t('Drawing')}</p>
           <div class="-mt-2 flex flex-wrap gap-2" role="group" aria-label={t('Drawing')}>
             {#each DRAWINGS as icon, i (icon)}
               <button
@@ -128,15 +127,15 @@
           {#if canRemove(profile.id)}
             <button
               id="profile-remove"
-              class="btn self-start phone:btn-lg"
+              class="btn btn-lg self-start"
               onblur={() => (removing = undefined)}
               onclick={() => remove(profile.id)}
-              ><Trash2 class="size-4" />{removing === profile.id
+              ><Trash2 class="size-5" />{removing === profile.id
                 ? t('Delete everything of this profile?')
                 : t('Delete this profile')}</button
             >
           {:else}
-            <p class="text-sm text-white/60">
+            <p class="text-sm text-faint">
               {profile.id ? t('To delete it, switch to another profile first.') : t('The first profile cannot be deleted.')}
             </p>
           {/if}
@@ -157,12 +156,12 @@
 </Group>
 {#if !phone && !welcome && app.profile !== guest.id}
   <div class="flex flex-col items-start gap-3">
-    <p class="text-sm text-white/60">
+    <p class="text-sm text-faint">
       {t('For someone passing by: what a guest watches, likes or searches is forgotten when they leave or when the app closes.')}
     </p>
     <button
       id="profile-guest"
-      class="btn"
+      class="btn btn-lg"
       onclick={() => {
         switchProfile(guest.id)
         openTab('home', {})

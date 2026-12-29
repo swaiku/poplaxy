@@ -100,8 +100,8 @@
   </div>
   {#if onnext}{@render icon('next', SkipForward, t('Next episode'), onnext)}{/if}
   <p class="mr-auto ml-2 truncate narrow:ml-0 text-sm font-medium tabular-nums">
-    {clock(pos)} <span class="text-white/55 max-[560px]:hidden">/ {clock(player.dur)}</span>{#if player.dur}<span
-        class="ml-3 text-white/55 max-[660px]:hidden">{t('Ends at {time}', { time: endsAt })}</span
+    {clock(pos)} <span class="text-faint max-[560px]:hidden">/ {clock(player.dur)}</span>{#if player.dur}<span
+        class="ml-3 text-faint max-[660px]:hidden">{t('Ends at {time}', { time: endsAt })}</span
       >{/if}
   </p>
   {#if namedParts(parts, partName).length}

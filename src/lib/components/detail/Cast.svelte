@@ -23,7 +23,7 @@
         {:else}<UserRound class="mx-auto mt-14 size-12 opacity-30" />{/if}
         <span class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/95 via-black/75 to-transparent p-2.5 pt-10 text-xs">
           <span class="line-clamp-2 font-semibold">{name}</span>
-          {#if role}<span class="block truncate text-white/70">{role}</span>{/if}
+          {#if role}<span class="block truncate text-soft">{role}</span>{/if}
         </span>
       </button>
     {/each}

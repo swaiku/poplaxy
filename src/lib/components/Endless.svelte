@@ -4,7 +4,7 @@
   import type { CatalogView, Meta } from '$lib/types'
   import { tick, untrack } from 'svelte'
   import { fetchCatalog } from '$lib/state/catalog'
-  import { focusIfLost } from '$lib/utils/remote'
+  import { focusIfLost, whenNear } from '$lib/utils/remote'
   import { mergeResults } from '$lib/utils/search'
   import Grid from './Grid.svelte'
 
@@ -51,9 +51,7 @@
   // Watched again after each page: it may still be close to the screen.
   function more(node: HTMLElement) {
     void metas
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && load(), { root: node.closest('.scroller'), rootMargin: '100%' })
-    io.observe(node)
-    return () => io.disconnect()
+    return whenNear(load)(node)
   }
 </script>
 
@@ -63,9 +61,9 @@
   class="grid! grid-cols-[repeat(auto-fill,9rem)] justify-between px-(--gutter) narrow:justify-evenly"
 />
 {#if failed}
-  <button id="catalog-retry" class="btn shrink-0 self-center" onclick={load}>{t('Loading failed, try again')}</button>
+  <button id="catalog-retry" class="btn btn-lg shrink-0 self-center" onclick={load}>{t('Loading failed, try again')}</button>
 {:else if !done}
   <div {@attach more} class="grid h-16 shrink-0 place-items-center"><span class="loading loading-spinner loading-lg"></span></div>
 {:else if !metas.length}
-  <p class="px-(--gutter) text-white/60">{t('Nothing here.')}</p>
+  <p class="px-(--gutter) text-faint">{t('Nothing here.')}</p>
 {/if}

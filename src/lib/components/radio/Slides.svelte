@@ -3,6 +3,7 @@
   import { onMount } from 'svelte'
   import { fade } from 'svelte/transition'
   import type { Meta } from '$lib/types'
+  import { preload } from '$lib/utils/picture'
   import RadioPill from './RadioPill.svelte'
 
   const EACH = 12_000 // ms
@@ -13,16 +14,6 @@
   let shown = $state.raw<Meta>()
   let shift = $state({ x: 0, y: 0 })
 
-  async function loads(src?: string) {
-    if (!src) return false
-    const picture = new Image()
-    picture.src = src
-    return picture.decode().then(
-      () => true,
-      () => false,
-    )
-  }
-
   onMount(() => {
     let at = 0
     let next: ReturnType<typeof setTimeout>
@@ -30,7 +21,7 @@
     async function show() {
       const meta = titles[at++ % titles.length]
       // Only once ready. One that is missing gives its turn to the following one, without hurry: they may all be.
-      const [ready, logo] = await Promise.all([loads(meta.background), loads(meta.logo)])
+      const [ready, logo] = await Promise.all([meta.background, meta.logo].map((src) => !!src && preload(src)))
       if (left) return
       if (ready) {
         shown = logo ? meta : { ...meta, logo: undefined }
@@ -57,7 +48,7 @@
         class="absolute bottom-10 left-(--gutter) h-28 max-w-[min(30rem,60%)] object-contain object-left-bottom opacity-90"
       />
     {:else}
-      <p class="absolute bottom-10 left-(--gutter) max-w-[60%] truncate text-2xl font-bold text-white/80">{meta.name}</p>
+      <p class="absolute bottom-10 left-(--gutter) max-w-[60%] truncate text-2xl font-bold text-soft">{meta.name}</p>
     {/if}
   </div>
 {/each}

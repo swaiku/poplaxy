@@ -32,6 +32,6 @@
 
 <Panel label={t('Picture format')}>
   {@render choices(FORMATS)}
-  <p class="px-4 pt-3 pb-1 text-sm text-white/60">{t('Correct the proportions')}</p>
+  <p class="px-4 pt-3 pb-1 text-sm text-faint">{t('Correct the proportions')}</p>
   {@render choices(CORRECTIONS)}
 </Panel>

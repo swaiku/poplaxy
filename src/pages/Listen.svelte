@@ -130,8 +130,8 @@
 >
   <StationLogo {station} class="w-64 shrink-0 short:w-36" />
   <div class="max-w-3xl">
-    <h1 class="line-clamp-2 text-4xl font-bold text-balance narrow:text-2xl">{station.name}</h1>
-    <p class="mt-3 text-white/60">{about}</p>
+    <h1 class="line-clamp-2 page-title text-balance">{station.name}</h1>
+    <p class="mt-3 text-faint">{about}</p>
     <!-- Its room is kept: nothing moves when a song comes or goes. -->
     <p class="mt-5 min-h-14 text-xl font-semibold narrow:text-lg" aria-live="polite">
       <!-- In the text: next to it, the icon would stay at the edge of a title on two lines. -->
@@ -152,8 +152,9 @@
     <div class="flex h-7 items-center gap-3">
       <span
         role="status"
-        class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase transition-colors {radio.live ? 'bg-error' : 'bg-white/20'}"
-        >{radio.status}</span
+        class="shrink-0 rounded-selector px-2 py-0.5 text-xs font-bold uppercase transition-colors {radio.live
+          ? 'bg-error'
+          : 'bg-white/20'}">{radio.status}</span
       >
       <span class="h-2 flex-1 rounded-full transition-colors {radio.live ? 'bg-white' : 'bg-white/24'}"></span>
     </div>
@@ -162,7 +163,7 @@
     {@render icon('previous', SkipBack, t('Previous station'), () => radio.zap(-1))}
     {@render icon('next', SkipForward, t('Next station'), () => radio.zap(1))}
   {/if}
-  <p class="mr-auto ml-2 truncate text-sm font-medium text-white/55 narrow:ml-0">{sleep || station.quality}</p>
+  <p class="mr-auto ml-2 truncate text-sm font-medium text-faint narrow:ml-0">{sleep || station.quality}</p>
   {@render icon('sleep', Moon, sleep ? `${t('Sleep timer')}, ${sleep}` : t('Sleep timer'), openTimer, timing)}
   <button
     id="favorite"

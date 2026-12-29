@@ -12,6 +12,12 @@ const french = String(chosen() ?? globalThis.navigator?.language).startsWith('fr
 
 export const locale = french ? 'fr' : 'en'
 
-/** Text of the interface in the chosen language. The English text is the key, `{name}` is replaced by its value. */
-export const t = (text: string, values: Record<string, string | number> = {}) =>
-  ((french && fr[text]) || text).replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''))
+const plural = new Intl.PluralRules(locale)
+
+/** Text of the interface, or a word an addon gives (a genre), in the chosen language. The English text is the key, `{name}` is replaced by its value. With a `count`, "one|several". */
+export function t(text: string, values: Record<string, string | number> = {}) {
+  const found = (french && Object.hasOwn(fr, text) && fr[text]) || text
+  const [one, several = one] = 'count' in values ? found.split('|') : [found]
+  const form = plural.select(Number(values.count)) === 'one' ? one : several
+  return form.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''))
+}

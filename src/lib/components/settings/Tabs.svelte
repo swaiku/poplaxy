@@ -67,7 +67,7 @@
         <span
           class="absolute inset-x-0 bottom-0 z-1 flex items-center justify-center gap-2 bg-linear-to-t from-base-200 via-base-200/90 to-transparent px-2 pt-14 pb-5 text-xl font-bold narrow:pb-3 narrow:text-sm {on
             ? ''
-            : 'text-white/50'}"><Icon class="size-5 narrow:size-4" />{label}</span
+            : 'text-faint'}"><Icon class="size-5 narrow:size-4" />{label}</span
         >
         <span
           class="absolute top-3 right-3 z-1 grid size-7 place-items-center rounded-full narrow:top-1.5 narrow:right-1.5 narrow:size-5 {on

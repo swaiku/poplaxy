@@ -12,6 +12,6 @@
 
 <button role="menuitemradio" id="choice-{label}" aria-checked={checked} class="choice" {onclick}
   ><span class="first-letter:uppercase block">{label}</span>{#if checked}<Check class="size-4" />{:else if more}<span
-      class="text-xs opacity-50">{more}</span
+      class="text-xs opacity-60">{more}</span
     >{/if}</button
 >

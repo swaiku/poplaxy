@@ -165,7 +165,7 @@
             class="h-14 max-w-56 object-contain object-left-bottom"
             onerror={() => (noLogo = true)}
           />{:else}<span class="truncate">{meta.name}</span>{/if}
-        <span class="flex shrink-0 flex-col items-end gap-1 font-normal text-white/70"
+        <span class="flex shrink-0 flex-col items-end gap-1 font-normal text-soft"
           >{#if info.release === 'cinema'}<span class="font-semibold text-accent">{t('In cinemas')}</span>{/if}{#if meta.imdbRating}<Score
               name="IMDb"
               value={meta.imdbRating}

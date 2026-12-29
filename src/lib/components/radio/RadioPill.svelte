@@ -33,7 +33,7 @@
   <span class="now-text">
     <span>
       <span class="block truncate px-3 text-sm leading-tight font-semibold">{station.name}</span>
-      <span class="block truncate px-3 text-xs leading-tight opacity-70">{radio.song || radio.status}</span>
+      <span class="block truncate px-3 text-xs leading-tight opacity-60">{radio.song || radio.status}</span>
     </span>
   </span>
 </span>
