@@ -3,6 +3,7 @@ import { locale, t } from '$lib/i18n'
 import type { Catalog, Meta, Prefs, Ratings, TitleInfo } from '$lib/types'
 import { countryName } from '$lib/i18n/format'
 import { getJson } from '$lib/utils/http'
+import { once } from '$lib/utils/once'
 import { picture } from '$lib/utils/protocol'
 
 export const MDBLIST = 'https://api.mdblist.com/'
@@ -140,10 +141,10 @@ export function titleInfo(title: Title, key: string): TitleInfo {
   }
 }
 
-export async function fetchTitle(type: string, imdb: string, key: string) {
-  const media = type === 'series' ? 'show' : 'movie'
-  return titleInfo(
-    await getJson<Title>(address(`imdb/${media}/${imdb}`, key, `&lang=${locale}&append_to_response=franchises,recommendations`)),
-    key,
+const titles = once<TitleInfo>() // a free account has 1000 requests a day
+export function fetchTitle(type: string, imdb: string, key: string) {
+  const path = `imdb/${type === 'series' ? 'show' : 'movie'}/${imdb}`
+  return titles(path, async () =>
+    titleInfo(await getJson<Title>(address(path, key, `&lang=${locale}&append_to_response=franchises,recommendations`)), key),
   )
 }

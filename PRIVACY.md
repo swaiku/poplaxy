@@ -13,7 +13,7 @@ To show and play something, the app contacts the services below. Like any websit
 | Free movies (archive.org, mux.dev, unified-streaming.com) | **Off** until you turn it on | Movie played |
 | Addons you install | Until you turn them off | Titles opened, searches, and the series followed, as above. The address of an addon may hold your personal settings |
 | Wikidata | Page of a title, without an MDBList key | IMDb id of the title |
-| AniList, ARM | Anime tab, page of an anime | Id of the anime |
+| AniList, ARM | Anime tab, page of an anime | Id of the anime, and its name when ARM does not know the id |
 | TheIntroDB | On, can be turned off in Settings, Player. During playback | IMDb id, episode and duration |
 | TMDB | Only with your key | Your key, titles opened, genres browsed |
 | MDBList | Only with your key | Your key, titles opened |

@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { animeCatalogs, animeGenres, animeMeta, animeState, inReleaseOrder, watchOrder, type Media, platformsOf } from './anilist'
+import {
+  animeCatalogs,
+  animeGenres,
+  animeMeta,
+  animeState,
+  fetchAnimeInfo,
+  inReleaseOrder,
+  related,
+  watchOrder,
+  type Media,
+  platformsOf,
+} from './anilist'
 
 const media = (id: number, more: Partial<Media> = {}): Media => ({ id, format: 'TV', title: { english: `T${id}` }, ...more })
 
@@ -81,4 +92,53 @@ test('AniList: one secure link per platform, only where it can be watched', () =
     platformsOf(links).map((s) => s.externalUrl),
     ['https://www.crunchyroll.com/a', 'https://y/1'],
   )
+})
+
+test('AniList: the relations of the relations, without what is another story', () => {
+  const edge = (id: number, relationType: string, more: object = {}) => ({ relationType, node: { id, type: 'ANIME', ...more } })
+  const relations = {
+    edges: [
+      edge(2, 'SEQUEL', { relations: { edges: [edge(1, 'PREQUEL'), edge(3, 'SEQUEL')] } }),
+      edge(4, 'CHARACTER', { relations: { edges: [edge(5, 'SEQUEL')] } }),
+      edge(6, 'SOURCE', { type: 'MANGA' }),
+      edge(7, 'SIDE_STORY', { format: 'MUSIC', relations: { edges: [edge(8, 'SEQUEL')] } }),
+      edge(9, 'SIDE_STORY', { isAdult: true }),
+    ],
+  }
+  assert.deepEqual(related({ relations }), [2, 1, 3])
+  assert.deepEqual(related({}), [])
+})
+
+test('anime without its IMDb id in ARM: found by name, and only when ARM confirms it is the same title', async () => {
+  const real = globalThis.fetch
+  const imdb: Record<number, string> = { 1: 'tt1', 2: 'tt1', 8: 'tt8' }
+  globalThis.fetch = (async (url: string, { body }: RequestInit = {}) => {
+    if (url.endsWith('/imdb?id=tt1') || url.endsWith('/imdb?id=tt5')) return Response.json([])
+    const sent = JSON.parse(String(body))
+    if (url.endsWith('/ids'))
+      return Response.json(sent.map(({ anilist: id }: { anilist: number }) => ({ anilist: id, imdb: imdb[id], 'thetvdb-season': id })))
+    if (sent.variables.search) return Response.json({ data: { Page: { media: [{ id: 8 }, { id: 2 }] } } })
+    const found = (sent.variables.ids as number[]).map((id) =>
+      media(id, {
+        genres: [],
+        startDate: { year: 2000 + id },
+        relations: { edges: id === 2 ? [{ relationType: 'PREQUEL', node: { id: 1, type: 'ANIME' } }] : [] },
+      }),
+    )
+    return Response.json({ data: { Page: { media: found } } })
+  }) as typeof fetch
+  try {
+    const info = await fetchAnimeInfo('tt1', 'tt1', 'A', false)
+    assert.equal(info?.current, 1) // the first season, although only the second was found by name
+    assert.deepEqual(
+      info?.order.map((e) => [e.id, e.season]),
+      [
+        [1, 1],
+        [2, 2],
+      ],
+    )
+    assert.equal(await fetchAnimeInfo('tt5', 'tt5', 'A', false), undefined)
+  } finally {
+    globalThis.fetch = real
+  }
 })

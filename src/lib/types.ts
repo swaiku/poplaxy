@@ -60,6 +60,9 @@ export interface Episode {
 export interface EpisodeInfo {
   picture?: string
   runtime?: string
+  /** In the language of the app. */
+  name?: string
+  overview?: string
 }
 
 export interface Meta {

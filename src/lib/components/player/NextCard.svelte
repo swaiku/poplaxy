@@ -8,7 +8,7 @@
   import { episodeTag } from '$lib/i18n/format'
   import { app } from '$lib/state/app.svelte'
   import { fetchEpisodes } from '$lib/state/catalog'
-  import type { Meta, Video } from '$lib/types'
+  import type { EpisodeInfo, Meta, Video } from '$lib/types'
   import { clock } from '$lib/utils/time'
 
   interface Props {
@@ -25,13 +25,12 @@
   let { meta, next, left, low, watchButton = $bindable(), onignore, onwatch }: Props = $props()
   const thumbnail = $derived(meta.videos?.find((v) => v.id === next.id)?.thumbnail)
   const broken = new SvelteSet<string>()
-  let found = $state<string>() // elsewhere, when the addon has none
-  const missing = $derived(!thumbnail || broken.has(thumbnail))
+  let found = $state.raw<EpisodeInfo>() // elsewhere: the picture when the addon has none, and the name in the language of the app
   $effect(() => {
     const { id, season } = next
-    if (missing && season) fetchEpisodes(meta, season).then((infos) => id === next.id && (found = infos[id]?.picture))
+    if (season) fetchEpisodes(meta, season).then((infos) => id === next.id && (found = infos[id]))
   })
-  const picture = $derived([thumbnail, found, meta.background].find((src) => src && !broken.has(src)))
+  const picture = $derived([thumbnail, found?.picture, meta.background].find((src) => src && !broken.has(src)))
   const blurred = $derived(app.prefs.blurUnseen && picture !== meta.background && !app.seen.includes(next.id))
 </script>
 
@@ -53,7 +52,7 @@
   {/if}
   <div class="flex min-w-0 flex-1 flex-col gap-1 p-4">
     <p class="truncate text-sm text-faint">{t('Up next: {name}', { name: meta.name })}</p>
-    <p class="line-clamp-2 font-bold">{next.name || t('Next episode')}</p>
+    <p class="line-clamp-2 font-bold">{found?.name || next.name || t('Next episode')}</p>
     <p class="text-sm text-faint">{episodeTag(next)}</p>
     <div class="mt-auto flex justify-end gap-2 pt-3">
       <button id="ignore-next" class="btn btn-lg" onclick={onignore}><X class="size-5" />{t('Ignore')}</button>
