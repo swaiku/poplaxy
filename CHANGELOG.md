@@ -2,6 +2,31 @@
 
 Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).
 
+## v0.6.0 (2026-12-29)
+
+### ✨ Features
+
+- Say more on the open cards, and open the episodes where you left off (#40) ([8a01541](https://github.com/swaiku/poplaxy/commit/8a01541a87251ff156a80cc36f341c5fde866569))
+
+### 🐛 Fixes
+
+- Bring back the watch order and characters of anime, and ask the services for much less (#41) ([c0600a3](https://github.com/swaiku/poplaxy/commit/c0600a35e777a419548d05fc29b24b7aa59b2a4b))
+
+### ⚡️ Performance
+
+- Resume and jump faster in the videos that have no index, on Android (#35) ([75ed618](https://github.com/swaiku/poplaxy/commit/75ed618412053c387d5ca9a0cd18e26a94b25d63))
+
+### 💄 Interface
+
+- Give every screen the same look (#39) ([e53d61b](https://github.com/swaiku/poplaxy/commit/e53d61b2000f95eefb0917e9705647fadc8dae2d))
+
+### 🔧 Under the hood
+
+- Ignore the .direnv folder (#31) ([4dc6a2f](https://github.com/swaiku/poplaxy/commit/4dc6a2fedf30623f09f07d37658351f5e750a06c))
+- Release from a single branch, and keep the notes written by hand ([49d0ded](https://github.com/swaiku/poplaxy/commit/49d0ded2075941287a43d78b84ce0f9fbb69d2bf))
+- Use Bun, git-cliff and commitlint instead of our own scripts (#37) ([5ece47b](https://github.com/swaiku/poplaxy/commit/5ece47b523db12d939606cbce18ea0d38795e06e))
+- Keep the unsafe code of the Linux app in one file, with a reason for each block (#38) ([f38a8e8](https://github.com/swaiku/poplaxy/commit/f38a8e88ef78948f1174a90d9a6ff240cb2e81bf))
+
 ## v0.5.1 (2026-12-28)
 
 ### 🐛 Fixes

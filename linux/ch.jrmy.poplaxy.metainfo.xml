@@ -66,6 +66,27 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.6.0" date="2026-12-29">
+      <description>
+        <p>Features</p>
+        <ul>
+          <li>Say more on the open cards, and open the episodes where you left off</li>
+        </ul>
+        <p>Fixes</p>
+        <ul>
+          <li>Bring back the watch order and characters of anime, and ask the services for much less</li>
+        </ul>
+        <p>Performance</p>
+        <ul>
+          <li>Resume and jump faster in the videos that have no index, on Android</li>
+        </ul>
+        <p>Interface</p>
+        <ul>
+          <li>Give every screen the same look</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.6.0</url>
+    </release>
     <release version="0.5.1" date="2026-12-28">
       <description>
         <p>Fixes</p>
