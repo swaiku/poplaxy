@@ -29,7 +29,12 @@
   )
   const facts = $derived(
     [
-      [t('Genres'), list(meta.genres ?? meta.genre).join(', ')],
+      [
+        t('Genres'),
+        list(meta.genres ?? meta.genre)
+          .map((g) => t(g))
+          .join(', '),
+      ],
       [isSeries ? t('First aired') : t('Released'), date(meta.released)],
       [t('Status'), meta.status === 'Ended' ? t('Ended') : meta.status === 'Continuing' ? t('Ongoing') : ''],
       [t('Seasons'), isSeries && seasons ? t('{seasons} ({episodes} episodes)', { seasons: seasons, episodes: episodes.length }) : ''],
@@ -45,9 +50,9 @@
 <section class="flex gap-12 px-(--gutter) pt-20 narrow:flex-col narrow:gap-6" aria-labelledby="about-{meta.id}">
   <div class="flex min-w-0 flex-1 flex-col gap-5">
     <h2 id="about-{meta.id}" class="text-lg font-bold">{t('About')}</h2>
-    {#if tagline}<p class="max-w-3xl text-lg text-white/60 italic">{tagline}</p>{/if}
+    {#if tagline}<p class="max-w-3xl text-lg text-faint italic">{tagline}</p>{/if}
     <!-- At the top of the page, the description is cut to three lines. -->
-    {#if (meta.description?.length ?? 0) > CUT}<p class="max-w-3xl text-white/80">{meta.description}</p>{/if}
+    {#if (meta.description?.length ?? 0) > CUT}<p class="max-w-3xl text-soft">{meta.description}</p>{/if}
     {#if ratings.trakt || ratings.tmdb || ratings.rogerebert}
       <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         {#if ratings.trakt}<Score name="Trakt" value="{ratings.trakt} %" />{/if}
@@ -57,11 +62,11 @@
     {/if}
     {#each people as { role, label, names } (role)}
       <div>
-        <h3 class="mb-2 text-sm text-white/60">{label}</h3>
+        <h3 class="mb-2 text-sm text-faint">{label}</h3>
         <div class="flex flex-wrap gap-2" data-block-exit="left right">
           {#each names as name, i (i)}<button
               id="who-{meta.id}-{role}-{i}"
-              class="btn btn-sm"
+              class="btn"
               aria-label={t('Search titles with {name}', { name })}
               onclick={() => push('search', { query: name })}>{name}</button
             >{/each}
@@ -72,7 +77,7 @@
   <dl class="w-88 shrink-0 self-start rounded-box bg-base-200 px-5 text-sm narrow:w-full">
     {#each facts as [label, value] (label)}
       <div class="flex justify-between gap-6 border-b border-white/10 py-3 last:border-0">
-        <dt class="shrink-0 text-white/60">{label}</dt>
+        <dt class="shrink-0 text-faint">{label}</dt>
         <dd class="text-right">{value}</dd>
       </div>
     {/each}

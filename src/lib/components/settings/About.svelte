@@ -40,7 +40,7 @@
 <div class="flex flex-col gap-3">
   <img src={logo} alt="Poplaxy" class="h-10 self-start" />
   <p class="font-semibold" id="about-version">{t('Version {version}', { version: about.version })}</p>
-  <p class="text-sm text-white/60">
+  <p class="text-sm text-faint">
     {t('Free software under the GPL-3.0-or-later license, without any warranty. It comes without any content.')}
   </p>
 </div>

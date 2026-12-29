@@ -22,7 +22,7 @@ src/
   pages/                          one component per screen
   lib/                            imported as $lib
     platform.ts                   what each platform can do, the only place that knows about them
-    components/                   shared components
+    components/                   shared components, those of one screen in a folder
     state/                        app state, services, navigation, playback
     player/                       player contract, browser engine, sources, tracks, timeline
     utils/                        addon protocol, remote control, search, progress, sounds

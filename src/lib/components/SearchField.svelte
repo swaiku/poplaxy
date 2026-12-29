@@ -23,7 +23,7 @@
     onsubmit()
   }}
 >
-  <label class="input input-xl flex-1 gap-3 bg-base-200">
+  <label class="input input-xl flex-1 rounded-full gap-3 bg-base-200">
     {#if busy}<span class="loading loading-spinner size-6"></span>{:else}<Search class="size-6 opacity-60" />{/if}
     <input
       {id}

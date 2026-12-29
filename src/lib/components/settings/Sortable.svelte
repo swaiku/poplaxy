@@ -75,7 +75,7 @@
           <span class="w-6 shrink-0 tabular-nums opacity-60">{i + 1}</span>
           <span class="min-w-0"
             ><span class="block truncate font-semibold">{item.label}</span>{#if detail}<span
-                class="block truncate text-xs font-normal opacity-60">{detail(item)}</span
+                class="block truncate text-sm font-normal opacity-60">{detail(item)}</span
               >{/if}</span
           >
         {/snippet}
@@ -83,7 +83,7 @@
           <span class="flex min-w-0 flex-1 items-center gap-2">{@render name()}</span>
           {#if i}<button
               id="{id}-up-{i}"
-              class="btn btn-ghost btn-square size-12"
+              class="btn btn-lg btn-ghost btn-square"
               aria-label={t('Move {name} up', { name: item.label })}
               onclick={() => move(item.key, i - 1)}><ArrowUp class="size-5" /></button
             >{/if}
@@ -104,7 +104,7 @@
   {#if children}<div class="rows border-white/10 {items.length ? 'border-t' : ''}">{@render children()}</div>{/if}
 </div>
 {#if items.length > 1}
-  <p class="-mt-3 text-sm text-white/60" role="status">
+  <p class="-mt-3 text-sm text-faint" role="status">
     {phone
       ? t('Drag a line by its handle, or move it up with the arrow.')
       : held

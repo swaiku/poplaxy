@@ -37,7 +37,7 @@
 
 <section
   data-offer
-  class="surface above-bar {low ? 'low' : ''} flex w-136 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl"
+  class="surface above-bar {low ? 'low' : ''} flex w-144 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl"
   aria-label={t('Up next')}
   transition:fade={{ duration: FADE.offer }}
 >
@@ -52,12 +52,12 @@
     </div>
   {/if}
   <div class="flex min-w-0 flex-1 flex-col gap-1 p-4">
-    <p class="truncate text-sm text-white/60">{t('Up next: {name}', { name: meta.name })}</p>
+    <p class="truncate text-sm text-faint">{t('Up next: {name}', { name: meta.name })}</p>
     <p class="line-clamp-2 font-bold">{next.name || t('Next episode')}</p>
-    <p class="text-sm text-white/60">{episodeTag(next)}</p>
+    <p class="text-sm text-faint">{episodeTag(next)}</p>
     <div class="mt-auto flex justify-end gap-2 pt-3">
-      <button id="ignore-next" class="pill h-11! px-4!" onclick={onignore}><X class="size-4" />{t('Ignore')}</button>
-      <button id="watch-next" bind:this={watchButton} class="pill h-11! bg-white/20 px-4!" onclick={onwatch}
+      <button id="ignore-next" class="btn btn-lg" onclick={onignore}><X class="size-5" />{t('Ignore')}</button>
+      <button id="watch-next" bind:this={watchButton} class="btn btn-lg" onclick={onwatch}
         ><Play class="size-4 fill-current" />{t('Watch')}{#if left !== null}<span class="tabular-nums opacity-60"
             >{left < 60 ? `${left} s` : clock(left)}</span
           >{/if}</button

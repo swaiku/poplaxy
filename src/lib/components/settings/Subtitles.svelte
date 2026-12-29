@@ -6,6 +6,7 @@
   import { app, setPref } from '$lib/state/app.svelte'
   import type { SubtitleStyle } from '$lib/types'
   import Group from './Group.svelte'
+  import Heading from './Heading.svelte'
   import Languages from './Languages.svelte'
   import Select from './Select.svelte'
   import Steps from './Steps.svelte'
@@ -49,20 +50,17 @@
   />
 </Group>
 
-<div>
-  <h2 class="text-lg font-bold">{t('Subtitle languages, by priority')}</h2>
-  <p class="text-sm text-white/60">
-    {app.prefs.subs.length
-      ? t('Each one is looked for in the file, then in the subtitle addons.')
-      : t('Without a language, no subtitles are shown.')}
-  </p>
-</div>
+<Heading
+  title={t('Subtitle languages, by priority')}
+  hint={app.prefs.subs.length
+    ? t('Each one is looked for in the file, then in the subtitle addons.')
+    : t('Without a language, no subtitles are shown.')}
+/>
 <Languages id="sub" value={app.prefs.subs} onchange={(v) => setPref('subs', v)} />
 
 <div class="appearance flex flex-col gap-6">
   <div class="relative z-30">
-    <h2 class="text-lg font-bold">{t('Appearance')}</h2>
-    <p class="text-sm text-white/60">{t('Subtitles stored as pictures, as on Blu-ray, keep their own look.')}</p>
+    <Heading title={t('Appearance')} hint={t('Subtitles stored as pictures, as on Blu-ray, keep their own look.')} />
   </div>
   <!-- Stays in view while the settings below scroll; its shadow hides them once they are above it. -->
   <div
@@ -148,7 +146,7 @@
       />
     {/if}
   </Group>
-  <button id="sub-reset" class="btn self-start" onclick={() => setPref('subStyle', DEFAULT_STYLE)}>{t('Reset')}</button>
+  <button id="sub-reset" class="btn btn-lg self-start" onclick={() => setPref('subStyle', DEFAULT_STYLE)}>{t('Reset')}</button>
 </div>
 
 <style>

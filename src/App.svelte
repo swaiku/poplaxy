@@ -115,11 +115,11 @@
     {#if phone}
       <header class="fixed inset-x-0 top-0 z-40 bg-base-100 px-(--gutter) py-3.5">
         <h1 class="text-lg font-bold">{t('TV settings')}</h1>
-        {#if app.known && !app.linked}<p class="text-sm text-white/70" role="status">
+        {#if app.known && !app.linked}<p class="text-sm text-soft" role="status">
             {t('TV unreachable, trying again… Your last change may not have gone through.')}
           </p>{/if}
       </header>
-    {:else if menu}<Nav />{:else if i}
+    {:else if menu}<Nav />{:else if i && entry.page !== 'welcome'}
       <button
         id="back-{i}"
         class="chrome icon surface vt-chrome fixed top-3 left-3 z-40"

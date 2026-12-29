@@ -9,7 +9,7 @@
   import { watch } from '$lib/state/playback'
   import type { Snippet } from 'svelte'
   import { inUse } from '$lib/utils/remote'
-  import Title from './Title.svelte'
+  import Title from '../Title.svelte'
   interface Props {
     meta: Meta
     /** Next title, with its countdown: shown here when the row below does not already show them. */
@@ -63,18 +63,20 @@
     />
     <!-- The title does not change just before the press. -->
     <div class="flex gap-3 self-start" {@attach inUse((now) => ((used = now), hold()))}>
-      <button id="spot-play" class="btn {layout.docked ? 'btn-primary' : ''}" aria-busy={busy} onclick={start}>
-        {#if busy}<span class="loading loading-spinner size-4"></span>{:else}<Play class="size-4 fill-current" />{/if}{started
+      <button id="spot-play" class="btn btn-lg {layout.docked ? 'btn-primary' : ''}" aria-busy={busy} onclick={start}>
+        {#if busy}<span class="loading loading-spinner size-5"></span>{:else}<Play class="size-5 fill-current" />{/if}{started
           ? t('Resume')
           : t('Play')}
       </button>
-      <button id="spot-info" class="btn" onclick={() => push('detail', { preview: meta })}><Info class="size-4" />{t('More info')}</button>
+      <button id="spot-info" class="btn btn-lg" onclick={() => push('detail', { preview: meta })}
+        ><Info class="size-5" />{t('More info')}</button
+      >
     </div>
   </div>
   {#if next}
     <!-- On a phone, only its countdown: the picture would leave a hole next to it. -->
     <div class="ml-auto w-52 narrow:w-36 docked:narrow:w-full">
-      <p class="mb-2 docked:narrow:hidden text-sm font-semibold text-white/80">{t('Up next')}</p>
+      <p class="mb-2 docked:narrow:hidden text-sm font-semibold text-soft">{t('Up next')}</p>
       <button
         id="spot-next"
         class="tile relative block aspect-video w-full docked:narrow:aspect-auto docked:narrow:h-1 cursor-pointer overflow-hidden rounded-box bg-base-300"

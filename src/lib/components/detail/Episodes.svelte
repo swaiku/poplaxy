@@ -62,7 +62,7 @@
     {#each seasons as s (s)}
       <button
         id="{uid}-season-{s}"
-        class="btn btn-sm {s === season ? 'btn-primary' : ''}"
+        class="btn rounded-full {s === season ? 'btn-primary' : ''}"
         aria-pressed={s === season}
         onclick={() => (season = s)}>{t('Season {season}', { season: s })}</button
       >
@@ -95,7 +95,7 @@
               onerror={() => broken.add(picture)}
             />{/if}
           {#if seen}<span class="absolute top-2 left-2 grid size-6 place-items-center rounded-full bg-black/80"
-              ><Check class="size-4" /></span
+              ><Check class="size-5" /></span
             >{/if}
           {#if v.id === target?.id}<span
               class="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-accent text-accent-content"
@@ -104,7 +104,7 @@
         </button>
         <p class="mt-3 truncate text-sm font-semibold">{episodeNumber(v)}. {v.name ?? v.title}</p>
         {#if out}<p class="text-xs font-semibold text-accent">{out}</p>{/if}
-        <p class="line-clamp-2 text-xs text-white/60">{v.overview ?? v.description ?? ''}</p>
+        <p class="line-clamp-2 text-xs text-faint">{v.overview ?? v.description ?? ''}</p>
       </div>
     {/each}
   </Shelf>

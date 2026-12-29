@@ -5,6 +5,7 @@
   import type { Criterion } from '$lib/types'
   import { capitalized } from '$lib/utils/languages'
   import Group from './Group.svelte'
+  import Heading from './Heading.svelte'
   import Select from './Select.svelte'
   import Sortable from './Sortable.svelte'
   import Version from './Version.svelte'
@@ -49,10 +50,7 @@
   />
 </Group>
 
-<div>
-  <h2 class="text-lg font-bold">{t('What matters most')}</h2>
-  <p class="text-sm text-white/60">{t('The first criterion decides, the next ones break the ties.')}</p>
-</div>
+<Heading title={t('What matters most')} hint={t('The first criterion decides, the next ones break the ties.')} />
 <Sortable id="criterion" items={criteria} detail={(c) => c.detail} onsort={(keys) => setPref('criteria', keys as Criterion[])} />
 
 {#if addons.length > 1}

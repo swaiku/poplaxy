@@ -65,7 +65,7 @@
       ? 'h-14! w-18 flex-col justify-center gap-1! rounded-2xl! px-0! text-xs!'
       : iconOnly
         ? `h-10! w-10 justify-center px-0! ${tab === search ? 'docked:h-12! docked:w-12' : ''}`
-        : `h-10! px-4! narrow:px-2.5! docked:h-12! docked:narrow:px-3.5!`} {active ? '' : 'text-white/70'}"
+        : `h-10! px-4! narrow:px-2.5! docked:h-12! docked:narrow:px-3.5!`} {active ? '' : 'text-soft'}"
     aria-current={active ? 'page' : undefined}
     title={iconOnly && !side ? tab.label : undefined}
     onfocus={(e) => dwell(e.currentTarget, tab, active)}

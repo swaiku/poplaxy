@@ -36,7 +36,7 @@
             >{/if}
         </button>
         <p class="mt-3 line-clamp-2 text-sm font-semibold">{entry.meta.name}</p>
-        <p class="text-xs text-white/60">{entry.line}</p>
+        <p class="text-xs text-faint">{entry.line}</p>
       </div>
     {/each}
   </Shelf>

@@ -12,13 +12,13 @@
   import { update } from '$lib/state/update.svelte'
   import { mergeResults } from '$lib/utils/search'
   import { focusFirst, inUse, leaving } from '$lib/utils/remote'
-  import ResumeMenu from '$lib/components/ResumeMenu.svelte'
-  import GenreShelf from '$lib/components/GenreShelf.svelte'
+  import ResumeMenu from '$lib/components/home/ResumeMenu.svelte'
+  import GenreShelf from '$lib/components/home/GenreShelf.svelte'
   import Shelf from '$lib/components/Shelf.svelte'
   import Backdrop from '$lib/components/Backdrop.svelte'
-  import Spotlight from '$lib/components/Spotlight.svelte'
+  import Spotlight from '$lib/components/home/Spotlight.svelte'
   import Row from '$lib/components/Row.svelte'
-  import UpdateDialog from '$lib/components/UpdateDialog.svelte'
+  import UpdateDialog from '$lib/components/home/UpdateDialog.svelte'
   let { type }: PageProps['home'] = $props()
 
   const keyOf = (c: Catalog) => (isOwn(c) ? c.url : c.key) // a row only loads once
@@ -157,7 +157,7 @@
             {:else}<Row catalog={rows[0]} snap="end" />{/if}{/key}
         </div>
       {:else if app.ready}
-        <p class="px-(--gutter) text-white/60">{t('No catalog here. Choose some in the settings.')}</p>
+        <p class="px-(--gutter) text-faint">{t('No catalog here. Choose some in the settings.')}</p>
       {:else}
         <span class="loading loading-spinner loading-xl mx-(--gutter)"></span>
       {/if}

@@ -14,4 +14,4 @@
   })
 </script>
 
-<span role="status" class="block text-sm font-normal text-white/60 empty:hidden">{text}</span>
+<span role="status" class="block text-sm font-normal text-faint empty:hidden">{text}</span>

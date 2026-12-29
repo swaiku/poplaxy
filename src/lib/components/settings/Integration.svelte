@@ -3,7 +3,7 @@
   import { ExternalLink } from '@lucide/svelte'
   import type { Snippet } from 'svelte'
   import { t } from '$lib/i18n'
-  import { openLink, platform } from '$lib/platform'
+  import { followLink, platform } from '$lib/platform'
   import { app, setPref, toast } from '$lib/state/app.svelte'
   import { keyboardOnDemand } from '$lib/utils/remote'
 
@@ -53,11 +53,11 @@
     <h2 class="text-lg font-bold">{title}</h2>
     {#if logo}<img src={logo} alt={name} class="h-3.5" />{/if}
   </div>
-  <p class="text-sm text-white/60">{hint}</p>
+  <p class="text-sm text-faint">{hint}</p>
   {#if app.prefs[pref]}
     <div class="flex items-center justify-between gap-4">
       <p class="font-semibold" role="status">{t('Connected')}</p>
-      <button id="{pref}-remove" class="btn phone:btn-lg" onclick={remove}>{t('Remove the key')}</button>
+      <button id="{pref}-remove" class="btn btn-lg" onclick={remove}>{t('Remove the key')}</button>
     </div>
   {:else}
     {#if platform.phoneSetup}
@@ -65,13 +65,11 @@
     {:else}
       <a
         id="{pref}-get"
-        class="btn self-start phone:btn-lg phone:self-stretch"
+        class="btn btn-lg self-start phone:self-stretch"
         {href}
         target="_blank"
         rel="noopener noreferrer"
-        onclick={(e) => {
-          if (openLink(e.currentTarget.href)) e.preventDefault()
-        }}>{t('Get a free key')}<ExternalLink class="size-4" /></a
+        onclick={followLink}>{t('Get a free key')}<ExternalLink class="size-5" /></a
       >
     {/if}
     <form class="flex gap-3 phone:flex-col" onsubmit={submit}>
@@ -90,5 +88,5 @@
       <button id="{pref}-save" class="btn btn-lg" disabled={busy || !key.trim()}>{t('Save')}</button>
     </form>
   {/if}
-  <p class="text-xs text-white/50">{@render children()}</p>
+  <p class="text-xs text-faint">{@render children()}</p>
 </section>

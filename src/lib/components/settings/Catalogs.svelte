@@ -8,6 +8,7 @@
   import { fetchOwn } from '$lib/state/mdblist'
   import type { Catalog, Screen, ScreenCatalogs } from '$lib/types'
   import { focus, focusIfLost } from '$lib/utils/remote'
+  import Heading from './Heading.svelte'
   import Sortable from './Sortable.svelte'
 
   // The lists of the account may have changed; when it cannot be reached, those already known stay.
@@ -64,18 +65,16 @@
   {#each SCREENS as { id, label } (id)}
     <button
       id="screen-{id}"
-      class="btn phone:h-12 {screen === id ? 'btn-primary' : ''}"
+      class="btn phone:btn-lg {screen === id ? 'btn-primary' : ''}"
       aria-pressed={screen === id}
       onclick={() => (screen = id)}>{label}</button
     >
   {/each}
 </div>
-<div>
-  <h2 class="text-lg font-bold">{t('On this screen')}</h2>
-  <p class="text-sm text-white/60">
-    {t('The star puts the titles of a catalog in large at the top of the screen; without any star, Poplaxy chooses.')}
-  </p>
-</div>
+<Heading
+  title={t('On this screen')}
+  hint={t('The star puts the titles of a catalog in large at the top of the screen; without any star, Poplaxy chooses.')}
+/>
 {#if items.length}
   <Sortable id="catalog" {items} detail={(c) => c.addon} onsort={(order) => change({ order })}>
     {#snippet actions(item, i)}
@@ -83,7 +82,7 @@
       {const starred = $derived(!!own.spotlight?.includes(key))}
       <button
         id="catalog-star-{i}"
-        class="plain flex h-10 items-center gap-2 rounded-xl px-3 text-sm focus:bg-white/20 phone:h-12 {starred ? '' : 'text-white/50'}"
+        class="plain flex h-10 items-center gap-2 rounded-field px-3 text-sm focus:bg-white/20 {starred ? '' : 'text-faint'}"
         aria-pressed={starred}
         aria-label={t('Feature {name}', { name: label })}
         title={t('Feature {name}', { name: label })}
@@ -93,18 +92,18 @@
       >
       <button
         id="catalog-remove-{i}"
-        class="plain grid size-10 place-items-center rounded-xl focus:bg-white/20 phone:size-12"
+        class="plain grid size-10 place-items-center rounded-field focus:bg-white/20 phone:size-12"
         aria-label={t('Remove {name}', { name: label })}
         title={t('Remove {name}', { name: label })}
         onclick={() => remove(item, i)}><X class="size-5" /></button
       >
     {/snippet}
   </Sortable>
-{:else}<p class="text-white/60">{t('No catalog: add some from the list below.')}</p>{/if}
+{:else}<p class="text-faint">{t('No catalog: add some from the list below.')}</p>{/if}
 
 {#if changed}<button
     id="catalog-reset"
-    class="btn self-start phone:h-12"
+    class="btn btn-lg self-start"
     onclick={() => {
       change()
       tick().then(() => focus(document.getElementById(`screen-${screen}`)))
@@ -115,7 +114,7 @@
   <h2 class="mt-4 text-lg font-bold">{t('Available')}</h2>
   {#each groups as group (group)}
     <section class="flex shrink-0 flex-col gap-2">
-      <h3 class="text-sm font-semibold text-white/60">{t(group)}</h3>
+      <h3 class="text-sm font-semibold text-faint">{t(group)}</h3>
       <div class="rows overflow-hidden rounded-box border border-white/10 bg-base-200">
         {#each others as item, i (item.key)}
           {#if item.addon === group}

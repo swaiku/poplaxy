@@ -57,5 +57,6 @@
     onclick={() => setPref('sounds', !app.prefs.sounds)}
   />
 </Group>
-{#if !phone}<button id="welcome-again" class="btn self-start" onclick={() => push('welcome', {})}>{t('See the welcome guide again')}</button
+{#if !phone}<button id="welcome-again" class="btn btn-lg self-start" onclick={() => push('welcome', {})}
+    >{t('See the welcome guide again')}</button
   >{/if}

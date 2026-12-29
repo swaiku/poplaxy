@@ -41,7 +41,7 @@
         {/if}
       </span>
       <span class="mt-2 block truncate px-1 text-sm font-semibold">{station.name}</span>
-      <span class="block truncate px-1 pb-1 text-xs text-white/60">{station.tags.join(' · ') || countryName(station.country)}</span>
+      <span class="block truncate px-1 pb-1 text-xs text-faint">{station.tags.join(' · ') || countryName(station.country)}</span>
     </button>
   {/each}
 </section>

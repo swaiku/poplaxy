@@ -92,10 +92,15 @@ export function openTrailer(id: string) {
 }
 
 /** Opens a link in the browser of the system; false when the page can do it itself. */
-export function openLink(url: string) {
+function openLink(url: string) {
   if (touch) android?.open(url, url)
   else linux?.open(url)
   return touch || !!linux
+}
+
+/** For a click on a link: the browser follows it by itself where the app does not. */
+export function followLink(e: MouseEvent & { currentTarget: HTMLAnchorElement }) {
+  if (openLink(e.currentTarget.href)) e.preventDefault()
 }
 
 /** Opens a title on a streaming platform: in its app on Android, in the browser elsewhere. */

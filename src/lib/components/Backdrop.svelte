@@ -3,6 +3,7 @@
   import { untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { FADE } from '$lib/utils/motion'
+  import { preload } from '$lib/utils/picture'
   let { src, hidden = false }: { src?: string; hidden?: boolean } = $props()
   // Already cached when coming from the home page: set right away so that the transition is continuous.
   // A tab does not know its picture yet: it starts with the one of the tab it replaces, rather than in the dark.
@@ -20,14 +21,10 @@
       async () => {
         if (url === shown) return
         if (!url) return (shown = undefined)
-        const img = new Image()
-        img.src = url
+        const loading = preload(url)
         // Slow network: an empty background is better than the picture of the previous title.
         setTimeout(() => url === src && shown !== url && (shown = undefined), LONGEST_LOAD)
-        const ok = await img.decode().then(
-          () => true,
-          () => false,
-        )
+        const ok = await loading
         if (url === src) shown = ok ? url : undefined
       },
       platform.slow ? AFTER_CARD : src && shown === initial ? 0 : AFTER_SCROLL, // the first picture does not wait

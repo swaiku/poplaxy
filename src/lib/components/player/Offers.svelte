@@ -23,9 +23,11 @@
 {#if skipLabel || undo !== null}
   <div class="above-bar flex gap-2 {low ? 'low' : ''}" transition:fade={{ duration: FADE.offer }}>
     {#if skipLabel}
-      <button id="skip" bind:this={skipButton} class="pill surface" onclick={onskip}><SkipForward class="size-5" />{skipLabel}</button>
+      <button id="skip" bind:this={skipButton} class="pill surface rounded-field! text-lg!" onclick={onskip}
+        ><SkipForward class="size-5" />{skipLabel}</button
+      >
     {:else if undo !== null}
-      <button id="undo" class="pill surface" onclick={() => onundo(undo)}
+      <button id="undo" class="pill surface rounded-field! text-lg!" onclick={() => onundo(undo)}
         ><Undo2 class="size-5" />{t('Back to {time}', { time: clock(undo) })}</button
       >
     {/if}

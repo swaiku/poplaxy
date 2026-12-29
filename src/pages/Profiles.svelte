@@ -34,8 +34,8 @@
 
 <div class="vt-content scroller flex h-full flex-col items-center gap-12 px-(--gutter) py-16">
   <div class="mt-auto text-center">
-    <h1 class="text-4xl font-extrabold tracking-tight">{picked ? t('Who is watching together?') : t('Who is watching?')}</h1>
-    {#if picked}<p class="mt-3 max-w-xl text-white/70">
+    <h1 class="page-title">{picked ? t('Who is watching together?') : t('Who is watching?')}</h1>
+    {#if picked}<p class="mt-3 max-w-xl text-soft">
         {t('What you watch counts for everyone. The first one picked brings their menu, languages and lists.')}
       </p>{/if}
   </div>
@@ -64,13 +64,15 @@
   </div>
   <div class="mb-auto flex flex-wrap justify-center gap-3" data-block-exit="left right">
     {#if picked}
-      <button id="together-start" class="btn" disabled={picked.length < 2} onclick={() => picked && enter(picked)}>{t("Let's go")}</button>
-      <button id="together-cancel" class="btn btn-ghost" onclick={() => (picked = undefined)}>{t('Cancel')}</button>
+      <button id="together-start" class="btn btn-lg" disabled={picked.length < 2} onclick={() => picked && enter(picked)}
+        >{t("Let's go")}</button
+      >
+      <button id="together-cancel" class="btn btn-lg btn-ghost" onclick={() => (picked = undefined)}>{t('Cancel')}</button>
     {:else}
-      {#if app.profiles.length > 1}<button id="together" class="btn" onclick={() => (picked = [])}
-          ><Users class="size-4" />{t('Watch together')}</button
+      {#if app.profiles.length > 1}<button id="together" class="btn btn-lg" onclick={() => (picked = [])}
+          ><Users class="size-5" />{t('Watch together')}</button
         >{/if}
-      <button id="profiles-manage" class="btn" onclick={manage}>{t('Manage profiles')}</button>
+      <button id="profiles-manage" class="btn btn-lg" onclick={manage}>{t('Manage profiles')}</button>
     {/if}
   </div>
 </div>

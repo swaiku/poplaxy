@@ -18,7 +18,7 @@
 <button
   {id}
   data-first={line ? undefined : true}
-  class="tabular-nums {line ? 'plain flex w-full items-center justify-between gap-4 px-3 py-2' : 'pill h-11! bg-white/20 px-4!'}"
+  class="tabular-nums {line ? 'plain flex w-full items-center justify-between gap-4 px-3 py-2' : 'btn btn-lg'}"
   aria-disabled={running}
   onclick={() => (ready ? restartUpdated() : running || installUpdate())}
 >

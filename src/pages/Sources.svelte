@@ -35,7 +35,7 @@
 <!-- On a phone, the shadow carries the veil up under the bar of the system. -->
 <div class="vt-content scroller absolute inset-0 bg-base-100/70 shadow-[0_calc(-1*var(--safe-top))_0_rgb(11_16_32/0.7)]">
   <div class="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-16 touch:px-(--gutter)">
-    <h1 class="text-3xl font-extrabold">{meta.name}{video.episode ? ` · ${episodeTag(video)}` : ''}</h1>
+    <h1 class="page-title">{meta.name}{video.episode ? ` · ${episodeTag(video)}` : ''}</h1>
     {#if !result}
       <span class="loading loading-spinner loading-xl"></span>
     {:else}
@@ -50,18 +50,20 @@
             >
               <span class="min-w-0">
                 <span class="block truncate font-semibold">{link.name}</span>
-                <span class="block truncate text-sm text-white/60">{offers(link)}</span>
+                <span class="block truncate text-sm text-faint">{offers(link)}</span>
               </span>
-              <ExternalLink class="size-5 shrink-0 text-white/60" />
+              <ExternalLink class="size-5 shrink-0 text-faint" />
             </button>
           {/each}
         </div>
       {/if}
-      <p class="text-sm text-white/60">
-        {t('{count} playable source(s)', { count: result.streams.length })}{result.skipped
-          ? t(', {count} left out (no direct link)', { count: result.skipped })
-          : ''}
-      </p>
+      {#if result.streams.length || result.skipped}
+        <p class="text-sm text-faint">
+          {t('{count} playable source|{count} playable sources', { count: result.streams.length })}{result.skipped
+            ? t(', {count} left out (no direct link)', { count: result.skipped })
+            : ''}
+        </p>
+      {/if}
       {#each result.streams.slice(0, limit) as s, i (i)}
         <button
           id="source-{i}"
@@ -77,7 +79,7 @@
               >{/each}<VoiceBadges stream={s} />{#if s === chosen}<span class="badge badge-sm badge-accent">{t('Chosen by “Play”')}</span
               >{/if}</span
           >
-          <span class="block text-sm wrap-anywhere whitespace-pre-line text-white/60">{s.title ?? s.description ?? ''}</span>
+          <span class="block text-sm wrap-anywhere whitespace-pre-line text-faint">{s.title ?? s.description ?? ''}</span>
         </button>
       {:else}
         <p>

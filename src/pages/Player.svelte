@@ -397,7 +397,7 @@
   <div class="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/60 to-transparent"></div>
   <div class="absolute top-5 left-21 flex h-11 flex-col justify-center narrow:left-18">
     <h1 class="max-w-[60vw] truncate text-lg leading-tight font-bold">{meta.name}</h1>
-    {#if line}<p class="max-w-[60vw] truncate text-xs text-white/70">{line}</p>{/if}
+    {#if line}<p class="max-w-[60vw] truncate text-xs text-soft">{line}</p>{/if}
   </div>
 </div>
 
@@ -426,7 +426,7 @@
 
 {#if notice}
   <p
-    class="surface pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 rounded-full px-5 py-2 text-sm font-semibold"
+    class="surface pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 rounded-field px-5 py-2 text-sm font-semibold"
     role="status"
     transition:fade={{ duration: FADE.quick }}
   >

@@ -67,7 +67,7 @@
       onclick={show}
     >
       <span>{@render text()}</span>
-      <span class="flex w-60 shrink-0 items-center justify-between gap-2 rounded-xl bg-current/10 px-4 py-2 narrow:w-1/2"
+      <span class="flex w-60 shrink-0 items-center justify-between gap-2 rounded-field bg-current/10 px-4 py-2 narrow:w-1/2"
         ><span class="truncate">{name}</span><ChevronDown class="size-4 shrink-0 opacity-60" /></span
       >
     </button>

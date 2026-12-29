@@ -16,7 +16,7 @@
   import Tabs from '$lib/components/settings/Tabs.svelte'
   import Version from '$lib/components/settings/Version.svelte'
   import { app, save, setPref } from '$lib/state/app.svelte'
-  import { closeFirst, openTab } from '$lib/state/navigation'
+  import { back, closeFirst, openTab } from '$lib/state/navigation'
   import { focus, focusFirst, usingMouse } from '$lib/utils/remote'
 
   const STEPS = [
@@ -96,9 +96,9 @@
     <div class="mx-auto flex max-w-3xl flex-col gap-6 px-(--gutter) pt-16 pb-10">
       <img src={logo} alt="Poplaxy" class="h-10 self-start" />
       <div>
-        <p class="text-sm font-semibold text-white/50">{t('Step {step} of {count}', { step: at + 1, count: STEPS.length })}</p>
-        <h1 class="mt-1 text-4xl font-extrabold tracking-tight">{step.title}</h1>
-        <p class="mt-3 text-white/70">{step.text}</p>
+        <p class="text-sm font-semibold text-faint">{t('Step {step} of {count}', { step: at + 1, count: STEPS.length })}</p>
+        <h1 class="mt-1 page-title">{step.title}</h1>
+        <p class="mt-3 text-soft">{step.text}</p>
       </div>
       {#if step.id === 'hello'}
         <Group title={t('Display')}><Language /></Group>
@@ -123,7 +123,7 @@
     onfocusin={enter}
   >
     <div class="flex gap-3">
-      {#if at}<button id="welcome-back" class="btn btn-lg" onclick={() => go(at - 1)}
+      {#if at || app.stack.length > 1}<button id="welcome-back" class="btn btn-lg" onclick={() => (at ? go(at - 1) : back())}
           ><ArrowLeft class="size-5" /><span class="narrow:sr-only">{t('Previous')}</span></button
         >{/if}
       {#if !last}<button id="welcome-skip" class="btn btn-lg btn-ghost" onclick={finish}>{t('Skip everything')}</button>{/if}
