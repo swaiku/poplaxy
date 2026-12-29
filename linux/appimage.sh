@@ -15,7 +15,8 @@ wget -qO "$work/quick-sharun" "$TOOL"
 echo "$TOOL_SHA256  $work/quick-sharun" | sha256sum -c -
 chmod +x "$work/quick-sharun"
 
-export CARGO_HOME="$work/cargo" CARGO_TARGET_DIR="$work/target"
+# The CI gives its own, to keep them from one build to the next.
+export CARGO_HOME="${CARGO_HOME:-$work/cargo}" CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$work/target}"
 cargo test --locked --release --manifest-path linux/Cargo.toml
 cargo build --locked --release --manifest-path linux/Cargo.toml
 

@@ -128,7 +128,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: interface, path: dist }
-      - run: sh linux/appimage.sh
+      # What is published is built from scratch, and as small as possible. The rest only has to be quick.
+      - if: ${{ !inputs.signed }}
+        run: |
+          pacman -Syu --noconfirm --needed rust # its version is in the key of the cache
+          echo 'DWARFS_COMP=zstd:level=3 -S26 -B2' >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: ${{ !inputs.signed }}
+        with:
+          workspaces: linux
+      - run: CARGO_HOME="$HOME/.cargo" CARGO_TARGET_DIR="$PWD/linux/target" sh linux/appimage.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package-appimage
