@@ -1,7 +1,7 @@
 // Catalogs, actors, texts and collections of The Movie Database, with the key the user gives in the settings.
 import { locale, t } from '$lib/i18n'
 import { countryName } from '$lib/i18n/format'
-import type { Catalog, CatalogView, Episode, Meta, TitleInfo } from '$lib/types'
+import type { Catalog, CatalogView, Episode, EpisodeInfo, Meta, TitleInfo } from '$lib/types'
 import { getJson } from '$lib/utils/http'
 import { picture } from '$lib/utils/protocol'
 
@@ -237,21 +237,26 @@ async function find(media: 'movie' | 'tv', imdb: string, key: string) {
 export interface Still {
   air_date?: string | null
   still_path?: string | null
+  /** In minutes. */
+  runtime?: number | null
 }
 const SAME_DAY = 2 * 86_400_000 // ms: the date depends on the time zone
-/** Pictures by episode id. TMDB often cuts the seasons elsewhere: the episodes are matched by their place in the whole series, and only when the dates agree. */
-export function matchStills(episodes: Episode[], stills: Still[]) {
+/** Pictures and lengths by episode id. TMDB often cuts the seasons elsewhere: the episodes are matched by their place in the whole series, and only when the dates agree. */
+export function matchStills(episodes: Episode[], stills: Still[]): Record<string, EpisodeInfo> {
   return Object.fromEntries(
     episodes.flatMap(({ id, released }, i) => {
-      const { air_date: date, still_path: path } = stills[i] ?? {}
+      const { air_date: date, still_path: path, runtime } = stills[i] ?? {}
       const near = Math.abs(Date.parse(date ?? '') - Date.parse(released ?? '')) <= SAME_DAY // false when one is unknown
-      return path && near ? [[id, `https://image.tmdb.org/t/p/w500${path}`]] : []
+      if (!near || (!path && !runtime)) return []
+      return [
+        [id, { picture: path ? `https://image.tmdb.org/t/p/w500${path}` : undefined, runtime: runtime ? `${runtime} min` : undefined }],
+      ]
     }),
   )
 }
 
 /** Those of one season. `episodes`: of the whole series, in order. */
-export async function fetchStills(imdb: string, episodes: Episode[], season: number, key: string): Promise<Record<string, string>> {
+export async function fetchStills(imdb: string, episodes: Episode[], season: number, key: string): Promise<Record<string, EpisodeInfo>> {
   const id = await find('tv', imdb, key)
   if (!id) return {}
   const { seasons } = await getJson<{ seasons: { season_number: number; episode_count: number }[] }>(address(`tv/${id}`, key))

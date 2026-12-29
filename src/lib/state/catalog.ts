@@ -7,6 +7,7 @@ import type {
   AnimeInfo,
   Catalog,
   CatalogView,
+  EpisodeInfo,
   Manifest,
   ManifestCatalog,
   Meta,
@@ -280,8 +281,8 @@ export async function fetchCredits(meta: Meta): Promise<TitleInfo> {
   )
 }
 
-/** Pictures of the episodes of a season, by id, for those the addon has none for. Nothing without a key of TMDB. */
-export async function fetchPictures(meta: Meta, season: number) {
+/** What the addon does not say about the episodes of a season, by id. Nothing without a key of TMDB. */
+export async function fetchEpisodes(meta: Meta, season: number): Promise<Record<string, EpisodeInfo>> {
   const imdb = imdbId(meta)
   const { tmdb } = app.prefs
   if (!imdb || !tmdb || isAnimeId(meta.id)) return {} // the page of an anime only holds one season: the places would be wrong

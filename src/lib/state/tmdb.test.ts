@@ -18,13 +18,16 @@ test('pictures of the episodes: by place, never those of another date', () => {
   const episode = (id: string, released?: string) => ({ id, season: 2, released })
   const episodes = [episode('a', '2025-01-10T14:00:00Z'), episode('b', '2025-01-17T03:00:00Z'), episode('c', '2025-01-24'), episode('d')]
   const stills = [
-    { air_date: '2025-01-10', still_path: '/1.jpg' },
+    { air_date: '2025-01-10', still_path: '/1.jpg', runtime: 52 },
     { air_date: '2025-01-16', still_path: '/2.jpg' },
     { air_date: '2025-01-31', still_path: '/3.jpg' },
     { air_date: '2025-02-07', still_path: '/4.jpg' },
   ]
   const w = 'https://image.tmdb.org/t/p/w500'
-  assert.deepEqual(matchStills(episodes, stills), { a: `${w}/1.jpg`, b: `${w}/2.jpg` })
+  assert.deepEqual(matchStills(episodes, stills), {
+    a: { picture: `${w}/1.jpg`, runtime: '52 min' },
+    b: { picture: `${w}/2.jpg`, runtime: undefined },
+  })
   assert.deepEqual(matchStills(episodes, [{ air_date: '2025-01-10', still_path: null }]), {})
 })
 
@@ -43,7 +46,7 @@ test('pictures of a season: only the seasons of TMDB that hold it are asked', as
   }) as typeof fetch
   const episodes = [1, 2, 3].map((n) => ({ id: `e${n}`, season: n < 3 ? 1 : 2, released: `2025-01-0${n}` }))
   const found = await fetchStills('tt1', episodes, 2, 'k').finally(() => (globalThis.fetch = real))
-  assert.deepEqual(found, { e3: 'https://image.tmdb.org/t/p/w500/3.jpg' })
+  assert.deepEqual(found, { e3: { picture: 'https://image.tmdb.org/t/p/w500/3.jpg', runtime: undefined } })
   assert.deepEqual(asked.slice(2), ['/3/tv/7/season/1'])
 })
 

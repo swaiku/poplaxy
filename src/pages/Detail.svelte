@@ -10,9 +10,9 @@
     catalogs,
     fetchAnime,
     fetchCredits,
+    fetchEpisodes,
     fetchExtras,
     fetchMeta,
-    fetchPictures,
     fetchStreams,
     fetchTrailers,
     rowOf,
@@ -177,7 +177,7 @@
     {@attach leaving((v) => (below = v))}
     bind:offsetHeight={first}
     data-snap={snap(first)}
-    class="flex min-h-dvh touch:min-h-full shrink-0 flex-col pt-8 pb-3"
+    class="flex min-h-dvh touch:min-h-full shrink-0 flex-col pt-4 docked:pt-18 pb-3"
   >
     <div class="flex flex-1 flex-col justify-end gap-4 px-(--gutter) pb-2">
       <Title meta={full} ratings={extras.ratings} age={extras.age} state={status} />
@@ -198,12 +198,12 @@
     </div>
 
     {#if isSeries && episodes.length}<Episodes
-        current={resume?.video.id}
+        {resume}
         {episodes}
-        pictures={(n) => fetchPictures(meta, n)}
+        details={(n) => fetchEpisodes(meta, n)}
+        runtime={full.runtime}
         background={meta.background?.replace('metahub.space/background/medium/', 'metahub.space/background/small/')}
         {target}
-        first={resume?.video.season}
         bind:season
         onselect={select}
       />{/if}

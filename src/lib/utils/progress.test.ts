@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   alongside,
+  around,
   firstVideo,
   isOver,
-  isSeen,
   losesPlace,
   markTitle,
   moveOn,
+  parts,
+  seenAmong,
   toggled,
   upcoming,
   withTitle,
@@ -105,10 +107,10 @@ test('what to play: the movie, or the first episode that is not a special', () =
 test('watched: remembered, or before the episode to resume', () => {
   const episodes = ['a', 'b', 'c'].map((id, i) => ({ id, season: 1, episode: i + 1 }))
   assert.deepEqual(
-    episodes.map((v) => isSeen(v.id, episodes, ['c'], 'b')),
+    episodes.map((v) => seenAmong(episodes, ['c'], 'b').has(v.id)),
     [true, false, true],
   )
-  assert.ok(!isSeen('a', episodes, []))
+  assert.ok(!seenAmong(episodes, []).has('a'))
   const meta = { id: 'x', type: 'movie' }
   assert.ok(isOver({ meta, video: { id: 'x' }, pos: 95, dur: 100 }) && !isOver({ meta, video: { id: 'x' }, pos: 0, dur: 0 }))
 })
@@ -164,4 +166,19 @@ test('watching along: it counts for them too, but never takes them back', () => 
   assert.equal(alongside(half, at(1, 10))!.progress, half.progress) // further in the same episode
   const third = { progress: updateProgress([], at(3, 20)), seen: [] }
   assert.deepEqual(alongside(third, at(1, 99)), { progress: third.progress, seen: ['s:1:1'] }) // at a later episode
+})
+
+test('a long list is cut into parts, and a short one starts just before the current item', () => {
+  const list = [1, 2, 3, 4, 5, 6, 7]
+  assert.deepEqual(parts(list, 3), [[1, 2, 3], [4, 5, 6], [7]])
+  assert.deepEqual(parts([], 3), [])
+  assert.deepEqual(
+    [0, 3, 6].map((index) => around(list, index, 3)),
+    [
+      [1, 2, 3],
+      [3, 4, 5],
+      [5, 6, 7],
+    ],
+  )
+  assert.deepEqual(around([1, 2], 1, 3), [1, 2])
 })

@@ -7,7 +7,7 @@
   import { t } from '$lib/i18n'
   import { episodeTag } from '$lib/i18n/format'
   import { app } from '$lib/state/app.svelte'
-  import { fetchPictures } from '$lib/state/catalog'
+  import { fetchEpisodes } from '$lib/state/catalog'
   import type { Meta, Video } from '$lib/types'
   import { clock } from '$lib/utils/time'
 
@@ -29,7 +29,7 @@
   const missing = $derived(!thumbnail || broken.has(thumbnail))
   $effect(() => {
     const { id, season } = next
-    if (missing && season) fetchPictures(meta, season).then((pictures) => id === next.id && (found = pictures[id]))
+    if (missing && season) fetchEpisodes(meta, season).then((infos) => id === next.id && (found = infos[id]?.picture))
   })
   const picture = $derived([thumbnail, found, meta.background].find((src) => src && !broken.has(src)))
   const blurred = $derived(app.prefs.blurUnseen && picture !== meta.background && !app.seen.includes(next.id))

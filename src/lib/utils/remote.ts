@@ -200,6 +200,10 @@ function move(e: KeyboardEvent) {
   const quick = fast && (e.key === 'ArrowUp' || e.key === 'ArrowDown')
   const beside = neighbour(from, e.key)
   if (beside) return focus(beside, quick)
+  // Rows that go together (seasons, then episodes): the current item may not be above or below this one.
+  const row = ARROWS[e.key][1] ? from.closest('.shelf')?.closest('section') : null
+  const linked = find(e.key === 'ArrowDown' ? row?.nextElementSibling : row?.previousElementSibling, '.shelf [data-entry]')
+  if (row?.querySelector('[data-entry]') && linked) return focus(linked, quick)
   // The content of the page first: the row above, off screen, is further away than the tab bar.
   const rows = from.closest<HTMLElement>('.vt-rows, .vt-content')
   // Side menu: entered from its right, left the same way.
@@ -229,6 +233,10 @@ function move(e: KeyboardEvent) {
   const enters = !e.repeat && next?.matches('.card') && !from.matches('.card')
   const shown = enters && find(next?.parentElement, '.card.open')
   if (shown) return focus(shown)
+  // Row with a current item: entered through it, wherever we come from.
+  const shelf = next?.closest<HTMLElement>('.shelf')
+  const entry = ARROWS[e.key][1] && !shelf?.contains(from) && find(shelf, '[data-entry]')
+  if (entry) return focus(entry, quick)
   if (next) {
     // The menu is entered through the open tab, otherwise going up would change page.
     const menu = next.closest('nav')
