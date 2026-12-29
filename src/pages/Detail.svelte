@@ -56,7 +56,8 @@
 
   // The page is complete with the addons alone: these two only add to it, when there is a key.
   let extras = $state.raw<TitleInfo>({})
-  fetchExtras(preview).then((found) => (extras = found))
+  let answered = $state(false) // by MDBList, which may have titles to recommend
+  fetchExtras(preview).then((found) => ((extras = found), (answered = true)))
   let credits = $state.raw<TitleInfo>({})
   fetchCredits(preview).then((found) => (credits = found))
   let anime = $state.raw<AnimeInfo>()
@@ -228,7 +229,7 @@
     {#if !order.length}{#each sagas as saga (saga.url)}<Row catalog={saga} without={meta.id} class="h-68 shrink-0" hideEmpty />{/each}{/if}
   {/if}
   {#if !loading && recommended}<Row catalog={recommended} without={meta.id} class="h-68 shrink-0" />
-  {:else if !loading && similar}
+  {:else if !loading && answered && similar}
     <!-- A row only loads once, and the genre may change when TMDB answers. -->
     {#key similar.url}<Row
         catalog={{ ...similar, title: t('More like this · {genre}', { genre: t(genre ?? '') }) }}

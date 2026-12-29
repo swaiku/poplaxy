@@ -19,6 +19,9 @@ export interface Ids {
 }
 const seasonOf = (ids?: Ids | null) => ids?.['thetvdb-season'] ?? ids?.['themoviedb-season'] ?? undefined
 
+interface Relations {
+  edges: { relationType: string; node: { id: number; type: string; format?: string | null; isAdult?: boolean; relations?: Relations } }[]
+}
 export interface Media {
   id: number
   type?: string
@@ -34,7 +37,7 @@ export interface Media {
   coverImage?: { extraLarge?: string | null }
   genres?: string[]
   nextAiringEpisode?: { episode: number; airingAt: number } | null
-  relations?: { edges: { relationType: string; node: { id: number; type: string } }[] }
+  relations?: Relations
 }
 const FIELDS =
   'id type format isAdult status title{english romaji} startDate{year month day} episodes duration description bannerImage coverImage{extraLarge} genres nextAiringEpisode{episode airingAt}'
@@ -83,7 +86,7 @@ async function ask<T>(query: string, variables: object): Promise<T> {
 }
 
 /** In the order of the titles, null for those ARM does not know. */
-const idsOf = (media: { id: number }[]) =>
+const idsOf = async (media: { id: number }[]) =>
   media.length
     ? getJson<(Ids | null)[]>(
         `${ARM}/ids`,
@@ -162,11 +165,17 @@ export function animeState(media: Media[], series: boolean, now = Date.now()) {
 
 // What belongs to the same story. A spin-off or an adaptation is another one, a shared character even more so.
 const STORY = ['PREQUEL', 'SEQUEL', 'PARENT', 'SIDE_STORY', 'SUMMARY']
-const ROUNDS = 5
+const ROUNDS = 3
 const MOST = 50 // titles in a page of AniList
-const MEDIA = `query($ids:[Int]){Page(perPage:${MOST}){media(id_in:$ids,type:ANIME,isAdult:false,format_not:MUSIC){${FIELDS} relations{edges{relationType(version:2) node{id type}}}}}}`
+const MEDIA = `query($ids:[Int]){Page(perPage:${MOST}){media(id_in:$ids,type:ANIME,isAdult:false,format_not:MUSIC){${FIELDS} relations{edges{relationType(version:2) node{id type format isAdult relations{edges{relationType(version:2) node{id type format isAdult}}}}}}}}}`
 
-/** AniList only gives the direct relations of a title: those of the ones found are asked for in turn. */
+/** The titles of the same story around one, as far as its relations were asked for. */
+export const related = ({ relations }: Pick<Media, 'relations'>): number[] =>
+  (relations?.edges ?? [])
+    .filter(({ relationType, node }) => node.type === 'ANIME' && STORY.includes(relationType) && !node.isAdult && node.format !== 'MUSIC')
+    .flatMap(({ node }) => [node.id, ...related(node)])
+
+/** Relations are asked for two at a time: AniList counts the requests, not what is nested in them. Those of the last ones are asked for in turn. */
 async function story(from: number[]) {
   const asked = new Set<number>()
   const found: Media[] = []
@@ -175,9 +184,7 @@ async function story(from: number[]) {
     ids.forEach((id) => asked.add(id))
     const { media } = (await ask<{ Page: { media: Media[] } }>(MEDIA, { ids })).Page
     found.push(...media)
-    const related = media.flatMap((m) => m.relations?.edges ?? [])
-    const next = related.filter((r) => r.node.type === 'ANIME' && STORY.includes(r.relationType)).map((r) => r.node.id)
-    ids = [...new Set(next)].filter((id) => !asked.has(id)).slice(0, MOST - asked.size)
+    ids = [...new Set(media.flatMap(related))].filter((id) => !asked.has(id)).slice(0, MOST - asked.size)
   }
   return found
 }
@@ -238,9 +245,19 @@ export function fetchCharacters(id: number) {
 
 const SOURCES: Record<string, string> = { kitsu: 'kitsu', mal: 'myanimelist', anilist: 'anilist', anidb: 'anidb' }
 
+// By POST: with GET, ARM gives the same wrong title for every id (seen in December 2026).
 const idsFrom = (id: string) => {
   const [base, number] = id.split(':')
-  return getJson<Ids>(`${ARM}/ids?source=${SOURCES[base]}&id=${number}`)
+  return getJson<Ids | null>(`${ARM}/ids`, { [SOURCES[base]]: Number(number) })
+}
+
+const NAMED = 'query($search:String){Page(perPage:25){media(search:$search,type:ANIME,isAdult:false,format_not:MUSIC){id}}}'
+/** The seasons of a title of IMDb. ARM may know none of them by that id (seen in December 2026): they are then looked for by name, and only those it says are the same title are kept. */
+async function seasonsOf(imdb: string, name: string) {
+  const known = await getJson<Ids[]>(`${ARM}/imdb?id=${imdb}`).catch(() => [])
+  if (known.length) return known
+  const { media } = (await ask<{ Page: { media: { id: number }[] } }>(NAMED, { search: name })).Page
+  return (await idsOf(media)).filter((x) => x?.imdb === imdb)
 }
 
 interface Link {
@@ -260,7 +277,7 @@ export const platformsOf = (links: Link[]): Stream[] => {
 const platforms = new Map<number, Promise<Stream[]>>()
 /** Where to watch an anime known by an anime database only. */
 export async function fetchPlatforms(id: string) {
-  const { anilist } = await idsFrom(id)
+  const anilist = (await idsFrom(id))?.anilist
   if (!anilist) return []
   let request = platforms.get(anilist)
   if (!request) {
@@ -272,16 +289,17 @@ export async function fetchPlatforms(id: string) {
 }
 
 /** Undefined for a title that is not an anime. */
-export async function fetchAnimeInfo(id: string, imdb: string | undefined, kitsu: boolean): Promise<AnimeInfo | undefined> {
+export async function fetchAnimeInfo(id: string, imdb: string | undefined, name: string, kitsu: boolean): Promise<AnimeInfo | undefined> {
   const own = isAnimeId(id)
-  const known = own ? [await idsFrom(id)] : imdb ? await getJson<Ids[]>(`${ARM}/imdb?id=${imdb}`) : []
-  const main = (known.find((x) => x?.anilist && seasonOf(x) === 1) ?? known.find((x) => x?.anilist))?.anilist
-  if (!main) return
+  const known = own ? [await idsFrom(id)] : imdb ? await seasonsOf(imdb, name) : []
   const found = await story(known.flatMap((x) => x?.anilist ?? []).slice(0, MOST))
   const media = inReleaseOrder(found)
+  const ids = await idsOf(media).catch(() => [])
+  // The first season may only come with the relations.
+  const same = own ? known : [...known, ...ids.filter((x) => x?.imdb === imdb)]
+  const main = (same.find((x) => x?.anilist && seasonOf(x) === 1) ?? known.find((x) => x?.anilist))?.anilist
   const first = media.find((m) => m.id === main)
-  if (!first) return
-  const ids = await Promise.resolve(idsOf(media)).catch(() => [])
+  if (!main || !first) return
   return {
     genres: named(first.genres),
     state: animeState([first, ...media.filter((m) => m !== first)], !own && first.format !== 'MOVIE'),

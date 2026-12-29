@@ -4,6 +4,7 @@ import {
   cinemaDates,
   collectionMetas,
   fetchStills,
+  fetchTitle,
   fetchTitles,
   genreNames,
   knownFor,
@@ -45,9 +46,14 @@ test('pictures of a season: only the seasons of TMDB that hold it are asked', as
     return Response.json(answer(pathname))
   }) as typeof fetch
   const episodes = [1, 2, 3].map((n) => ({ id: `e${n}`, season: n < 3 ? 1 : 2, released: `2025-01-0${n}` }))
-  const found = await fetchStills('tt1', episodes, 2, 'k').finally(() => (globalThis.fetch = real))
+  const found = await fetchStills('tt1', episodes, 2, 'k')
   assert.deepEqual(found, { e3: { picture: 'https://image.tmdb.org/t/p/w500/3.jpg', runtime: undefined } })
   assert.deepEqual(asked.slice(2), ['/3/tv/7/season/1'])
+  // The details, the other seasons of the same one and a second visit ask for nothing more.
+  await Promise.all([fetchTitle('series', 'tt1', 'k'), fetchStills('tt1', episodes, 1, 'k'), fetchStills('tt1', episodes, 2, 'k')]).finally(
+    () => (globalThis.fetch = real),
+  )
+  assert.equal(asked.length, 3)
 })
 
 test('collections: in the order of release, without the movies IMDb does not know', () => {
@@ -119,18 +125,25 @@ test('TMDB catalogs: series with their IMDb id, without those that have none', (
 test('TMDB catalogs: a title that fails does not empty the row, all of them do', async () => {
   const real = globalThis.fetch
   let down = false
+  const asked: string[] = []
   globalThis.fetch = (async (url: string) => {
     const { pathname } = new URL(url)
-    if (pathname === '/3/discover/tv') return Response.json({ results: [{ id: 1 }, { id: 2 }] })
-    if (down || pathname !== '/3/tv/1') return new Response('', { status: 429 })
-    return Response.json({ id: 1, name: 'A', external_ids: { imdb_id: 'tt1' } })
+    asked.push(pathname)
+    if (pathname === '/3/discover/tv') return Response.json({ results: down ? [{ id: 3 }, { id: 4 }] : [{ id: 1 }, { id: 2 }] })
+    if (down || pathname !== '/3/tv/1') return new Response('', { status: 500 })
+    return Response.json({ id: 1, name: 'A', external_ids: { imdb_id: 'tt-row' } })
   }) as typeof fetch
   try {
     const { url } = tmdbCatalogs('k', 'series', genreNames('series')[2])[0]
     assert.deepEqual(
       (await fetchTitles(url)).map((m) => [m.id, m.type]),
-      [['tt1', 'series']],
+      [['tt-row', 'series']],
     )
+    const [again] = await fetchTitles(tmdbCatalogs('k', 'series', genreNames('series')[3])[0].url)
+    assert.equal(again.name, 'A')
+    assert.equal(asked.filter((path) => path === '/3/tv/1').length, 1) // the other catalog already had it
+    await fetchTitle('series', 'tt-row', 'k')
+    assert.ok(!asked.some((path) => path.includes('/find/'))) // the row already gave its number
     down = true
     await assert.rejects(fetchTitles(url))
   } finally {
@@ -158,8 +171,8 @@ test('TMDB actors: movies and series are each asked at their own address', async
     if (pathname.startsWith('/3/person/'))
       return Response.json({
         cast: [
-          { id: 1, media_type: 'tv', vote_count: 2 },
-          { id: 2, media_type: 'movie', vote_count: 1 },
+          { id: 11, media_type: 'tv', vote_count: 2 },
+          { id: 12, media_type: 'movie', vote_count: 1 },
         ],
       })
     return Response.json({ id: 1, title: pathname, external_ids: { imdb_id: `tt${pathname.at(-1)}` } })
@@ -169,8 +182,8 @@ test('TMDB actors: movies and series are each asked at their own address', async
     assert.deepEqual(
       (await fetchTitles(cast![0].titles!.url)).map((m) => [m.type, m.name]),
       [
-        ['series', '/3/tv/1'],
-        ['movie', '/3/movie/2'],
+        ['series', '/3/tv/11'],
+        ['movie', '/3/movie/12'],
       ],
     )
   } finally {

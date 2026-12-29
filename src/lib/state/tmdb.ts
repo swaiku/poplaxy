@@ -3,6 +3,7 @@ import { locale, t } from '$lib/i18n'
 import { countryName } from '$lib/i18n/format'
 import type { Catalog, CatalogView, Episode, EpisodeInfo, Meta, TitleInfo } from '$lib/types'
 import { getJson } from '$lib/utils/http'
+import { once } from '$lib/utils/once'
 import { picture } from '$lib/utils/protocol'
 
 export const TMDB = 'https://api.themoviedb.org/3'
@@ -160,6 +161,8 @@ export function knownFor(cast: Role[], page: number) {
   return once.slice((page - 1) * PAGE, page * PAGE)
 }
 
+const numbers = new Map<string, number>() // on TMDB, by media and IMDb id: those of the titles already seen in a row
+const listed = once<Meta[]>() // the same titles come back from one catalog to the other
 /** Titles of a catalog. TMDB lists them without the IMDb id the addons need: each one is asked for its own. */
 export async function fetchTitles(url: string) {
   const { pathname, searchParams } = new URL(url)
@@ -168,11 +171,14 @@ export async function fetchTitles(url: string) {
   const answer = await getJson<{ results: Listed[] } | { cast: Role[] }>(url)
   const results = 'cast' in answer ? knownFor(answer.cast, Number(searchParams.get('page') ?? 1)) : answer.results
   const answers = await Promise.allSettled(
-    results.map(async ({ id, media_type: own = media }) =>
-      titleMetas(
-        [await getJson<Title>(address(`${own}/${id}`, key, `&append_to_response=external_ids${own === 'movie' ? ',release_dates' : ''}`))],
-        own === 'tv' ? 'series' : 'movie',
-      ),
+    results.map(({ id, media_type: own = media }) =>
+      listed(`${own}/${id}`, async () => {
+        const extra = own === 'tv' ? 'external_ids' : 'release_dates'
+        const title = await getJson<Title>(address(`${own}/${id}`, key, `&append_to_response=${extra}`))
+        const metas = titleMetas([title], own === 'tv' ? 'series' : 'movie')
+        for (const meta of metas) numbers.set(`${own}/${meta.id}`, id)
+        return metas
+      }),
     ),
   )
   if (results.length && answers.every((a) => a.status === 'rejected')) throw new Error('TMDB does not answer')
@@ -229,6 +235,8 @@ export function titleInfo(title: Title, key: string, type = 'movie'): TitleInfo 
 }
 
 async function find(media: 'movie' | 'tv', imdb: string, key: string) {
+  const number = numbers.get(`${media}/${imdb}`)
+  if (number) return number
   type Found = Record<'movie_results' | 'tv_results', { id: number }[]>
   const found = await getJson<Found>(address(`find/${imdb}`, key, '&external_source=imdb_id'))
   return found[`${media}_results`][0]?.id
@@ -255,23 +263,47 @@ export function matchStills(episodes: Episode[], stills: Still[]): Record<string
   )
 }
 
+interface Known {
+  id: number
+  info: TitleInfo
+  seasons: { season_number: number; episode_count: number }[]
+}
+const known = once<Known | undefined>()
+/** Its number on TMDB and its details. Nothing for a title TMDB does not know. */
+const fetchKnown = (type: string, imdb: string, key: string) =>
+  known(`${type}/${imdb}`, async () => {
+    const [media, credits] = type === 'series' ? (['tv', 'aggregate_credits'] as const) : (['movie', 'credits'] as const)
+    const id = await find(media, imdb, key)
+    if (!id) return
+    const title = await getJson<Title & Partial<Known>>(address(`${media}/${id}`, key, `&append_to_response=${credits}`))
+    return { id, info: titleInfo(title, key, type), seasons: title.seasons ?? [] }
+  })
+
+const seasons = once<Still[]>()
 /** Those of one season. `episodes`: of the whole series, in order. */
 export async function fetchStills(imdb: string, episodes: Episode[], season: number, key: string): Promise<Record<string, EpisodeInfo>> {
-  const id = await find('tv', imdb, key)
-  if (!id) return {}
-  const { seasons } = await getJson<{ seasons: { season_number: number; episode_count: number }[] }>(address(`tv/${id}`, key))
+  const series = await fetchKnown('series', imdb, key)
+  if (!series) return {}
   const from = episodes.findIndex((v) => v.season === season)
   const to = episodes.findLastIndex((v) => v.season === season)
   const all: Still[] = []
   let start = 0
   await Promise.all(
-    seasons
+    series.seasons
       .filter((s) => s.season_number > 0)
       .map(async ({ season_number: number, episode_count: count }) => {
         const first = start
         start += count
         if (first > to || start <= from) return
-        const { episodes: found } = await getJson<{ episodes: Still[] }>(address(`tv/${id}/season/${number}`, key))
+        const path = `tv/${series.id}/season/${number}`
+        const found = await seasons(path, async () =>
+          // Without their crew and guests, which are most of the answer.
+          (await getJson<{ episodes: Still[] }>(address(path, key))).episodes.map(({ air_date, still_path, runtime }) => ({
+            air_date,
+            still_path,
+            runtime,
+          })),
+        )
         found.slice(0, count).forEach((still, i) => (all[first + i] = still))
       }),
   )
@@ -279,11 +311,8 @@ export async function fetchStills(imdb: string, episodes: Episode[], season: num
 }
 
 /** Empty for a title TMDB does not know. */
-export async function fetchTitle(type: string, imdb: string, key: string): Promise<TitleInfo> {
-  const [media, credits] = type === 'series' ? (['tv', 'aggregate_credits'] as const) : (['movie', 'credits'] as const)
-  const id = await find(media, imdb, key)
-  return id ? titleInfo(await getJson<Title>(address(`${media}/${id}`, key, `&append_to_response=${credits}`)), key, type) : {}
-}
+export const fetchTitle = async (type: string, imdb: string, key: string): Promise<TitleInfo> =>
+  (await fetchKnown(type, imdb, key))?.info ?? {}
 
 /** A collection does not give the IMDb ids the addons need: each movie is asked for its own. */
 export async function fetchCollection(url: string) {

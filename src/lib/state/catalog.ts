@@ -32,6 +32,7 @@ import {
   wholeSeries,
 } from '$lib/utils/protocol'
 import { addRecent, mergeResults, plain, realFirst } from '$lib/utils/search'
+import { once } from '$lib/utils/once'
 import { seasonOrder } from '$lib/utils/progress'
 import { active } from './addons.svelte'
 import { ANILIST, animeCatalogs, animeGenres, animeSearch, fetchAnimeInfo, fetchAnimeList, fetchPlatforms } from './anilist'
@@ -249,33 +250,20 @@ export async function fetchExtras(meta: Meta): Promise<TitleInfo> {
   )
 }
 
-const stories = new Map<string, Promise<AnimeInfo | undefined>>()
+const stories = once<AnimeInfo | undefined>()
 /** What AniList knows of an anime. Only asked for animation: the other titles are never sent. */
 export async function fetchAnime(meta: Meta) {
   const kinds = [meta.genres ?? meta.genre ?? []].flat()
   if (!isAnimeId(meta.id) && !kinds.some((g) => ['Animation', 'Anime', t('Animation')].includes(g))) return
-  let request = stories.get(meta.id)
-  if (!request) {
-    request = fetchAnimeInfo(meta.id, imdbId(meta), knowsKitsu())
-    request.catch(() => stories.delete(meta.id))
-    stories.set(meta.id, request)
-  }
-  return request.catch(() => undefined)
+  return stories(meta.id, () => fetchAnimeInfo(meta.id, imdbId(meta), meta.name, knowsKitsu())).catch(() => undefined)
 }
 
-const credits = new Map<string, Promise<TitleInfo>>()
-/** What TMDB adds; nothing without a key. Kept, since the featured titles come back in turn. */
+/** What TMDB adds; nothing without a key. */
 export async function fetchCredits(meta: Meta): Promise<TitleInfo> {
   const imdb = imdbId(meta)
   const { tmdb } = app.prefs
   if (!imdb || !tmdb) return {}
-  let request = credits.get(imdb)
-  if (!request) {
-    request = tmdbTitle(meta.type, imdb, tmdb)
-    request.catch(() => credits.delete(imdb))
-    credits.set(imdb, request)
-  }
-  return request.then(
+  return tmdbTitle(meta.type, imdb, tmdb).then(
     (info) => ofSeason(meta, info),
     () => ({}),
   )
