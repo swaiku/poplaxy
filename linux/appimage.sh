@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 TOOL=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/8fce900c0d91225180d851f8ded1b24df5f16a11/useful-tools/quick-sharun.sh
 TOOL_SHA256=262b260e78d9636ba48a4d932048c669e433d21be23a0b1dbb884ae561380ec6
 
-pacman -Syu --noconfirm --needed base-devel rust gtk4 webkitgtk-6.0 mpv gst-plugins-good wget strace xorg-server-xvfb zsync file patchelf
+pacman -Syu --noconfirm --needed base-devel rust gtk4 webkitgtk-6.0 mpv gst-plugins-good wget strace xorg-server-xvfb xorg-xauth zsync file patchelf
 
 work=$(mktemp -d)
 wget -qO "$work/quick-sharun" "$TOOL"
@@ -40,4 +40,5 @@ done
 POPLAXY_DIST="$APPDIR/share/poplaxy" "$work/quick-sharun" "$CARGO_TARGET_DIR/release/poplaxy"
 # shellcheck disable=SC2016 # expanded when the app starts
 echo 'POPLAXY_DIST=${SHARUN_DIR}/share/poplaxy' >> "$APPDIR/.env"
-"$work/quick-sharun" --make-appimage
+# Starts the app once, to store first the files it opens first: its window comes about a quarter sooner. Needs FUSE.
+OPTIMIZE_LAUNCH=1 GTK_A11Y=none dbus-run-session -- "$work/quick-sharun" --make-appimage
