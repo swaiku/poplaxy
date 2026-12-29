@@ -1,7 +1,8 @@
+//! Installs the new version, then opens it. For the AppImage, see `appimage.rs`.
 //! The Flatpak updates itself, through the portal: only from the repository it was installed from, signed with the same key.
 //! https://docs.flatpak.org/en/latest/libflatpak-api-reference.html#gdbus-org.freedesktop.portal.Flatpak
 
-use crate::APP;
+use crate::{APP, appimage};
 use gtk::{gio, glib, prelude::*};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -30,14 +31,17 @@ enum Step {
     Permissions,
 }
 
-/// The AppImage has no portal: it is replaced by hand, or by Homebrew.
-pub fn available() -> bool {
+fn flatpak() -> bool {
     Path::new("/.flatpak-info").exists()
+}
+
+pub fn available() -> bool {
+    flatpak() || appimage::file().is_some()
 }
 
 /// Flatpak leaves this file in the version that runs once another one took its place, whoever asked for it.
 fn installed() -> bool {
-    Path::new("/app/.updated").exists()
+    Path::new("/app/.updated").exists() || appimage::installed()
 }
 
 fn step(info: &glib::VariantDict) -> Step {
@@ -59,7 +63,23 @@ pub fn install() {
     if installed() {
         return tell("ready", 0);
     }
+    if appimage::running() {
+        return;
+    }
     glib::spawn_future_local(async {
+        if !flatpak() {
+            let last = Cell::new(0);
+            let told = move |percent| {
+                if last.replace(percent) != percent {
+                    tell("running", percent);
+                }
+            };
+            let result = appimage::install(told).await;
+            if let Err(error) = &result {
+                eprintln!("No update: {error}");
+            }
+            return tell(if result.is_ok() { "ready" } else { "failed" }, 0);
+        }
         if let Err(error) = ask().await {
             eprintln!("No update: {error}");
             finish("failed");
@@ -149,7 +169,7 @@ pub fn start_again() {
     }
 }
 
-fn spawn() -> Result<(), glib::Error> {
+fn spawn() -> Result<(), Box<dyn std::error::Error>> {
     let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE)?;
     let call = |to: &str, path: &str, method: &str, values: glib::Variant| {
         bus.call_sync(
@@ -171,6 +191,9 @@ fn spawn() -> Result<(), glib::Error> {
         "ReleaseName",
         (crate::APP_ID,).to_variant(),
     )?;
+    if !flatpak() {
+        return Ok(appimage::start(&appimage::file().ok_or("no AppImage")?)?);
+    }
     let bytes = |text: String| [text.as_bytes(), b"\0"].concat();
     let values = (
         bytes("/".into()),

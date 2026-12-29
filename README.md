@@ -99,7 +99,7 @@ Everything is on the [releases page](https://github.com/swaiku/poplaxy/releases/
 | **Linux**, Homebrew | The AppImage | `brew install --cask swaiku/tap/poplaxy` |
 | **Linux**, Nix | Built on your computer | `nix run github:swaiku/poplaxy`, the version in development |
 
-On Linux, the Flatpak updates from the app, with your other apps, or with `flatpak update`. The one from Homebrew updates with `brew upgrade`. An AppImage you downloaded updates with [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). A Flatpak of version 0.3.0 has to be replaced by hand once: `flatpak uninstall ch.jrmy.poplaxy`, which keeps your data, then install the new one.
+On Linux, the Flatpak updates from the app, with your other apps, or with `flatpak update`. The one from Homebrew updates with `brew upgrade`. An AppImage you downloaded updates from the app too, as long as its folder can be written to. Up to version 0.6.0, it updates with [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) or [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate). A Flatpak of version 0.3.0 has to be replaced by hand once: `flatpak uninstall ch.jrmy.poplaxy`, which keeps your data, then install the new one.
 
 On a computer plugged into a TV, start it with `--tv`: full screen, and sized for a couch.
 
