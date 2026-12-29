@@ -2,17 +2,13 @@
 
 Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).
 
+## v0.5.1 (2026-12-28)
+
+### 🐛 Fixes
+
+- Resume and move through the videos that have no index, on Android (#32) ([bd7f2ec](https://github.com/swaiku/poplaxy/commit/bd7f2ece93c821ada21038bbb4727b0c0084a69b))
+
 ## v0.5.0 (2026-12-28)
-
-Poplaxy now runs on Android phones and tablets, and can update itself.
-
-**Phones and tablets.** It is the same app as on the TV, with a menu under your thumb. In the player, tap twice on a side to jump, slide on the left to set the brightness, and pinch to fill the screen. When you leave the app, what you watch goes on in a small window, and the radio keeps playing with the screen off.
-
-**Updates.** On Android and with the Flatpak, a button now installs the new version from the app. Versions 0.4.1 and older do not have it: install this one the usual way, one last time.
-
-**Series.** The page of a series says when its next episode comes out, and a series you are up to date with comes back in "Continue watching" that day. Series you had already finished are only followed once you mark them as watched again. With a TMDB key, missing pictures of episodes are filled in.
-
-**Playback.** On Android, Poplaxy can now play the sound formats your device cannot decode, such as DTS and TrueHD.
 
 ### ✨ Features
 
@@ -31,6 +27,7 @@ Poplaxy now runs on Android phones and tablets, and can update itself.
 ### 📝 Documentation
 
 - Say that Poplaxy runs on every Android device, not only TVs (#26) ([d5a59c4](https://github.com/swaiku/poplaxy/commit/d5a59c4d94ac8f85df6a749fe3da685a2ddc45e8))
+- Introduce the new features of v0.5.0 ([a4cc7bc](https://github.com/swaiku/poplaxy/commit/a4cc7bc50cf27a841a7e23000dc5273e94ca0c4c))
 
 ## v0.4.1 (2026-12-26)
 
