@@ -500,6 +500,10 @@ html:not(.docked) .btn:focus > .name {
   background: rgb(255 255 255 / 0.2);
   color: #fff;
 }
+/* Alone on the picture: the highlight goes over the dark background, instead of replacing it. */
+.mouse .surface:is(.icon, .pill):focus {
+  background: linear-gradient(rgb(255 255 255 / 0.2) 0 0) rgb(11 16 32 / 0.72);
+}
 
 .slider {
   position: relative;
