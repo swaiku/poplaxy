@@ -47,15 +47,15 @@
   >
 {/snippet}
 
-<!-- On a phone: what starts something on the first line, the rest below. -->
+<!-- On a phone: what starts something on the first line, the rest below. Together, their widths leave no room for another button. -->
 <div class="flex flex-wrap gap-3">
   <button
     bind:this={playButton}
     id="play-{meta.id}"
     data-first
-    class="btn btn-lg docked:narrow:-order-1 docked:narrow:px-4 docked:narrow:text-base whitespace-nowrap {onaddon
+    class="btn btn-lg docked:narrow:-order-1 docked:narrow:px-3 docked:narrow:text-base whitespace-nowrap {onaddon
       ? 'docked:narrow:w-full'
-      : 'docked:narrow:flex-auto'} {layout.docked ? 'btn-primary' : ''}"
+      : 'docked:narrow:grow docked:max-sm:basis-[54%]'} {layout.docked ? 'btn-primary' : ''}"
     aria-busy={busy}
     onclick={() => (onaddon ? onaddon() : onplay())}
   >
@@ -69,7 +69,7 @@
   {#if target && !onaddon}
     <button
       id="sources-{meta.id}"
-      class="btn btn-lg docked:narrow:-order-1 docked:narrow:flex-auto docked:narrow:px-4 docked:narrow:text-base"
+      class="btn btn-lg docked:narrow:-order-1 docked:narrow:grow docked:max-sm:basis-[34%] docked:narrow:px-3 docked:narrow:text-base"
       onclick={onsources}><List class="size-5" />{t('Sources')}</button
     >
   {/if}
