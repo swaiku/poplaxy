@@ -37,25 +37,7 @@
   {/if}
 </Group>
 
-<Group title={t('From one episode to the next')}>
-  <Toggle
-    id="next-toggle"
-    on={app.prefs.autoNext}
-    label={t('Play the next episode automatically')}
-    hint={t('Otherwise, the player closes at the end.')}
-    onclick={() => setPref('autoNext', !app.prefs.autoNext)}
-  />
-  <Steps
-    id="next-wait"
-    label={t('Time to choose before the next episode')}
-    hint={t('From the start of the credits, or just before the end when it is unknown.')}
-    value={app.prefs.nextWait}
-    min={10}
-    max={30}
-    step={5}
-    text={seconds}
-    onchange={(v) => setPref('nextWait', v)}
-  />
+<Group title={t('Intros and credits')}>
   <Toggle
     id="skip-toggle"
     on={app.prefs.skip}
@@ -75,6 +57,13 @@
       onclick={() => setPref('pauseHidden', !app.prefs.pauseHidden)}
     />
     {#if platform.engineOptions}
+      <Toggle
+        id="surround-toggle"
+        on={app.prefs.surround}
+        label={t('Surround sound')}
+        hint={t('When the speakers allow it. Turn it off if the voices are missing or too quiet.')}
+        onclick={() => setPref('surround', !app.prefs.surround)}
+      />
       <Toggle
         id="hwdec-toggle"
         on={app.prefs.hwdec}

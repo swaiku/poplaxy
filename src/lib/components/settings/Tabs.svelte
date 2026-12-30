@@ -1,13 +1,13 @@
 <script lang="ts">
-  // The tabs of the menu that can be added or removed: a list in the settings, large cards in the welcome guide.
+  // The tabs of the menu that can be added or removed: small buttons in the settings, large cards in the welcome guide.
   import { Check, Film, Radio, Tv } from '@lucide/svelte'
   import { t } from '$lib/i18n'
   import { toggleTab } from '$lib/state/addons.svelte'
   import { app, setPref } from '$lib/state/app.svelte'
   import { fetchCatalog, rowsOf } from '$lib/state/catalog'
   import Torii from '../Torii.svelte'
+  import Chips from './Chips.svelte'
   import Group from './Group.svelte'
-  import Toggle from './Toggle.svelte'
 
   let { cards = false }: { cards?: boolean } = $props()
 
@@ -79,15 +79,10 @@
     {/each}
   </div>
 {:else}
-  <Group title={t('Menu')} hint={t('Home, Explore and Settings are always there.')}>
-    {#each TABS as { id, label } (id)}
-      <Toggle
-        id="tab-{id}"
-        on={isOn(id)}
-        {label}
-        hint={id === 'radio' ? t('Stations from all over the world, thanks to Radio Browser.') : undefined}
-        onclick={() => toggle(id)}
-      />
-    {/each}
+  <Group
+    title={t('Menu')}
+    hint={t('Home, Explore and Settings are always there. The radio brings stations from all over the world, thanks to Radio Browser.')}
+  >
+    <Chips id="tab" label={t('Menu')} items={TABS} {isOn} ontoggle={toggle} />
   </Group>
 {/if}

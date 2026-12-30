@@ -52,12 +52,12 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 - **A real player.** mpv on Linux and Media3 on Android, with FFmpeg for the sound a device cannot decode: MKV, 4K and surround sound, where the device allows it.
 - **Audio and subtitles that follow you.** Set your languages once, in order. Subtitles have their own size, color and position.
 - **Skips and next episodes.** Intros, recaps and credits, then the next episode counts down.
-- **Profiles.** Each person has their own progress, lists and languages, and guests leave no trace.
+- **Profiles.** Each person has their own progress, lists, languages, menu and posters, and guests leave no trace.
 - **The same on every device, if you want.** Connect a [Simkl](https://simkl.com) account to find your progress, what you have seen, your list and your ratings on your TV, your phone and your computer.
 - **Anime.** Its own tab, with the watch order and the date of the next episode.
 - **Set up from a phone.** Scan a code on the TV, and type on a real keyboard. Save everything to a file from there too.
 - **No account, no ads, no tracking.** What you watch stays on your device, unless you connect Simkl. [See what is sent to whom](PRIVACY.md).
-- **Radio, if you want.** Live stations from all over the world, by country, language and genre, with your favorites one press away, and the song being played when the station gives it. Keep listening while you look for a movie, set a sleep timer, and let the screen go dark. On a phone, it goes on with the screen off. They come from the open directory [Radio Browser](https://www.radio-browser.info). Off by default: turn it on in the welcome guide, or in Settings, Interface.
+- **Radio, if you want.** Live stations from all over the world, by country, language and genre, with your favorites one press away, and the song being played when the station gives it. Keep listening while you look for a movie, set a sleep timer, and let the screen go dark. On a phone, it goes on with the screen off. They come from the open directory [Radio Browser](https://www.radio-browser.info). Off by default: turn it on in the welcome guide, or in Settings, Menu and catalogs.
 - **On your Discord profile, if you want.** On Linux, your contacts see what you are watching, or that you cannot choose. Off by default.
 - **In a small window.** On a phone or a tablet, what you watch or listen to goes on over the other apps.
 - **Part of your desktop.** On Linux, the media keys, the panel and the lock screen control playback.

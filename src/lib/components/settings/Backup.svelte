@@ -2,12 +2,11 @@
   // On the phone, it is the data of the TV: a TV has no place to keep a file.
   import { Download, Upload } from '@lucide/svelte'
   import { t } from '$lib/i18n'
-  import { phone } from '$lib/platform'
+  import { phone, saveFile } from '$lib/platform'
   import { restore } from '$lib/state/addons.svelte'
   import { toast } from '$lib/state/app.svelte'
   import { callTv } from '$lib/state/tv'
   import { backupFile, collect, readBackup, type Saved } from '$lib/utils/backup'
-  import Heading from './Heading.svelte'
 
   let picker: HTMLInputElement
   let busy = $state(false)
@@ -19,13 +18,10 @@
     const saved = phone ? await callTv<Saved>(phone, ['backup']) : collect(localStorage)
     busy = false
     if (!saved) return toast(t('The TV does not answer.'))
-    const url = URL.createObjectURL(new Blob([backupFile(saved)], { type: 'application/json' }))
-    const link = Object.assign(document.createElement('a'), {
-      href: url,
-      download: `poplaxy-${new Date().toISOString().slice(0, 10)}.json`,
+    saveFile(`poplaxy-${new Date().toISOString().slice(0, 10)}.json`, backupFile(saved), (ok) => {
+      if (ok) done = t('Saved.')
+      else toast(t('The file could not be saved.'))
     })
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 60_000) // iOS reads it after asking where to put it
   }
 
   async function bring() {
@@ -45,10 +41,9 @@
   }
 </script>
 
-<Heading
-  title={t('Backup')}
-  hint={t('Addons, settings, profiles, lists and progress in one file, to keep them safe or move them to another device.')}
-/>
+<p class="text-sm text-faint">
+  {t('Addons, settings, profiles, lists and progress in one file, to keep them safe or move them to another device.')}
+</p>
 <div class="flex flex-wrap gap-3">
   <button id="backup-save" class="btn btn-lg" disabled={busy} onclick={save}><Download class="size-5" />{t('Save to a file')}</button>
   <button id="backup-restore" class="btn btn-lg" disabled={busy} onclick={() => picker.click()}

@@ -13,6 +13,7 @@
   import Languages from '$lib/components/settings/Languages.svelte'
   import Phone from '$lib/components/settings/Phone.svelte'
   import Profiles from '$lib/components/settings/Profiles.svelte'
+  import QrDialog from '$lib/components/settings/QrDialog.svelte'
   import Tabs from '$lib/components/settings/Tabs.svelte'
   import Version from '$lib/components/settings/Version.svelte'
   import { app, save, setPref } from '$lib/state/app.svelte'
@@ -111,7 +112,7 @@
         <h2 class="text-lg font-bold">{t('Subtitle languages, by priority')}</h2>
         <Languages id="sub" value={app.prefs.subs} onchange={(v) => setPref('subs', v)} />
       {:else if step.id === 'addons'}<Addons />
-      {:else if step.id === 'integrations'}<Integrations welcome />
+      {:else if step.id === 'integrations'}<Integrations />
       {:else if step.id === 'discord'}<Discord />
       {:else}<Profiles welcome />{/if}
     </div>
@@ -133,3 +134,4 @@
     >
   </div>
 </div>
+<QrDialog />

@@ -36,8 +36,8 @@ export const platform = {
   nativePlayer: !!(android ?? linux),
   /** The settings can be edited from a phone, and web pages cannot be opened here. */
   phoneSetup: tv,
-  /** The page can save a file and open one. */
-  files: !android && !linux,
+  /** A file can be saved and opened. */
+  files: !android,
   /** What the page keeps stays out of reach of other sites: it can hold the access to an account. In a browser, only to develop. */
   accounts: !phone && (!!(android ?? linux) || import.meta.env.DEV),
   /** The app can tell the Discord of this computer what is being watched. */
@@ -123,8 +123,21 @@ export function installLatest() {
   else android?.update()
 }
 
+/** Saves a text where the person chooses; `onend` tells whether it worked, where that is known, and is not called when they change their mind. */
+export function saveFile(name: string, text: string, onend: (saved: boolean) => void) {
+  if (linux) {
+    window.__saved = onend
+    return linux.save(name, text)
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+  Object.assign(document.createElement('a'), { href: url, download: name }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000) // iOS reads it after asking where to put it
+}
+
 /** Closes the app and opens the version that was just installed. */
 export const restartUpdated = () => linux?.update?.('restart')
 
-/** Lets phones in and gives the address to open; empty without a local network. */
-export const phoneAddress = () => android?.phone() ?? ''
+/** Whether phones can open the settings, until the app is closed. */
+export const letPhones = (on: boolean) => android?.letPhones(on)
+/** Address to open on a phone: empty without a local network, nothing while phones are not let in. */
+export const phoneAddress = () => android?.phone() ?? undefined

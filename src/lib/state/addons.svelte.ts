@@ -7,7 +7,7 @@ import { GUEST } from '$lib/utils/profiles'
 import { addonBase } from '$lib/utils/protocol'
 import { app, save, setPref, tell, toast } from './app.svelte'
 import { KITSU } from './defaults'
-import { addProfile, removeProfile, updateProfile } from './profiles.svelte'
+import { addProfile, clearHistory, removeProfile, updateProfile } from './profiles.svelte'
 import { forgetKnown } from './simkl.svelte'
 
 type Active = Addon & { manifest: Manifest }
@@ -93,10 +93,17 @@ export function restore(file: string) {
 }
 
 // TV side of the phone settings: called by MainActivity.kt.
-const commands = { read() {}, setPref, addProfile, updateProfile, removeProfile, install, updateAddon, removeAddon } as unknown as Record<
-  string,
-  (...args: unknown[]) => void
->
+const commands = {
+  read() {},
+  setPref,
+  addProfile,
+  updateProfile,
+  removeProfile,
+  clearHistory,
+  install,
+  updateAddon,
+  removeAddon,
+} as unknown as Record<string, (...args: unknown[]) => void>
 if (platform.phoneSetup) {
   window.settings = (name, ...args) => {
     if (name === 'backup') return collect(localStorage)

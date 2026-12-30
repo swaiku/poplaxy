@@ -1,14 +1,18 @@
 <script lang="ts">
+  import { ChevronDown } from '@lucide/svelte'
   import about from 'virtual:about'
   import logo from '../../../assets/logo.svg'
   import { t } from '$lib/i18n'
   import { phone, platform } from '$lib/platform'
   import { app, setPref } from '$lib/state/app.svelte'
+  import { push } from '$lib/state/navigation'
   import { update } from '$lib/state/update.svelte'
   import UpdateButton from '../UpdateButton.svelte'
   import Credit from './Credit.svelte'
   import Group from './Group.svelte'
   import Toggle from './Toggle.svelte'
+
+  let licenses = $state(false) // several screens of names
 
   const REPOSITORY = 'https://github.com/swaiku/poplaxy'
   const LATEST = `${REPOSITORY}/releases/latest`
@@ -55,7 +59,6 @@
         name={t('Version {version} is available', { version: update.version })}
         detail={LATEST.replace('https://', '')}
         url={LATEST}
-        open
       />
     {/if}
     <Toggle
@@ -79,11 +82,19 @@
 >
   {#each SERVICES as [name, detail, url] (name)}<Credit {name} {detail} {url} />{/each}
 </Group>
-<Group title={t('Images and fonts')}>
-  {#each ARTWORK as [name, detail, license, url] (name)}<Credit {name} {detail} more={license} {url} />{/each}
-</Group>
-{#each COMPONENTS as { title, list } (title)}
-  <Group title={t('Components · {name}', { name: title })}>
-    {#each list as c (c.name)}<Credit name={c.name} detail={c.license} more={c.version} url={c.url} />{/each}
+{#if !phone}<button id="welcome-again" class="btn btn-lg self-start" onclick={() => push('welcome', {})}
+    >{t('See the welcome guide again')}</button
+  >{/if}
+<button id="about-licenses" class="btn btn-lg self-start" aria-expanded={licenses} onclick={() => (licenses = !licenses)}
+  >{t('Components and licenses')}<ChevronDown class="size-5 {licenses ? 'rotate-180' : ''}" /></button
+>
+{#if licenses}
+  <Group title={t('Images and fonts')}>
+    {#each ARTWORK as [name, detail, license, url] (name)}<Credit {name} {detail} more={license} {url} />{/each}
   </Group>
-{/each}
+  {#each COMPONENTS as { title, list } (title)}
+    <Group title={t('Components · {name}', { name: title })}>
+      {#each list as c (c.name)}<Credit name={c.name} detail={c.license} more={c.version} url={c.url} />{/each}
+    </Group>
+  {/each}
+{/if}

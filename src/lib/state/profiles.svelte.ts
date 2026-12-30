@@ -1,6 +1,6 @@
 import { phone } from '$lib/platform'
 import { t } from '$lib/i18n'
-import { DATA, freeColor, GUEST, keyOf, splitPrefs } from '$lib/utils/profiles'
+import { DATA, freeColor, GUEST, HISTORY, keyOf, splitPrefs } from '$lib/utils/profiles'
 import type { Profile } from '$lib/types'
 import { app, personal, save, tell } from './app.svelte'
 
@@ -37,6 +37,14 @@ export function removeProfile(id: string) {
   if (!phone) for (const key of ['prefs', 'simkl', ...DATA]) localStorage.removeItem(keyOf(key, id))
   saveProfiles()
   tell('removeProfile', id)
+}
+
+/** Of the profile in use. The name may come from a phone: nothing else can be cleared. */
+export function clearHistory(kind: (typeof HISTORY)[number]) {
+  if (!HISTORY.includes(kind)) return
+  app[kind] = []
+  save(kind, [])
+  tell('clearHistory', kind)
 }
 
 /** `together`: those who watch along. */

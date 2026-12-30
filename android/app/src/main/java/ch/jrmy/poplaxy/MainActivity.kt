@@ -203,11 +203,17 @@ class MainActivity : Activity() {
             player.handle(command, JSONTokener(value).nextValue())
         }
 
-        /** Lets phones in until the app is closed, and gives the address to open. */
+        /** Until the app is closed at most. The code is a new one each time: turning it off also locks out the phones already in. */
         @JavascriptInterface
-        fun phone(): String = synchronized(this@MainActivity) {
-            (phone ?: PhoneServer(this@MainActivity, ::settings).also { phone = it }).address()
+        fun letPhones(on: Boolean): Unit = synchronized(this@MainActivity) {
+            if (on == (phone != null)) return
+            phone?.close()
+            phone = if (on) PhoneServer(this@MainActivity, ::settings) else null
         }
+
+        /** Address to open on a phone, null while they are not let in. */
+        @JavascriptInterface
+        fun phone(): String? = synchronized(this@MainActivity) { phone?.address() }
 
         /** Takes no address: the page cannot choose what gets installed. */
         @JavascriptInterface

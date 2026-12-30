@@ -218,7 +218,7 @@ export interface SubtitleStyle {
 export type Criterion = 'language' | 'quality' | 'addon'
 
 /** What can be written on a poster. */
-export type CardInfo = 'rank' | 'release' | 'rating' | 'genre' | 'year' | 'runtime'
+export type CardInfo = 'rank' | 'release' | 'mine' | 'title' | 'rating' | 'kind' | 'genre' | 'year' | 'seasons' | 'runtime' | 'progress'
 
 /** Someone who shares the device. */
 export interface Profile {

@@ -6,18 +6,11 @@
   import { app, setPref } from '$lib/state/app.svelte'
   import type { SubtitleStyle } from '$lib/types'
   import Group from './Group.svelte'
-  import Heading from './Heading.svelte'
-  import Languages from './Languages.svelte'
   import Select from './Select.svelte'
   import Steps from './Steps.svelte'
   import Swatches from './Swatches.svelte'
   import Toggle from './Toggle.svelte'
 
-  const MODES = [
-    ['never', t('Never')],
-    ['foreign', t('When the audio is not in my language')],
-    ['always', t('Always')],
-  ] as const
   const LOOKS = [
     ['classic', t('Classic')],
     ['cinema', t('Cinema')],
@@ -37,31 +30,8 @@
   const SCREEN = 9 / 16 // the preview is as wide as the screen it stands for
 </script>
 
-<Group title={t('Display')}>
-  <Select
-    id="sub-mode"
-    label={t('Show the subtitles')}
-    hint={app.prefs.subMode === 'foreign'
-      ? t('My language is the first of the list below. A movie dubbed in it starts without subtitles.')
-      : undefined}
-    options={MODES}
-    value={app.prefs.subMode}
-    onchange={(v) => setPref('subMode', v)}
-  />
-</Group>
-
-<Heading
-  title={t('Subtitle languages, by priority')}
-  hint={app.prefs.subs.length
-    ? t('Each one is looked for in the file, then in the subtitle addons.')
-    : t('Without a language, no subtitles are shown.')}
-/>
-<Languages id="sub" value={app.prefs.subs} onchange={(v) => setPref('subs', v)} />
-
 <div class="appearance flex flex-col gap-6">
-  <div class="relative z-30">
-    <Heading title={t('Appearance')} hint={t('Subtitles stored as pictures, as on Blu-ray, keep their own look.')} />
-  </div>
+  <p class="relative z-30 text-sm text-faint">{t('Subtitles stored as pictures, as on Blu-ray, keep their own look.')}</p>
   <!-- Stays in view while the settings below scroll; its shadow hides them once they are above it. -->
   <div
     class="preview @container sticky top-0 z-20 aspect-8/3 shrink-0 overflow-hidden rounded-box bg-black shadow-[0_-5rem_0_var(--color-base-100)] narrow:top-20 phone:top-36"

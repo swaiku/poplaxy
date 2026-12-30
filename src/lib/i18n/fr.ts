@@ -79,9 +79,13 @@ export const fr: Record<string, string> = {
   Drawing: 'Dessin',
   'Drawing {number}': 'Dessin {number}',
   'Change profile, {name}': 'Changer de profil, {name}',
-  'When several people share this device. Each one has their own progress, lists, languages, menu and catalogs; the addons, the keys and the player settings are shared.':
-    'Quand plusieurs personnes partagent cet appareil. Chacun a sa progression, ses listes, ses langues, son menu et ses catalogues ; les extensions, les clés et les réglages du lecteur sont communs.',
+  'When several people share this device. Each one has their own progress, their lists and the settings under their name; the rest is shared.':
+    'Quand plusieurs personnes partagent cet appareil. Chacun a sa progression, ses listes et les réglages rangés sous son nom ; le reste est commun.',
+  'Only for {name}': 'Seulement pour {name}',
+  'For all the profiles': 'Pour tous les profils',
   'In use': 'Utilisé',
+  Use: 'Utiliser',
+  'Switch to {name}': 'Passer à {name}',
   'Delete everything of this profile?': 'Tout supprimer de ce profil ?',
   Name: 'Nom',
   'Add a profile': 'Ajouter un profil',
@@ -303,14 +307,16 @@ export const fr: Record<string, string> = {
 
   // Settings: catalogs
   Catalogs: 'Catalogues',
-  'On this screen': 'Sur cet écran',
+  'Menu and catalogs': 'Menu et catalogues',
+  'Catalogs of each screen': 'Catalogues de chaque écran',
+  Highlighted: 'En vedette',
   'Back to the default catalogs': 'Revenir aux catalogues par défaut',
   'The star puts the titles of a catalog in large at the top of the screen; without any star, Poplaxy chooses.':
     "L'étoile met les titres d'un catalogue en grand, tout en haut de l'écran ; sans étoile, Poplaxy choisit.",
   'No catalog: add some from the list below.': 'Aucun catalogue : ajoutes-en depuis la liste ci-dessous.',
   Available: 'Disponibles',
   'Add {name}': 'Ajouter {name}',
-  'Feature {name}': 'Mettre {name} à la une',
+  'Feature {name}': 'Mettre {name} en vedette',
   'Drag a line by its handle, or move it up with the arrow.': 'Glisse une ligne par sa poignée, ou monte-la avec la flèche.',
   'OK on a line to move it, or drag it by its handle.': 'OK sur une ligne pour la déplacer, ou glisse-la par sa poignée.',
 
@@ -326,9 +332,6 @@ export const fr: Record<string, string> = {
   'Preferred version': 'Version préférée',
   'Original with subtitles': 'Originale sous-titrée',
   Either: 'Peu importe',
-  none: 'aucune',
-  'Your languages, from the Audio and Subtitles sections: {audio}; subtitles {subs}.':
-    'Tes langues, réglées dans Audio et Sous-titres : {audio} ; sous-titres : {subs}.',
   'What matters most': 'Ce qui compte le plus',
   'The first criterion decides, the next ones break the ties.': 'Le premier critère décide, les suivants départagent.',
   Quality: 'Qualité',
@@ -344,17 +347,16 @@ export const fr: Record<string, string> = {
   Look: 'Modèle',
   Custom: 'Personnalisé',
   Colors: 'Couleurs',
-  Output: 'Sortie',
   Never: 'Jamais',
-  'When the audio is not in my language': "Quand l'audio n'est pas dans ma langue",
+  Languages: 'Langues',
+  'When needed': 'Si besoin',
   Always: 'Toujours',
-  'My language is the first of the list below. A movie dubbed in it starts without subtitles.':
-    'Ta langue est la première de la liste ci-dessous. Un film doublé dans cette langue démarre sans sous-titres.',
+  'When the audio is not in the first of your subtitle languages.':
+    "Quand l'audio n'est pas dans la première de tes langues de sous-titres.",
   'Subtitle languages, by priority': 'Langues des sous-titres, par priorité',
   'Each one is looked for in the file, then in the subtitle addons.':
     'Chacune est cherchée dans le fichier, puis dans les extensions de sous-titres.',
   'Without a language, no subtitles are shown.': "Sans langue, aucun sous-titre ne s'affiche.",
-  Appearance: 'Apparence',
   'Subtitles stored as pictures, as on Blu-ray, keep their own look.':
     'Les sous-titres enregistrés en images, comme sur les Blu-ray, gardent leur propre apparence.',
   'Good evening! The movie is about to start.': 'Bonsoir ! Le film va commencer.',
@@ -385,7 +387,6 @@ export const fr: Record<string, string> = {
   Red: 'Rouge',
   Blue: 'Bleu',
   Black: 'Noir',
-  Content: 'Contenu',
   Playback: 'Lecture',
   App: 'Application',
   Player: 'Lecteur',
@@ -397,7 +398,7 @@ export const fr: Record<string, string> = {
   'Held down, they move by 30 s.': 'Maintenues, elles avancent de 30 s.',
   'Arrows with Shift': 'Flèches avec Maj',
   'To find an exact moment.': 'Pour retrouver un moment précis.',
-  'From one episode to the next': "D'un épisode à l'autre",
+  'Intros and credits': 'Intros et génériques',
   'Play the next episode automatically': "Lancer l'épisode suivant automatiquement",
   'On this computer': 'Sur cet ordinateur',
   'Pause when the window is hidden': 'Mettre en pause quand la fenêtre est cachée',
@@ -426,9 +427,9 @@ export const fr: Record<string, string> = {
   // Settings: interface
   Interface: 'Interface',
   Menu: 'Menu',
-  'Home, Explore and Settings are always there.': 'Accueil, Explorer et Paramètres sont toujours là.',
+  'Home, Explore and Settings are always there. The radio brings stations from all over the world, thanks to Radio Browser.':
+    'Accueil, Explorer et Paramètres sont toujours là. La radio ajoute des stations du monde entier, grâce à Radio Browser.',
   Display: 'Affichage',
-  Behavior: 'Comportement',
   'Interface size': "Taille de l'interface",
   'Same as the system': 'Celle du système',
   'The app restarts to change it.': "L'application redémarre pour l'appliquer.",
@@ -449,6 +450,8 @@ export const fr: Record<string, string> = {
     'Extensions, paramètres, profils, listes et progression dans un seul fichier, pour les garder en sécurité ou les passer sur un autre appareil.',
   'Save to a file': 'Enregistrer dans un fichier',
   'Restore a file': 'Restaurer un fichier',
+  'Saved.': 'Enregistré.',
+  'The file could not be saved.': "Le fichier n'a pas pu être enregistré.",
   'The file holds your keys and the private addresses of your addons: do not share it.':
     'Le fichier contient tes clés et les adresses privées de tes extensions : ne le partage pas.',
   'The TV does not answer.': 'La TV ne répond pas.',
@@ -457,26 +460,50 @@ export const fr: Record<string, string> = {
     'Remplacer tous les paramètres, profils, listes et progressions par ceux de ce fichier ?',
   'Restored. Poplaxy restarts with this data.': 'Restauré. Poplaxy redémarre avec ces données.',
   'The backup could not be restored. Nothing was changed.': "La sauvegarde n'a pas pu être restaurée. Rien n'a été modifié.",
-  'This is also where your data can be saved to a file, or restored.':
-    "C'est aussi là que tes données peuvent être enregistrées dans un fichier, ou restaurées.",
 
   // Settings: posters
-  Posters: 'Affiches',
-  'Shown on the posters': 'Infos à afficher',
+  Episodes: 'Épisodes',
+  'Posters and episodes': 'Affiches et épisodes',
+  'Shown on the posters': 'Infos sur les affiches',
+  'In my list': 'Dans ma liste',
+  Title: 'Titre',
+  'Movie or series': 'Film ou série',
+  '{count} seasons': '{count} saisons',
+  '1 season': '1 saison',
+  Progress: 'Progression',
+  Releases: 'Sorties',
   Rank: 'Classement',
-  'On the first 10 titles of the popular catalogs.': 'Sur les 10 premiers titres des catalogues populaires.',
-  'New, in cinemas, coming soon': 'Nouveau, au cinéma, bientôt',
-  'In cinemas: not yet available at home, known with a TMDB key.':
-    'Au cinéma : pas encore disponible à la maison, connu avec une clé TMDB.',
+  'What you have seen, your list and the titles of anime always show. The rank stops at 10, and a TMDB key is needed to know what is in cinemas.':
+    "Ce que tu as vu, ta liste et le titre des animés s'affichent toujours. Le classement s'arrête à 10, et il faut une clé TMDB pour savoir ce qui est au cinéma.",
+  'What I think': 'Mon avis',
+
+  // Settings: history
+  'Watch history': 'Historique',
+  'Where you stopped in each title, and the series you follow.': "Là où tu t'es arrêté dans chaque titre, et les séries que tu suis.",
+  'The check marks on the movies and the episodes.': 'Les coches sur les films et les épisodes.',
+  Searches: 'Recherches',
+  'The last ones, on the Explore page.': 'Les dernières, sur la page Explorer.',
+  Empty: 'Vide',
+  'Clear for good?': 'Effacer pour de bon ?',
+  'Your lists, your ratings and your favorites are not touched.': 'Tes listes, tes notes et tes favoris ne sont pas touchés.',
+  'Clear everywhere?': 'Effacer partout ?',
+  'With a Simkl account, what you clear here also leaves it, and your other devices. To keep it there, disconnect Simkl first.':
+    "Avec un compte Simkl, ce que tu effaces ici disparaît aussi de ce compte et de tes autres appareils. Pour l'y garder, déconnecte d'abord Simkl.",
+
+  // Settings: preview of Discord
+  'During a movie or an episode': 'Pendant un film ou un épisode',
+  'While you choose': 'Pendant que tu choisis',
+  'On a radio': 'Sur une radio',
+  'In the list of contacts: {text}': 'Dans la liste des contacts : {text}',
+  'Watching {name}': 'Regarde {name}',
+  'Listening to {name}': 'Écoute {name}',
+  'Title of the song': 'Titre du morceau',
+  'Name of the station': 'Nom de la station',
   'In cinemas': 'Au cinéma',
   'IMDb rating': 'Note IMDb',
-  'When the catalog knows it.': 'Quand le catalogue la connaît.',
   Genre: 'Genre',
-  'The main one.': 'Le principal.',
   Year: 'Année',
-  'Of release.': 'De sortie.',
   Length: 'Durée',
-  'Of the movie, or of an episode.': "Du film, ou d'un épisode.",
   'No. {rank}': 'N° {rank}',
   'Coming soon': 'Bientôt',
   'Just released': 'Nouveau',
@@ -486,7 +513,6 @@ export const fr: Record<string, string> = {
   'In the same series': 'Dans la même saga',
 
   // Settings: integrations
-  Integrations: 'Intégrations',
   'Catalogs, genres and descriptions in your language, instead of those of Cinemeta. On the page of a title, photos of the actors and the other movies of the saga.':
     "Les catalogues, les genres et les descriptions en français, à la place de ceux de Cinemeta. Sur la page d'un titre, les photos des acteurs et les autres films de la saga.",
   Connected: 'Connecté',
@@ -499,8 +525,8 @@ export const fr: Record<string, string> = {
     "Ce n'est pas une clé d'API : elle a 32 caractères, des chiffres et des lettres de a à f.",
   '{name} refuses this key.': '{name} refuse cette clé.',
   '{name} cannot be reached. Check the connection.': '{name} est injoignable. Vérifie la connexion.',
-  'On the page of a title: more ratings, the advised age, its saga and similar titles. And more lists to turn on in the Catalogs section.':
-    "Sur la page d'un titre : plus de notes, l'âge conseillé, sa saga et des titres similaires. Et plus de listes à activer dans la section Catalogues.",
+  'On the page of a title: more ratings, the advised age, its saga and similar titles. And more lists to add in Menu and catalogs.':
+    "Sur la page d'un titre : plus de notes, l'âge conseillé, sa saga et des titres similaires. Et plus de listes à ajouter dans Menu et catalogues.",
   'Finds what you were watching, what you have seen, your list and your ratings on your other devices. Simkl then receives everything this profile watches. The settings and the addons stay on this device.':
     'Retrouve ce que tu regardais, ce que tu as vu, ta liste et tes notes sur tes autres appareils. Simkl reçoit alors tout ce que ce profil regarde. Les paramètres et les extensions restent sur cet appareil.',
   'Not for a guest: switch to a profile first.': "Pas pour un invité : choisis d'abord un profil.",
@@ -508,14 +534,13 @@ export const fr: Record<string, string> = {
   'Simkl does not answer. Poplaxy will try again.': 'Simkl ne répond pas. Poplaxy réessaiera.',
   'Simkl is no longer connected.': "Simkl n'est plus connecté.",
   'The code has expired. Try again.': 'Le code a expiré. Réessaie.',
-  'Scan this code with a phone, or open {page} and type:': 'Scanne ce code avec un téléphone, ou ouvre {page} et saisis :',
-  'Approve this code on {page}, then come back:': 'Valide ce code sur {page}, puis reviens ici :',
+  'Or type this code on {page}': 'Ou saisis ce code sur {page}',
+  Accounts: 'Comptes',
   Copy: 'Copier',
   Copied: 'Copié',
-  'Open here': 'Ouvrir ici',
+  'Open Simkl': 'Ouvrir Simkl',
   'Connect an account': 'Connecter un compte',
   Disconnect: 'Déconnecter',
-  'Powered by Simkl (simkl.com).': 'Fourni par Simkl (simkl.com).',
   'Progress and list on several devices, with your account': 'Progression et liste sur plusieurs appareils, avec ton compte',
   'Ratings and lists via MDBList (mdblist.com).': 'Notes et listes fournies par MDBList (mdblist.com).',
   'Show what I am doing on Discord': 'Afficher ce que je fais sur Discord',
@@ -619,7 +644,6 @@ export const fr: Record<string, string> = {
   '{minutes} min': '{minutes} min',
   'Stops in {minutes} min': 'Arrêt dans {minutes} min',
   'Radio stations': 'Stations de radio',
-  'Stations from all over the world, thanks to Radio Browser.': 'Des stations du monde entier, grâce à Radio Browser.',
   'All languages': 'Toutes les langues',
   'Most listened to': 'Les plus écoutées',
   'Search without the filters': 'Chercher sans les filtres',
@@ -630,14 +654,15 @@ export const fr: Record<string, string> = {
   Phone: 'Téléphone',
   'TV settings': 'Paramètres de la TV',
   'Set up from a phone': 'Régler depuis un téléphone',
-  'Scan this code with a phone on the same Wi-Fi. It gives access to the settings until Poplaxy is closed.':
-    "Scanne ce code avec un téléphone connecté au même Wi-Fi. Il donne accès aux paramètres jusqu'à la fermeture de Poplaxy.",
+  'Opens the settings of this TV to the phones on the same Wi-Fi that scan its code. Turns off when Poplaxy closes. This is also where your data can be saved to a file, or restored.':
+    "Ouvre les paramètres de cette TV aux téléphones du même Wi-Fi qui scannent son code. Se coupe à la fermeture de Poplaxy. C'est aussi là que tes données peuvent être enregistrées dans un fichier, ou restaurées.",
+  'Scan with your phone': 'Scanne avec ton téléphone',
+  'Show the QR code': 'Afficher le QR code',
   'QR code to {address}': 'QR code vers {address}',
-  'Or open this address:': 'Ou ouvre cette adresse :',
   'The TV is not connected to a local network.': "La TV n'est pas connectée à un réseau local.",
   'Connecting to the TV…': 'Connexion à la TV…',
-  'The TV does not answer. Open Poplaxy on the TV, go to Settings, Phone, then scan the code again.':
-    'La TV ne répond pas. Ouvre Poplaxy sur la TV, va dans Paramètres, Téléphone, puis scanne à nouveau le code.',
+  'The TV does not answer. Open Poplaxy on the TV, turn it on in Settings, Phone, then scan the new code.':
+    'La TV ne répond pas. Ouvre Poplaxy sur la TV, active le réglage dans Paramètres, Téléphone, puis scanne le nouveau code.',
   'TV unreachable, trying again… Your last change may not have gone through.':
     "TV injoignable, nouvel essai… Ton dernier changement n'est peut-être pas passé.",
   'Error: {message}': 'Erreur : {message}',
@@ -685,5 +710,6 @@ export const fr: Record<string, string> = {
   'Images and fonts': 'Images et polices',
   'Pictures of the subtitle preview, © Blender Foundation': "Images de l'aperçu des sous-titres, © Blender Foundation",
   'Font of the logo': 'Police du logo',
+  'Components and licenses': 'Composants et licences',
   'Components · {name}': 'Composants · {name}',
 }

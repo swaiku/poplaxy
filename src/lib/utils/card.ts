@@ -1,6 +1,7 @@
 // What is written on a poster, as chosen in the settings.
 import { t } from '$lib/i18n'
 import type { CardInfo, Meta } from '$lib/types'
+import { isUpcoming } from './progress'
 import { years } from './protocol'
 
 const DAY = 24 * 3600 * 1000 // ms
@@ -21,11 +22,19 @@ export function cardInfo(meta: Meta, wanted: CardInfo[], rank?: number, now = Da
   const has = (info: CardInfo) => wanted.includes(info)
   const age = now - Date.parse(meta.released ?? '') // NaN when unknown: neither soon nor new
   const release = inCinemas(meta, now) ? 'cinema' : age < 0 ? 'soon' : age < NEW ? 'new' : undefined
+  const seasons = new Set(meta.videos?.filter((v) => v.season > 0 && !isUpcoming(v, now)).map((v) => v.season)).size
   const genre = (meta.genres ?? meta.genre)?.[0]
   return {
     rank: has('rank') ? rank : undefined,
     release: has('release') ? release : undefined,
     rating: has('rating') ? meta.imdbRating : undefined,
-    line: [has('genre') && genre && t(genre), has('year') && years(meta), has('runtime') && meta.runtime].filter((x): x is string => !!x),
+    title: has('title') ? meta.name : undefined,
+    line: [
+      has('kind') && (meta.type === 'series' ? t('TV series') : t('Movie')),
+      has('genre') && genre && t(genre),
+      has('year') && years(meta),
+      has('seasons') && seasons > 0 && (seasons > 1 ? t('{count} seasons', { count: seasons }) : t('1 season')),
+      has('runtime') && meta.runtime,
+    ].filter((x): x is string => !!x),
   }
 }

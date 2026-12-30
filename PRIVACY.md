@@ -26,10 +26,10 @@ To show and play something, the app contacts the services below. Like any websit
 | Media controls of the desktop (Linux) | During playback. Only the name Poplaxy for a guest | Title, episode, progress, and the address of the Cinemeta poster, or the station, its song and its logo. The desktop downloads the picture. Stays on your computer, where the other apps of your session can read it, and the lock screen may show it |
 | YouTube and streaming platforms | When you open a trailer or a title there | Handled by their own app or website |
 
-**Settings from a phone (Android TV).** Opening Settings, Phone starts a small server on the TV, for the local network only, until the app is closed. It is protected by the code of the QR shown on screen, but it uses plain http: do this on a network you trust.
+**Settings from a phone (Android TV).** **Off** until you turn it on in Settings, Phone, each time the app is opened. It starts a small server on the TV, for the local network only, until you turn it off or close the app. It is protected by the code of the QR shown on screen, but it uses plain http: do this on a network you trust.
 
 **Backup.** The file made in Settings, Backup holds your keys, the addresses of your addons and what you watched. It only goes where you put it.
 
-**Simkl.** The access to your account stays on the device, and is not in the backups. Disconnecting in Settings, Integrations removes it; what Simkl received stays on your account, where you can delete it.
+**Simkl.** The access to your account stays on the device, and is not in the backups. Disconnecting in Settings, Accounts removes it; what Simkl received stays on your account, where you can delete it.
 
 **Remove everything.** Uninstall the app, with its data. For the AppImage, also delete `~/.local/share/poplaxy` and `~/.cache/poplaxy`.

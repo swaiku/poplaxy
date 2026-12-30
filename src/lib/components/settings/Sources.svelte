@@ -3,12 +3,10 @@
   import { active } from '$lib/state/addons.svelte'
   import { app, setPref } from '$lib/state/app.svelte'
   import type { Criterion } from '$lib/types'
-  import { capitalized } from '$lib/utils/languages'
   import Group from './Group.svelte'
   import Heading from './Heading.svelte'
   import Select from './Select.svelte'
   import Sortable from './Sortable.svelte'
-  import Version from './Version.svelte'
 
   const QUALITIES = [
     ['0', t('That of the screen')],
@@ -17,7 +15,6 @@
     ['720', '720p'],
     ['480', '480p'],
   ] as const
-  const names = (languages: string[]) => languages.map(capitalized).join(', ') || t('none')
 
   const CRITERIA: Record<Criterion, { label: string; detail: string }> = {
     language: { label: t('Language'), detail: t('Your languages, dubbed or subtitled') },
@@ -41,12 +38,6 @@
     options={QUALITIES}
     value={String(app.prefs.maxQuality) as (typeof QUALITIES)[number][0]}
     onchange={(v) => setPref('maxQuality', Number(v))}
-  />
-  <Version
-    hint={t('Your languages, from the Audio and Subtitles sections: {audio}; subtitles {subs}.', {
-      audio: names(app.prefs.audio),
-      subs: names(app.prefs.subs),
-    })}
   />
 </Group>
 

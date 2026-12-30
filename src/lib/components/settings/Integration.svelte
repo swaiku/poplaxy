@@ -1,11 +1,11 @@
 <script lang="ts">
   // A service that needs an API key of the user.
   import { ExternalLink } from '@lucide/svelte'
-  import type { Snippet } from 'svelte'
   import { t } from '$lib/i18n'
   import { followLink, platform } from '$lib/platform'
   import { app, setPref, toast } from '$lib/state/app.svelte'
   import { keyboardOnDemand } from '$lib/utils/remote'
+  import Service from './Service.svelte'
 
   interface Props {
     pref: 'tmdb' | 'mdblist'
@@ -20,9 +20,9 @@
     /** Fails when the service refuses the key. */
     check: (key: string) => Promise<unknown>
     onremove?: () => void
-    children: Snippet
+    credit: string
   }
-  let { pref, name, title, hint, href, logo, read = (given) => given, check, onremove, children }: Props = $props()
+  let { pref, name, title, hint, href, logo, read = (given) => given, check, onremove, credit }: Props = $props()
 
   let key = $state('')
   let busy = $state(false)
@@ -48,35 +48,23 @@
   }
 </script>
 
-<section class="flex flex-col gap-4 rounded-box border border-white/10 bg-base-200 p-5">
-  <div class="flex items-center justify-between gap-4">
-    <h2 class="text-lg font-bold">{title}</h2>
-    {#if logo}<img src={logo} alt={name} class="h-3.5" />{/if}
-  </div>
-  <p class="text-sm text-faint">{hint}</p>
+{#snippet state()}{#if app.prefs[pref]}<p class="text-sm font-semibold" role="status">{t('Connected')}</p>{/if}{/snippet}
+
+<Service {title} logo={logo ? { src: logo, alt: name } : undefined} {hint} {state} {credit}>
   {#if app.prefs[pref]}
-    <div class="flex items-center justify-between gap-4">
-      <p class="font-semibold" role="status">{t('Connected')}</p>
-      <button id="{pref}-remove" class="btn btn-lg" onclick={remove}>{t('Remove the key')}</button>
-    </div>
+    <button id="{pref}-remove" class="btn btn-lg self-start" onclick={remove}>{t('Remove the key')}</button>
   {:else}
-    {#if platform.phoneSetup}
-      <p class="text-sm">{t('Easier from your phone: Settings, Phone.')}</p>
-    {:else}
-      <a
-        id="{pref}-get"
-        class="btn btn-lg self-start phone:self-stretch"
-        {href}
-        target="_blank"
-        rel="noopener noreferrer"
-        onclick={followLink}>{t('Get a free key')}<ExternalLink class="size-5" /></a
-      >
-    {/if}
-    <form class="flex gap-3 phone:flex-col" onsubmit={submit}>
+    {#if platform.phoneSetup}<p class="text-sm">{t('Easier from your phone: Settings, Phone.')}</p>{/if}
+    <form class="flex gap-3 docked:flex-wrap phone:flex-col" onsubmit={submit}>
+      {#if !platform.phoneSetup}
+        <a id="{pref}-get" class="btn btn-lg docked:w-full" {href} target="_blank" rel="noopener noreferrer" onclick={followLink}
+          >{t('Get a free key')}<ExternalLink class="size-5" /></a
+        >
+      {/if}
       <input
         id="{pref}-key"
         {@attach keyboardOnDemand}
-        class="input input-lg w-full flex-1 phone:flex-none"
+        class="input input-lg w-full min-w-0 flex-1 phone:flex-none"
         type="text"
         autocapitalize="off"
         autocomplete="off"
@@ -88,5 +76,4 @@
       <button id="{pref}-save" class="btn btn-lg" disabled={busy || !key.trim()}>{t('Save')}</button>
     </form>
   {/if}
-  <p class="text-xs text-faint">{@render children()}</p>
-</section>
+</Service>

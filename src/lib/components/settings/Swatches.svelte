@@ -18,18 +18,18 @@
 </script>
 
 <div role="group" aria-label={label}>
-  <div class="px-3 py-2">
-    <p class="mb-2 font-semibold">{label}</p>
-    <div class="flex flex-wrap gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2">
+    <p class="font-semibold">{label}</p>
+    <div class="flex flex-wrap gap-2.5">
       {#each COLORS as [color, name] (color)}
         <button
           id="{id}-{color.slice(1)}"
-          class="grid size-10 cursor-pointer place-items-center rounded-full border border-white/30 outline-offset-3 focus:outline-3 focus:outline-white phone:size-12"
+          class="grid size-8 cursor-pointer place-items-center rounded-full border border-white/30 outline-offset-3 focus:outline-3 focus:outline-white phone:size-12"
           style="background:{color}"
           aria-label={name}
           aria-pressed={value === color}
           onclick={() => onchange(color)}
-          >{#if value === color}<Check class="size-5 text-white mix-blend-difference" />{/if}</button
+          >{#if value === color}<Check class="size-4 text-white mix-blend-difference" />{/if}</button
         >
       {/each}
     </div>

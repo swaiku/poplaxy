@@ -10,6 +10,7 @@
   import { focus, focusIfLost } from '$lib/utils/remote'
   import Heading from './Heading.svelte'
   import Sortable from './Sortable.svelte'
+  import Tabs from './Tabs.svelte'
 
   // The lists of the account may have changed; when it cannot be reached, those already known stay.
   const { mdblist } = app.prefs
@@ -26,7 +27,8 @@
     { id: 'anime', label: t('Anime') },
   ]
   const SCREENS = $derived(ALL.filter(({ id }) => !app.prefs.hiddenTabs?.includes(id)))
-  let screen = $state<Screen>('home')
+  let picked = $state<Screen>('home')
+  const screen = $derived(SCREENS.some(({ id }) => id === picked) ? picked : 'home') // its tab may just have been removed
   const own = $derived<ScreenCatalogs>(app.prefs.screens?.[screen] ?? {})
   const changed = $derived(!!app.prefs.screens?.[screen])
   const change = (patch?: ScreenCatalogs) => setPref('screens', { ...app.prefs.screens, [screen]: patch && { ...own, ...patch } })
@@ -61,20 +63,21 @@
   }
 </script>
 
-<div class="flex flex-wrap gap-2" data-block-exit="right">
+<Tabs />
+<Heading
+  title={t('Catalogs of each screen')}
+  hint={t('The star puts the titles of a catalog in large at the top of the screen; without any star, Poplaxy chooses.')}
+/>
+<div class="lrud-container flex flex-wrap gap-2" data-block-exit="right">
   {#each SCREENS as { id, label } (id)}
     <button
       id="screen-{id}"
       class="btn phone:btn-lg {screen === id ? 'btn-primary' : ''}"
       aria-pressed={screen === id}
-      onclick={() => (screen = id)}>{label}</button
+      onclick={() => (picked = id)}>{label}</button
     >
   {/each}
 </div>
-<Heading
-  title={t('On this screen')}
-  hint={t('The star puts the titles of a catalog in large at the top of the screen; without any star, Poplaxy chooses.')}
-/>
 {#if items.length}
   <Sortable id="catalog" {items} detail={(c) => c.addon} onsort={(order) => change({ order })}>
     {#snippet actions(item, i)}
@@ -87,7 +90,7 @@
         aria-label={t('Feature {name}', { name: label })}
         title={t('Feature {name}', { name: label })}
         onclick={() => star(key, !starred)}
-        ><Star class="size-5 {starred ? 'fill-accent text-accent' : ''}" /><span class="narrow:hidden phone:hidden">{t('Featured')}</span
+        ><Star class="size-5 {starred ? 'fill-accent text-accent' : ''}" /><span class="narrow:hidden phone:hidden">{t('Highlighted')}</span
         ></button
       >
       <button
@@ -115,15 +118,14 @@
   {#each groups as group (group)}
     <section class="flex shrink-0 flex-col gap-2">
       <h3 class="text-sm font-semibold text-faint">{t(group)}</h3>
-      <div class="rows overflow-hidden rounded-box border border-white/10 bg-base-200">
+      <div class="lrud-container flex flex-wrap gap-2" data-block-exit="right">
         {#each others as item, i (item.key)}
           {#if item.addon === group}
             <button
               id="catalog-add-{i}"
-              class="plain flex min-h-12 w-full items-center gap-3 border-b border-white/10 px-5 py-3 last:border-0"
+              class="btn phone:btn-lg"
               aria-label={t('Add {name}', { name: item.label })}
-              onclick={() => add(item, i)}
-              ><span class="min-w-0 flex-1 truncate font-semibold">{item.label}</span><Plus class="size-5 opacity-60" /></button
+              onclick={() => add(item, i)}><Plus class="size-4 opacity-60" />{item.label}</button
             >
           {/if}
         {/each}

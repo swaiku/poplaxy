@@ -15,12 +15,22 @@ const meta: Meta = {
 }
 
 test('a poster only shows what was asked', () => {
-  assert.deepEqual(cardInfo(meta, [], 1, now), { rank: undefined, release: undefined, rating: undefined, line: [] })
+  assert.deepEqual(cardInfo(meta, [], 1, now), { rank: undefined, release: undefined, rating: undefined, title: undefined, line: [] })
   assert.deepEqual(cardInfo(meta, ['runtime', 'rating', 'genre', 'year', 'rank'], 1, now), {
-    ...{ rank: 1, release: undefined, rating: '8.3' },
+    ...{ rank: 1, release: undefined, rating: '8.3', title: undefined },
     line: ['Drama', '2026', '120 min'],
   })
   assert.deepEqual(cardInfo({ id: 'x', type: 'movie', name: 'B' }, ['genre', 'year', 'runtime', 'rating'], undefined, now).line, [])
+})
+
+test('kind, title, and the seasons already out', () => {
+  const episode = (season: number, released = '2020-01-01') => ({ id: `${season}`, season, released })
+  const seasons = (...videos: ReturnType<typeof episode>[]) =>
+    cardInfo({ ...meta, type: 'series', videos }, ['seasons', 'kind', 'title'], undefined, now)
+  assert.deepEqual(seasons(episode(0), episode(1), episode(1), episode(2), episode(3, '2027-05-01')).line, ['TV series', '2 seasons'])
+  assert.deepEqual(seasons(episode(1)).line, ['TV series', '1 season'])
+  assert.deepEqual(seasons().line, ['TV series'])
+  assert.equal(seasons().title, 'A')
 })
 
 test('new and coming soon', () => {
