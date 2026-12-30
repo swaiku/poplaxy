@@ -12,6 +12,8 @@ declare global {
     android?: {
       /** On a phone or a tablet rather than a TV. */
       touch(): boolean
+      /** Of the picture the TV gets, in pixels: more than that of the page on a 4K TV. */
+      screenHeight(): number
       cinema(on: boolean): void
       safe(): string
       brightness(): number

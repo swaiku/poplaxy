@@ -1,5 +1,5 @@
 // Everything asked to the addons, and to the public databases that complete them.
-import { platform } from '$lib/platform'
+import { platform, screenHeight } from '$lib/platform'
 import { t } from '$lib/i18n'
 import { fromTheIntroDB } from '$lib/player/segments'
 import { isFilmed, isLink, isWebReady, rank, trailerId } from '$lib/player/streams'
@@ -310,9 +310,7 @@ export async function fetchStreams(type: string, id: string, ontrailer?: (youtub
   const elsewhere = isAnimeId(id) && active().some((a) => a.base === WATCHHUB) ? fetchPlatforms(id).catch(() => []) : []
   const all = [...(await answers), ...(await elsewhere)].filter((s) => !isFilmed(s))
   const { maxQuality, version, criteria, audio, subs, sources = [] } = app.prefs
-  // On Android TV the interface is drawn in 1080p even on a 4K TV: 4K has to be chosen in the settings.
-  // A phone held upright is higher than a movie on it will ever be.
-  const maxHeight = maxQuality || Math.round(Math.min(screen.width, screen.height) * devicePixelRatio)
+  const maxHeight = maxQuality || screenHeight()
   const numbers = isAnimeId(id) ? null : id.match(/:(\d+):(\d+)$/) // kitsu:12:3 has no season
   const episode: [number, number] | undefined = numbers ? [Number(numbers[1]), Number(numbers[2])] : undefined
   const streams = rank(all, { maxHeight, audio, subs, version, criteria, addons: sources, episode })

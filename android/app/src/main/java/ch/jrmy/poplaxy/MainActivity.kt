@@ -32,6 +32,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.ui.PlayerView
 import androidx.webkit.WebViewAssetLoader
 import java.util.concurrent.CompletableFuture
@@ -152,6 +153,11 @@ class MainActivity : Activity() {
     private inner class Bridge {
         @JavascriptInterface
         fun touch() = touch
+
+        /** Of the picture sent to the screen: a 4K TV still draws the page in 1080p. */
+        @OptIn(UnstableApi::class)
+        @JavascriptInterface
+        fun screenHeight() = Util.getCurrentDisplayModeSize(this@MainActivity).let { minOf(it.x, it.y) }
 
         /** Room taken by the bars and the camera, in px of the page: top, right, bottom, left. */
         @JavascriptInterface

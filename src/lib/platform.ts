@@ -65,6 +65,10 @@ export const windowAction = (action: WindowAction) => linux?.window(action)
 /** A phone turns on its side and hides its bars for a video; does nothing elsewhere. */
 export const cinema = (on: boolean) => touch && android?.cinema(on)
 
+/** Height of the picture this screen can show, in pixels. Android TV draws the page in 1080p even on a 4K TV: the app asks the system.
+ *  A phone held upright is higher than a movie on it will ever be. */
+export const screenHeight = () => (tv ? android!.screenHeight() : Math.round(Math.min(screen.width, screen.height) * devicePixelRatio))
+
 /** Brightness of the screen during a movie, from 0 to 1. Only where `platform.touch` is true. */
 export const brightness = () => android?.brightness() ?? 1
 export const setBrightness = (level: number) => android?.brighten(level)
