@@ -12,6 +12,7 @@
   import { radio } from '$lib/state/listening.svelte'
   import { layout } from '$lib/state/layout.svelte'
   import { back } from '$lib/state/navigation'
+  import { followSimkl } from '$lib/state/simkl.svelte'
   import { checkUpdate } from '$lib/state/update.svelte'
   import { startRemote, focus, focusFirst } from '$lib/utils/remote'
   import Chrome from '$lib/components/Chrome.svelte'
@@ -58,6 +59,7 @@
   }
 
   tellDiscordBrowsing()
+  followSimkl()
 
   // After the opening, which would hide the dialog.
   $effect(() => {

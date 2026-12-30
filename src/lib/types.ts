@@ -155,6 +155,14 @@ export interface Addon {
   off?: boolean
 }
 
+/** What someone thinks of a title, from 1 to 10. */
+export interface Rating {
+  id: string
+  type: string
+  rating: number
+  at: number
+}
+
 /** What gets played: a movie, or one episode. */
 export interface Video {
   id: string
@@ -178,6 +186,8 @@ export interface ProgressEntry {
   video: Video
   pos: number
   dur: number
+  /** `pos` is a share of the video, `dur` being 100: it was paused on another device, and its duration is not known yet. */
+  percent?: boolean
   at: number
   source?: SourceMemory
   /** `video` was the last episode out: when to ask for the next one again, in ms. Not shown until then. */

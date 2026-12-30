@@ -17,6 +17,8 @@ To show and play something, the app contacts the services below. Like any websit
 | TheIntroDB | On, can be turned off in Settings, Player. During playback | IMDb id, episode and duration |
 | TMDB | Only with your key | Your key, titles opened, genres browsed |
 | MDBList | Only with your key | Your key, titles opened |
+| Simkl | **Off** until you connect an account, one per profile, never for a guest. At startup, when coming back to the app, after a change, and when a video starts or stops | The title being watched, titles and episodes seen, where you stopped, your list, your ratings and the titles you gave up on, those from before included. Gives back those of the account |
+| wsrv.nl, simkl.in | The same | The poster of a title of your account that IMDb does not have |
 | Radio Browser (radio-browser.info) | **Off** until you turn it on. Radio tab, and Explore | Country, language, genre, searches, including those for titles in Explore, and the station played |
 | Radio stations and their websites | The same | Station played. The logos of those shown are downloaded from their own websites |
 | Discord (Linux) | **Off** until you turn it on. While the app is open, never for a guest | That you are looking for a movie. During playback: title, episode, progress, and the address of the Cinemeta poster. On a radio: station, song, and the address of its logo. Handed to the Discord app of your computer, which shows them on your profile |
@@ -27,5 +29,7 @@ To show and play something, the app contacts the services below. Like any websit
 **Settings from a phone (Android TV).** Opening Settings, Phone starts a small server on the TV, for the local network only, until the app is closed. It is protected by the code of the QR shown on screen, but it uses plain http: do this on a network you trust.
 
 **Backup.** The file made in Settings, Backup holds your keys, the addresses of your addons and what you watched. It only goes where you put it.
+
+**Simkl.** The access to your account stays on the device, and is not in the backups. Disconnecting in Settings, Integrations removes it; what Simkl received stays on your account, where you can delete it.
 
 **Remove everything.** Uninstall the app, with its data. For the AppImage, also delete `~/.local/share/poplaxy` and `~/.cache/poplaxy`.

@@ -9,6 +9,7 @@
   import { radio } from '$lib/state/listening.svelte'
   import { back } from '$lib/state/navigation'
   import { saveProgress } from '$lib/state/playback'
+  import { tellSimkl } from '$lib/state/simkl.svelte'
   import { player, send } from '$lib/player/engine.svelte'
   import { episodeTag } from '$lib/i18n/format'
   import { losesPlace, nextEpisode } from '$lib/utils/progress'
@@ -74,7 +75,10 @@
   const SKIP = { intro: t('Skip the intro'), recap: t('Skip the recap'), credits: t('Skip the credits') }
   const offer = offerNext({ hasNext: () => !!next, credits: () => credits, pos: () => pos, onnext: () => playNext() })
   const skipLabel = $derived(!offer.active && segment ? SKIP[segment.type] : undefined)
-  if (!others) tellDiscord(meta, () => video)
+  if (!others) {
+    tellDiscord(meta, () => video)
+    tellSimkl(() => video)
+  }
   const parts = $derived(splitTimeline(player.dur, player.chapters, segments, video.episode ? 'Episode' : 'Movie'))
   const NAMES = { intro: 'Intro', recap: 'Recap', credits: 'Credits', '': '' }
   const partName = (p?: TimelinePart) => (p ? t(p.title || NAMES[p.type]) : '')
@@ -82,8 +86,11 @@
   /* --- Loading --- */
 
   const follower = followLanguages(() => externals)
+  let share: number | undefined // paused on another device: how far, until the duration is known
   function start(from?: number) {
     const v = video
+    const saved = app.progress.find((e) => e.video.id === v.id)
+    share = from === undefined && saved?.percent ? saved.pos / saved.dur : undefined
     follower.reset()
     chosen = {}
     aspect = 'fit'
@@ -98,7 +105,7 @@
     send('load', {
       url: stream.url ?? '',
       title: meta.name,
-      start: from ?? app.progress.find((e) => e.video.id === v.id)?.pos ?? 0,
+      start: from ?? (saved?.percent ? 0 : saved?.pos) ?? 0,
       headers: stream.behaviorHints?.proxyHeaders?.request ?? {},
       volume: app.prefs.volume,
     })
@@ -119,12 +126,22 @@
     fetchSegments(meta, v, player.dur).then((s) => v === video && (online = s))
   })
 
+  $effect(() => {
+    if (!(player.dur > 0) || share === undefined) return
+    send('seek', share * player.dur)
+    share = undefined
+  })
+
   const store = () =>
     !others &&
+    share === undefined &&
     player.pos > 0 &&
     player.dur > 0 &&
-    !losesPlace(app.progress, { video, pos: player.pos }, player.seekable) &&
+    !losesPlace(app.progress, { video, pos: player.pos, dur: player.dur }, player.seekable) &&
     saveProgress({ meta, video, pos: player.pos, dur: player.dur, credits, source: remember(stream) })
+
+  // The app may be closed right after.
+  $effect(() => void (player.paused && untrack(store)))
 
   let changing = $state(false)
   async function playNext() {

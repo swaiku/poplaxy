@@ -1,7 +1,7 @@
 // What belongs to each person who shares the device. The first profile has no id and keeps the keys used without profiles.
 import type { Prefs, Profile } from '$lib/types'
 
-export const DATA = ['progress', 'seen', 'searches', 'watchlist', 'liked', 'radios'] as const
+export const DATA = ['progress', 'seen', 'searches', 'watchlist', 'liked', 'dropped', 'ratings', 'radios'] as const
 const PERSONAL: (keyof Prefs)[] = [
   'version',
   'audio',

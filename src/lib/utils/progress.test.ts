@@ -36,10 +36,12 @@ test('progress: resume, finished movie, next episode', () => {
 
 test('a source that only plays from its beginning keeps the place reached before', () => {
   const list = updateProgress([], { meta: movie, video: { id: 'f' }, pos: 50, dur: 100 })
-  assert.equal(losesPlace(list, { video: { id: 'f' }, pos: 10 }, false), true)
-  assert.equal(losesPlace(list, { video: { id: 'f' }, pos: 60 }, false), false)
-  assert.equal(losesPlace(list, { video: { id: 'f' }, pos: 10 }, true), false)
-  assert.equal(losesPlace(list, { video: { id: 'g' }, pos: 10 }, false), false)
+  assert.equal(losesPlace(list, { video: { id: 'f' }, pos: 10, dur: 100 }, false), true)
+  assert.equal(losesPlace(list, { video: { id: 'f' }, pos: 60, dur: 100 }, false), false)
+  assert.equal(losesPlace(list, { video: { id: 'f' }, pos: 10, dur: 100 }, true), false)
+  const elsewhere = list.map((e) => ({ ...e, pos: 50, dur: 100, percent: true })) // half of the video, in %
+  assert.equal(losesPlace(elsewhere, { video: { id: 'f' }, pos: 60, dur: 6000 }, false), true)
+  assert.equal(losesPlace(list, { video: { id: 'g' }, pos: 10, dur: 100 }, false), false)
 })
 
 const DAY = 24 * 3600 * 1000

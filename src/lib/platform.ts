@@ -38,6 +38,8 @@ export const platform = {
   phoneSetup: tv,
   /** The page can save a file and open one. */
   files: !android && !linux,
+  /** What the page keeps stays out of reach of other sites: it can hold the access to an account. In a browser, only to develop. */
+  accounts: !phone && (!!(android ?? linux) || import.meta.env.DEV),
   /** The app can tell the Discord of this computer what is being watched. */
   discord: !!linux,
   /** Native components this app comes with, for the About screen. A phone shows those of its TV. */
