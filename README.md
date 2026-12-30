@@ -59,6 +59,7 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 - **No account, no ads, no tracking.** What you watch stays on your device, unless you connect Simkl. [See what is sent to whom](PRIVACY.md).
 - **Radio, if you want.** Live stations from all over the world, by country, language and genre, with your favorites one press away, and the song being played when the station gives it. Keep listening while you look for a movie, set a sleep timer, and let the screen go dark. On a phone, it goes on with the screen off. They come from the open directory [Radio Browser](https://www.radio-browser.info). Off by default: turn it on in the welcome guide, or in Settings, Menu and catalogs.
 - **On your Discord profile, if you want.** On Linux, your contacts see what you are watching, or that you cannot choose. Off by default.
+- **From your phone to your TV.** With Poplaxy on both, pick the TV from the cast button: it plays the same formats as from its own screen, and your phone keeps the controls and your progress. It opens Poplaxy on an Android TV by itself. Turn it on once on the TV, in Settings, Phone.
 - **In a small window.** On a phone or a tablet, what you watch or listen to goes on over the other apps.
 - **Part of your desktop.** On Linux, the media keys, the panel and the lock screen control playback.
 - **English and French.**
@@ -186,7 +187,8 @@ No dates, and the order may change. Vote with 👍 on the [issues](https://githu
 - [ ] Progress and lists synced with Trakt or AniList too
 - [ ] Tell when a followed series has a new episode
 - [x] Picture in picture on phones and tablets
-- [ ] Casting to another screen
+- [x] Playing on a TV from a phone, with Poplaxy on both
+- [ ] Casting to a Chromecast, or from Linux
 - [ ] More languages
 
 ## Development

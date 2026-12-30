@@ -1,9 +1,11 @@
 <script lang="ts">
   import { platform } from '$lib/platform'
   import { t } from '$lib/i18n'
-  import { House, Film, Tv, Radio, Search, Settings } from '@lucide/svelte'
+  import { Cast, House, Film, Tv, Radio, Search, Settings } from '@lucide/svelte'
   import { app } from '$lib/state/app.svelte'
+  import { cast } from '$lib/player/cast.svelte'
   import Avatar from './Avatar.svelte'
+  import CastDialog from './CastDialog.svelte'
   import NowPlaying from './radio/NowPlaying.svelte'
   import Torii from './Torii.svelte'
   import { watching } from '$lib/state/profiles.svelte'
@@ -39,6 +41,8 @@
   const names = $derived(people.map((p) => p.name).join(', '))
   const side = $derived(app.prefs.menu === 'side' && !platform.touch)
   const current = $derived(app.stack[0])
+
+  let casting = $state(false)
 
   // With the remote (or a keyboard), stopping on a tab opens it, except the settings. With a mouse, hovering is not enough.
   const DWELL = 250 // ms
@@ -121,9 +125,20 @@
 
 {#snippet corner()}
   {#if radio.open}<NowPlaying />{/if}
+  {#if platform.castTo}
+    <div class="frosted isolate rounded-full p-1">
+      <button
+        id="nav-cast"
+        class="pill h-10! w-10 justify-center px-0! {cast.on ? 'text-accent' : 'text-soft'}"
+        aria-label={cast.on ? t('Connected to {name}', { name: cast.name }) : t('Play on a TV')}
+        onclick={() => (casting = true)}><Cast class="size-5" /></button
+      >
+    </div>
+  {/if}
   <div class="frosted isolate flex rounded-full p-1">{@render who()}{@render button(settings, true)}</div>
 {/snippet}
 
+{#if casting}<CastDialog onclose={() => (casting = false)} />{/if}
 {#if side}
   <nav
     class="vt-nav absolute inset-y-0 -left-(--side) isolate z-10 flex w-(--side) flex-col items-center justify-between py-6"

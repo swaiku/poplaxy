@@ -20,6 +20,7 @@ import type {
   Video,
 } from '$lib/types'
 import { getJson, isHttp } from '$lib/utils/http'
+import { askSources, cast } from '$lib/player/cast.svelte'
 import {
   extraNames,
   imdbId,
@@ -287,7 +288,7 @@ export function rowOf(title: string, url: string, metas: Meta[]): CatalogView {
 function askAll<R, T>(resource: string, type: string, id: string, read: (answer: R, addon: string) => T[]) {
   const from = active().filter((a) => supports(a.manifest, resource, type, id))
   const lists = from.map(({ base, manifest }) =>
-    getJson<R>(resourceUrl(base, resource, type, id)).then(
+    (resource === 'stream' ? askSources : getJson)<R>(resourceUrl(base, resource, type, id)).then(
       (r) => read(r, manifest.name),
       () => [],
     ),
@@ -310,7 +311,7 @@ export async function fetchStreams(type: string, id: string, ontrailer?: (youtub
   const elsewhere = isAnimeId(id) && active().some((a) => a.base === WATCHHUB) ? fetchPlatforms(id).catch(() => []) : []
   const all = [...(await answers), ...(await elsewhere)].filter((s) => !isFilmed(s))
   const { maxQuality, version, criteria, audio, subs, sources = [] } = app.prefs
-  const maxHeight = maxQuality || screenHeight()
+  const maxHeight = maxQuality || cast.screen || screenHeight()
   const numbers = isAnimeId(id) ? null : id.match(/:(\d+):(\d+)$/) // kitsu:12:3 has no season
   const episode: [number, number] | undefined = numbers ? [Number(numbers[1]), Number(numbers[2])] : undefined
   const streams = rank(all, { maxHeight, audio, subs, version, criteria, addons: sources, episode })

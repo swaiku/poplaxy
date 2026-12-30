@@ -6,17 +6,20 @@
   import { fly } from 'svelte/transition'
   import { ArrowLeft } from '@lucide/svelte'
   import { refreshAddons } from '$lib/state/addons.svelte'
-  import { phone, platform } from '$lib/platform'
+  import { letCasts, phone, platform } from '$lib/platform'
   import { tellDiscordBrowsing } from '$lib/player/discord.svelte'
   import { app, tell, toast } from '$lib/state/app.svelte'
   import { radio } from '$lib/state/listening.svelte'
   import { layout } from '$lib/state/layout.svelte'
   import { back } from '$lib/state/navigation'
+  import { receiver } from '$lib/state/receiver.svelte'
   import { followSimkl } from '$lib/state/simkl.svelte'
   import { checkUpdate } from '$lib/state/update.svelte'
   import { startRemote, focus, focusFirst } from '$lib/utils/remote'
   import Chrome from '$lib/components/Chrome.svelte'
   import Intro, { wanted } from '$lib/components/Intro.svelte'
+  import Cast from './pages/Cast.svelte'
+  import CastRequest from '$lib/components/CastRequest.svelte'
   import Player from './pages/Player.svelte'
   import Nav from '$lib/components/Nav.svelte'
   import RadioPlayer from '$lib/components/radio/RadioPlayer.svelte'
@@ -45,6 +48,7 @@
     detail: Detail,
     sources: Sources,
     player: Player,
+    cast: Cast,
   }
 
   let intro = $state(wanted)
@@ -58,6 +62,7 @@
     refreshAddons()
   }
 
+  $effect(() => void letCasts(!!app.prefs.castable))
   tellDiscordBrowsing()
   followSimkl()
 
@@ -115,6 +120,7 @@
           : t('The TV does not answer. Open Poplaxy on the TV, turn it on in Settings, Phone, then scan the new code.')}
       </p>
     {:else}<Page {...entry.props} />{/if}
+    {#if receiver.asking && i === app.stack.length - 1}<CastRequest />{/if}
     {#if phone}
       <header class="fixed inset-x-0 top-0 z-40 bg-base-100 px-(--gutter) py-3.5">
         <h1 class="text-lg font-bold">{t('TV settings')}</h1>

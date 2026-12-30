@@ -267,6 +267,8 @@ export interface Prefs {
   /** Seconds the next episode is offered before it starts by itself. */
   nextWait: number
   pauseHidden: boolean
+  /** On a TV: phones of the same network can play on it. */
+  castable?: boolean
   surround: boolean
   /** Hardware decoding. */
   hwdec: boolean
@@ -406,6 +408,8 @@ export interface PageProps {
   detail: { preview: Meta }
   sources: { meta: Meta; video: Video; request: Promise<StreamResult> }
   player: { meta: Meta; video: Video; stream: Stream; start?: number; trailers?: string[] }
+  /** What a phone plays on this TV. */
+  cast: Record<string, never>
 }
 
 export type PageName = keyof PageProps

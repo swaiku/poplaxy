@@ -1,5 +1,5 @@
 // What the media controls of the desktop show.
-import type { Meta, Station } from '$lib/types'
+import type { Meta, PlayerState, Station } from '$lib/types'
 import { imdbId, picture } from '$lib/utils/protocol'
 import { hueOf } from '$lib/utils/radio'
 
@@ -16,6 +16,8 @@ export interface Media {
   next: boolean
   /** Radio: it has no length, and stops instead of pausing. */
   live?: 'playing' | 'stopped'
+  /** On a TV rather than here, where the engine knows nothing about it. */
+  away?: Pick<PlayerState, 'pos' | 'dur' | 'paused' | 'buffering'>
 }
 
 /** `hidden`: for a guest, since the other apps of the session and the lock screen show it too. */

@@ -1,6 +1,6 @@
 <script module lang="ts">
   import type { TimelinePart } from '$lib/types'
-  export type PanelName = 'sub' | 'audio' | 'image' | 'chapters'
+  export type PanelName = 'cast' | 'sub' | 'audio' | 'image' | 'chapters'
   type Name = (part?: TimelinePart) => string
 
   export const partAt = (parts: TimelinePart[], pos: number) => parts.findLast((p) => pos >= p.from) ?? parts[0]

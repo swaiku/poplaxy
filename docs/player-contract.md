@@ -8,6 +8,8 @@ The interface never plays a video itself. It sends commands to an engine and sho
 | Media3 | Android app: TV, phone, tablet | `android/app/src/main/java/ch/jrmy/poplaxy/NativePlayer.kt` |
 | `<video>` and hls.js | Browser | `src/lib/player/web.ts` |
 
+A phone can also send these commands to the Media3 of a TV: `sendTo` in `engine.svelte.ts` gives them to `cast.svelte.ts` instead. They cross the network, so `src/lib/player/cast.ts` lists those that may, and checks their values. `volume` and `lift` stay out: they are up to the TV.
+
 The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/lib/player/engine.svelte.ts` picks the engine.
 
 ## Commands: interface to engine
@@ -51,7 +53,8 @@ The types live in `src/lib/types.ts` (`Commands`, `PlayerState`, `Track`). `src/
 1. Add it to `Commands` in `src/lib/types.ts`. The type checker then points at `web.ts`.
 2. Handle it in `src/lib/player/web.ts`, in `command` of `linux/src/player.rs` and in `NativePlayer.kt`. The native engines ignore commands they do not know, and nothing checks them for you.
 3. If an engine cannot do it, add a capability to `src/lib/platform.ts` and hide the control where it is false.
-4. Add a line to the table above.
+4. If it makes sense on a TV that a phone plays on, add its check to `src/lib/player/cast.ts`, with a hostile value in its test.
+5. Add a line to the table above.
 
 ## Platform differences
 
