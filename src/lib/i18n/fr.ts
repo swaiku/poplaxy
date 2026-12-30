@@ -525,7 +525,7 @@ export const fr: Record<string, string> = {
   'Will end up watching the same one again': 'Va encore finir par revoir le même',
   'One last trailer, then it is decided. Promise.': "Une dernière bande-annonce et c'est décidé. Promis.",
   'Paused at {pos} of {dur}': 'En pause à {pos} sur {dur}',
-  'Data via MDBList': 'Données : MDBList',
+  'Data:': 'Données :',
   'audience {score} %': 'public {score} %',
   Trending: 'Tendances',
   'Top rated': 'Les mieux notés',

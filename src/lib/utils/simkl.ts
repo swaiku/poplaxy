@@ -439,6 +439,9 @@ export function removeBody(ids: string[], known: Known) {
   return { movies: pick(true), shows: pick(false) }
 }
 
+/** Ids of the title of a page or of a video, as Simkl names them. */
+export const idsOf = (id: string) => parse(id)?.ids
+
 /** Simkl can have this video. */
 export const isKnown = (id: string) => !!parse(id)
 

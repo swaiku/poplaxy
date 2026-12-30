@@ -9,6 +9,7 @@ import {
   byTitle,
   changes,
   historyBody,
+  idsOf,
   isEmpty,
   listBody,
   moved,
@@ -192,6 +193,7 @@ test('simkl: a place that is gone: removed elsewhere, or forgotten by Simkl afte
 })
 
 test('simkl: what is sent', () => {
+  assert.deepEqual([idsOf('tt1'), idsOf('kitsu:30:4'), idsOf('libre:1')], [{ imdb: 'tt1' }, { kitsu: '30' }, undefined])
   assert.deepEqual(historyBody(['tt1:1:1', 'tt1:1:2', 'tt1:2:1', 'tt2', 'kitsu:30:4', 'kitsu:31']), {
     shows: [
       {
