@@ -68,6 +68,10 @@
   <releases>
     <release version="0.6.1" date="2026-12-30">
       <description>
+        <p>The AppImage opens on Ubuntu again, and can now update itself.</p>
+        <p>Ubuntu. The AppImage of version 0.6.0 closed at once on Ubuntu, which forbids the sandbox that protects the page. The app now goes without it there, and only there. If you want that protection on Ubuntu, take the Flatpak.</p>
+        <p>Updates. A button now installs the new version of the AppImage from the app, like on Android and with the Flatpak. Versions 0.6.0 and older do not have it: install this one the usual way, one last time. With Homebrew, keep using brew upgrade.</p>
+        <p>Startup. The AppImage opens faster.</p>
         <p>Features</p>
         <ul>
           <li>Update the AppImage from the app</li>

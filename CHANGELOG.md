@@ -4,6 +4,14 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 
 ## v0.6.1 (2026-12-30)
 
+The AppImage opens on Ubuntu again, and can now update itself.
+
+**Ubuntu.** The AppImage of version 0.6.0 closed at once on Ubuntu, which forbids the sandbox that protects the page. The app now goes without it there, and only there. If you want that protection on Ubuntu, take the Flatpak.
+
+**Updates.** A button now installs the new version of the AppImage from the app, like on Android and with the Flatpak. Versions 0.6.0 and older do not have it: install this one the usual way, one last time. With Homebrew, keep using `brew upgrade`.
+
+**Startup.** The AppImage opens faster.
+
 ### ✨ Features
 
 - Update the AppImage from the app (#45) ([13fde0f](https://github.com/swaiku/poplaxy/commit/13fde0f2a1c2650c763921a70df9fa9a848a3e30))
