@@ -4,9 +4,12 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 
 ## v0.7.1 (2026-12-30)
 
+**Simkl.** Series left for more than 90 days were missing from "Continue watching". To bring them back, press "Sync now" in Settings, Accounts. A series you take out of "Continue watching" is now put on hold on Simkl.
+
 ### 🐛 Fixes
 
 - Keep "Continue watching" the same here and on Simkl, and add a button to sync now (#56) ([695db81](https://github.com/swaiku/poplaxy/commit/695db819ed69436a4579f9bfa3c4ca23dae299e9))
+- Stop repeating the mark of your list on the posters of that list (#56) ([695db81](https://github.com/swaiku/poplaxy/commit/695db819ed69436a4579f9bfa3c4ca23dae299e9))
 
 ## v0.7.0 (2026-12-30)
 
