@@ -42,6 +42,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: pacman -Syu --noconfirm --needed base-devel rust gtk4 webkitgtk-6.0 mpv
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: linux
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
@@ -82,9 +85,11 @@ jobs:
       - run: nix flake check --no-build
       - run: nix build --print-build-logs
 
-  # Slow, so not on every pull request: once merged into main, and before a release.
+  # Slow, so not on every pull request: once merged into main, and before a release. Does not wait for the checks, to
+  # save their time. Not when a release is merged: release.yml builds them.
   packages:
     name: Packages
-    needs: [web, linux, android]
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || startsWith(github.head_ref, 'release/')
+    if: >-
+      github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release/') ||
+      (github.ref == 'refs/heads/main' && !contains(github.event.head_commit.message, '🔖 Release'))
     uses: ./.github/workflows/packages.yml
