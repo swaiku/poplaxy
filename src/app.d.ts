@@ -1,7 +1,7 @@
 /// <reference types="svelte" />
 /// <reference types="vite/client" />
 import type { Activity } from '$lib/player/presence'
-import type { CastAnswer } from '$lib/player/cast'
+import type { CastAnswer, Tv } from '$lib/player/cast'
 import type { Media } from '$lib/player/media'
 import type { Commands, MediaAction, PlayerState, UpdateStep } from '$lib/types'
 
@@ -27,6 +27,8 @@ declare global {
       findTvs(on: boolean): void
       castTo(address: string): void
       cast(command: string, json: string): void
+      openTv(host: string): void
+      tvCode(code: string): void
       castSources(id: number, url: string): void
       trailer(id: string): void
       open(app: string, page: string): void
@@ -61,7 +63,9 @@ declare global {
     /** On a TV: called by CastReceiver.kt with what a phone asks. */
     cast?(code: string, name: string, command: string, value: unknown): CastAnswer<PlayerState>
     /** On a phone: called by CastSearch with the TVs it finds. */
-    __tvs?(tvs: { name: string; address: string }[]): void
+    __tvs?(tvs: Tv[]): void
+    /** On a phone: called by TvRemote, how opening Poplaxy on a TV goes. */
+    __opened?(step: 'code' | 'wrong' | 'opened' | 'silent'): void
     /** On a phone: called by CastSender with what the TV answers, or nothing when it does not. */
     __cast?(answer: CastAnswer | null): void
     /** On a phone: called by CastSender with the sources the TV got from an addon, or nothing. */

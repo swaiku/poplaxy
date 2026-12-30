@@ -11,7 +11,8 @@
   import { back } from '$lib/state/navigation'
   import { saveProgress } from '$lib/state/playback'
   import { tellSimkl } from '$lib/state/simkl.svelte'
-  import { cast, type Tv } from '$lib/player/cast.svelte'
+  import type { Tv } from '$lib/player/cast'
+  import { cast } from '$lib/player/cast.svelte'
   import { player, send } from '$lib/player/engine.svelte'
   import { episodeTag } from '$lib/i18n/format'
   import { losesPlace, nextEpisode } from '$lib/utils/progress'
@@ -220,6 +221,9 @@
   $effect(() => {
     if (cast.over) untrack(leave)
   })
+  // On its side, the keyboard of a phone leaves no room for the code of a TV.
+  const typing = $derived(panel === 'cast' && cast.typing)
+  $effect(() => void cinema(!typing))
 
   /* --- Controls --- */
 
@@ -350,6 +354,7 @@
   }
 
   function key(e: KeyboardEvent) {
+    if (e.target instanceof HTMLInputElement) return // the code of a TV
     const stop = () => {
       e.preventDefault()
       e.stopPropagation()
@@ -413,7 +418,6 @@
 
   onMount(() => {
     document.documentElement.classList.add('playing')
-    cinema(true)
     radio.close() // there is a single engine
     if (cast.on) cast.use()
     start(props.start)

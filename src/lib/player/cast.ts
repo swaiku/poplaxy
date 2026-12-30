@@ -11,6 +11,14 @@ export interface CastAnswer<S = Partial<PlayerState>> {
   screen?: number
 }
 
+export interface Tv {
+  name: string
+  /** Where Poplaxy answers; missing when it is closed. */
+  address?: string
+  /** Where it can be opened, on an Android TV. */
+  host?: string
+}
+
 /** Undefined when it must not reach the player. */
 type Check<T> = (value: unknown) => T | undefined
 const when =

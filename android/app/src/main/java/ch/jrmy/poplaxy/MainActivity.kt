@@ -55,6 +55,7 @@ class MainActivity : Activity() {
     private var seen = false
     private var search: CastSearch? = null
     private var sender: CastSender? = null
+    private var remote: TvRemote? = null
     private val controls by lazy { MediaControls(this, player, ::act) }
 
     private fun act(action: String, value: Double = 0.0) = web.evaluateJavascript("window.__media?.('$action', $value)", null)
@@ -252,6 +253,21 @@ class MainActivity : Activity() {
             }
         }
 
+        /** Opens Poplaxy on an Android TV where it is closed. Empty: gives up. */
+        @JavascriptInterface
+        fun openTv(host: String) = runOnUiThread {
+            remote?.close()
+            remote = if (host.isEmpty() || isDestroyed) {
+                null
+            } else {
+                TvRemote(this@MainActivity, host.trim('[', ']')) { web.evaluateJavascript("window.__opened?.('$it')", null) }
+            }
+        }
+
+        /** What the TV shows the first time. */
+        @JavascriptInterface
+        fun tvCode(code: String) = runOnUiThread { remote?.code(code) }
+
         @JavascriptInterface
         fun cast(command: String, value: String) = runOnUiThread { sender?.send(command, JSONTokener(value).nextValue()) }
 
@@ -412,6 +428,7 @@ class MainActivity : Activity() {
         phone?.close()
         search?.close()
         sender?.close()
+        remote?.close()
         if (touch) controls.show(null)
         updater.close()
         player.handle("stop", null)

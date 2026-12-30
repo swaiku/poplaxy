@@ -229,8 +229,15 @@ export const fr: Record<string, string> = {
   'Playing on {name}': 'Lecture sur {name}',
   'Connected to {name}': 'Connecté à {name}',
   'From {name}': 'Depuis {name}',
-  'Looking for TVs… Open Poplaxy on yours, on the same Wi-Fi, and turn on “Play from a phone” in Settings, Phone.':
-    'Recherche de TV… Ouvre Poplaxy sur la tienne, sur le même Wi-Fi, et active « Lire depuis un téléphone » dans Paramètres, Téléphone.',
+  'Looking for TVs on the same Wi-Fi… If yours does not show up, open Poplaxy on it, and turn on “Play from a phone” in Settings, Phone.':
+    "Recherche de TV sur le même Wi-Fi… Si la tienne n'apparaît pas, ouvre Poplaxy dessus et active « Lire depuis un téléphone » dans Paramètres, Téléphone.",
+  'Poplaxy opens by itself': "Poplaxy s'ouvre tout seul",
+  'Opening Poplaxy on the TV…': 'Ouverture de Poplaxy sur la TV…',
+  'Code shown on the TV': 'Code affiché sur la TV',
+  'Enter the code shown on the TV. It is only asked once.': "Entre le code affiché sur la TV. Il n'est demandé qu'une fois.",
+  'This is not the code shown on the TV. Try again.': "Ce n'est pas le code affiché sur la TV. Réessaie.",
+  'Poplaxy does not answer on this TV. Check that it is installed there, and that “Play from a phone” is on in Settings, Phone.':
+    "Poplaxy ne répond pas sur cette TV. Vérifie qu'il y est installé, et que « Lire depuis un téléphone » est activé dans Paramètres, Téléphone.",
   'Accept this phone on the TV.': 'Accepte ce téléphone sur la TV.',
   'The TV did not accept this phone. Wait a minute, then try again.':
     "La TV n'a pas accepté ce téléphone. Attends une minute, puis réessaie.",

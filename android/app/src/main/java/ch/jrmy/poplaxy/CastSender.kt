@@ -21,22 +21,29 @@ import kotlin.concurrent.thread
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Finds the TVs that let phones play on them. `found` gets the whole list each time it changes. */
+/**
+ * Finds the TVs that let phones play on them, and the Android TVs where Poplaxy may be opened first.
+ * `found` gets the whole list each time it changes: `address` when Poplaxy answers there, `host` when it can be opened.
+ */
 class CastSearch(private val activity: Activity, private val found: (JSONArray) -> Unit) {
     private val network = activity.getSystemService(NsdManager::class.java)
-    private val tvs = linkedMapOf<String, String>()
-    private val waiting = ArrayDeque<NsdServiceInfo>()
+    private val ready = linkedMapOf<String, Pair<String, Int>>()
+    private val remotes = linkedMapOf<String, String>()
+    private val waiting = ArrayDeque<Pair<NsdServiceInfo, Boolean>>()
     private var resolving = false
     private var closed = false
+    private val listeners = listOf(CastReceiver.SERVICE to false, TvRemote.SERVICE to true).map { (service, isRemote) ->
+        Listener(isRemote).also { network.discoverServices(service, NsdManager.PROTOCOL_DNS_SD, it) }
+    }
 
-    private val listener = object : NsdManager.DiscoveryListener {
+    private inner class Listener(private val isRemote: Boolean) : NsdManager.DiscoveryListener {
         override fun onServiceFound(info: NsdServiceInfo) = onScreen {
-            waiting.add(info)
+            waiting.add(info to isRemote)
             resolve()
         }
 
         override fun onServiceLost(info: NsdServiceInfo) = onScreen {
-            if (tvs.remove(info.serviceName) != null) tell()
+            if ((if (isRemote) remotes else ready).remove(name(info)) != null) tell()
         }
 
         override fun onStartDiscoveryFailed(type: String, error: Int) {
@@ -50,35 +57,38 @@ class CastSearch(private val activity: Activity, private val found: (JSONArray) 
         override fun onStopDiscoveryFailed(type: String, error: Int) = Unit
     }
 
-    init {
-        network.discoverServices(CastReceiver.SERVICE, NsdManager.PROTOCOL_DNS_SD, listener)
-    }
-
     fun close() {
         closed = true
-        runCatching { network.stopServiceDiscovery(listener) } // it may never have started
+        listeners.forEach { runCatching { network.stopServiceDiscovery(it) } } // it may never have started
     }
 
     private fun onScreen(action: () -> Unit) = activity.runOnUiThread { if (!closed) action() }
 
-    private fun tell() = found(
-        JSONArray(
-            tvs.map { (name, address) -> JSONObject().put("name", name.replace(CastReceiver.SUFFIX, "")).put("address", address) }
-        )
-    )
+    private fun name(info: NsdServiceInfo) = info.serviceName.replace(CastReceiver.SUFFIX, "")
+
+    private fun tell() {
+        val open = ready.map { (name, at) ->
+            JSONObject().put("name", name).put("address", "${at.first}:${at.second}").putOpt(
+                "host",
+                remotes[name] ?: remotes.values.find { it == at.first }
+            )
+        }
+        val others = remotes.filter { (name, host) -> name !in ready && ready.values.none { it.first == host } }
+        found(JSONArray(open + others.map { (name, host) -> JSONObject().put("name", name).put("host", host) }))
+    }
 
     // The system only looks for one address at a time.
     @Suppress("DEPRECATION") // what replaces it needs Android 14
     private fun resolve() {
         if (resolving) return
-        val next = waiting.removeFirstOrNull() ?: return
+        val (next, isRemote) = waiting.removeFirstOrNull() ?: return
         resolving = true
         network.resolveService(
             next,
             object : NsdManager.ResolveListener {
                 override fun onServiceResolved(info: NsdServiceInfo) = onScreen {
                     address(info)?.let {
-                        tvs[info.serviceName] = "$it:${info.port}"
+                        if (isRemote) remotes[name(info)] = it else ready[name(info)] = it to info.port
                         tell()
                     }
                     done()
