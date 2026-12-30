@@ -19,7 +19,7 @@
     "linux": "bun run build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/ch.jrmy.poplaxy.yml --install && flatpak run ch.jrmy.poplaxy",
     "android": "bun run build && cd android && ./gradlew assembleRelease",
     "linux:flatpak": "bun run build && flatpak run org.flatpak.Builder --user --force-clean --repo=linux/repo linux/build-dir linux/ch.jrmy.poplaxy.yml && mkdir -p release && flatpak build-bundle linux/repo release/Poplaxy-x86_64.flatpak ch.jrmy.poplaxy --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo",
-    "linux:appimage": "bun run build && podman run --rm -v .:/app:z -w /app docker.io/library/archlinux:latest sh linux/appimage.sh",
+    "linux:appimage": "bun run build && podman run --rm --privileged -v .:/app:z -w /app docker.io/library/archlinux:latest sh linux/appimage.sh",
     "prepare": "lefthook install"
   },
   "dependencies": {
