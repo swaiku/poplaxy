@@ -2,6 +2,21 @@
 
 Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).
 
+## v0.6.1 (2026-12-30)
+
+### ✨ Features
+
+- Update the AppImage from the app (#45) ([13fde0f](https://github.com/swaiku/poplaxy/commit/13fde0f2a1c2650c763921a70df9fa9a848a3e30))
+
+### 🐛 Fixes
+
+- Keep the pause button dark when the mouse is over it (#44) ([ce77f5f](https://github.com/swaiku/poplaxy/commit/ce77f5ffb7e61369cfbf116266f8c96ca85f0761))
+- Open the AppImage on Ubuntu, where it closed at once (#46) ([85ca2dd](https://github.com/swaiku/poplaxy/commit/85ca2ddceae969c54ca3186ffba03a3da10cf65e))
+
+### 🔧 Under the hood
+
+- 👷 Build the packages faster in the CI (#43) ([a6d6fe1](https://github.com/swaiku/poplaxy/commit/a6d6fe1d483c3a0da89499efa334a02789f139c8))
+
 ## v0.6.0 (2026-12-29)
 
 Series and anime are easier to follow, and every screen now has the same look.

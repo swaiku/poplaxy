@@ -66,6 +66,20 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.6.1" date="2026-12-30">
+      <description>
+        <p>Features</p>
+        <ul>
+          <li>Update the AppImage from the app</li>
+        </ul>
+        <p>Fixes</p>
+        <ul>
+          <li>Keep the pause button dark when the mouse is over it</li>
+          <li>Open the AppImage on Ubuntu, where it closed at once</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.6.1</url>
+    </release>
     <release version="0.6.0" date="2026-12-29">
       <description>
         <p>Series and anime are easier to follow, and every screen now has the same look.</p>
