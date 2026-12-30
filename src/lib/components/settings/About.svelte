@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronDown } from '@lucide/svelte'
+  import { ChevronDown, Sparkles } from '@lucide/svelte'
   import about from 'virtual:about'
   import logo from '../../../assets/logo.svg'
   import { t } from '$lib/i18n'
@@ -82,12 +82,16 @@
 >
   {#each SERVICES as [name, detail, url] (name)}<Credit {name} {detail} {url} />{/each}
 </Group>
-{#if !phone}<button id="welcome-again" class="btn btn-lg self-start" onclick={() => push('welcome', {})}
-    >{t('See the welcome guide again')}</button
-  >{/if}
-<button id="about-licenses" class="btn btn-lg self-start" aria-expanded={licenses} onclick={() => (licenses = !licenses)}
-  >{t('Components and licenses')}<ChevronDown class="size-5 {licenses ? 'rotate-180' : ''}" /></button
->
+<div class="flex flex-wrap gap-3">
+  {#if !phone}<button
+      id="welcome-again"
+      class="btn btn-lg btn-primary [--btn-color:var(--color-accent)]!"
+      onclick={() => push('welcome', {})}><Sparkles class="size-5" />{t('See the welcome guide again')}</button
+    >{/if}
+  <button id="about-licenses" class="btn btn-lg" aria-expanded={licenses} onclick={() => (licenses = !licenses)}
+    >{t('Components and licenses')}<ChevronDown class="size-5 {licenses ? 'rotate-180' : ''}" /></button
+  >
+</div>
 {#if licenses}
   <Group title={t('Images and fonts')}>
     {#each ARTWORK as [name, detail, license, url] (name)}<Credit {name} {detail} more={license} {url} />{/each}
