@@ -28,6 +28,18 @@
       onchange={(v) => setPref('menu', v)}
     />
   {/if}
+  {#if !phone && !platform.slow}
+    <Select
+      id="solid"
+      label={t('Background of the menus')}
+      options={[
+        ['frosted', t('Frosted glass')],
+        ['solid', t('Opaque')],
+      ]}
+      value={app.prefs.solid ? 'solid' : 'frosted'}
+      onchange={(v) => setPref('solid', v === 'solid')}
+    />
+  {/if}
   <Steps
     id="zoom"
     label={t('Interface size')}

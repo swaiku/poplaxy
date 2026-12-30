@@ -26,14 +26,16 @@
   })
 </script>
 
-<div
-  data-modal
-  role="dialog"
-  aria-modal="true"
-  aria-label={label}
-  class="fixed inset-0 z-20 flex items-center justify-center p-(--gutter)"
-  transition:fade={{ duration: FADE.quick }}
->
-  <button tabindex="-1" class="absolute inset-0 cursor-default bg-black/70" aria-hidden="true" onclick={onclose}></button>
-  <div class="relative flex max-h-full w-full flex-col rounded-3xl border border-white/10 bg-base-200 {extra}">{@render children()}</div>
+<div data-modal role="dialog" aria-modal="true" aria-label={label} class="fixed inset-0 z-20 flex items-center justify-center p-(--gutter)">
+  <!-- Each fades by itself: inside something that fades, the box would only blur the page at the end. -->
+  <button
+    tabindex="-1"
+    class="veil absolute inset-0 cursor-default"
+    aria-hidden="true"
+    onclick={onclose}
+    transition:fade={{ duration: FADE.quick }}
+  ></button>
+  <div class="frosted relative flex max-h-full w-full flex-col rounded-3xl {extra}" transition:fade={{ duration: FADE.quick }}>
+    {@render children()}
+  </div>
 </div>

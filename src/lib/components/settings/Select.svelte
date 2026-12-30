@@ -78,7 +78,7 @@
         data-modal
         role="listbox"
         aria-label={label}
-        class="absolute top-full right-3 z-50 mt-1 w-60 rounded-2xl border border-white/15 bg-base-300 p-1.5 shadow-xl narrow:w-1/2"
+        class="frosted absolute top-full right-3 z-50 mt-1 w-60 rounded-2xl p-1.5 shadow-xl narrow:w-1/2"
       >
         {#each options as [v, option] (v)}
           <button

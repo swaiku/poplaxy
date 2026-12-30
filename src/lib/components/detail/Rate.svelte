@@ -66,7 +66,7 @@
     data-modal
     role="dialog"
     aria-label={t('Your rating')}
-    class="absolute bottom-[calc(100%+0.75rem)] left-0 z-10 w-100 max-w-full rounded-3xl border border-white/15 bg-base-200 px-4 py-3 shadow-xl"
+    class="frosted absolute bottom-[calc(100%+0.75rem)] left-0 z-10 w-100 max-w-full rounded-3xl px-4 py-3 shadow-xl"
     transition:fade={{ duration: FADE.quick }}
   >
     <div class="flex items-center gap-2 px-1 pb-1">

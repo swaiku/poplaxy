@@ -5,6 +5,7 @@ import { sound, type SoundName } from '$lib/utils/sounds'
 import { app } from './app.svelte'
 import { radio } from './listening.svelte'
 
+let running: ViewTransition | undefined
 // The browser animates between the two states (see "Page transitions" in app.css).
 function animate(kind: 'none' | 'forward' | 'back' | 'tab', change: () => void) {
   // No animated screenshot around the player: the video is behind the page.
@@ -16,10 +17,13 @@ function animate(kind: 'none' | 'forward' | 'back' | 'tab', change: () => void) 
   )
     return change()
   document.documentElement.dataset.nav = kind
-  document.startViewTransition(() => {
+  const transition = document.startViewTransition(() => {
     change()
     return tick()
   })
+  running = transition
+  // Unless another one took over.
+  transition.finished.finally(() => running === transition && delete document.documentElement.dataset.nav)
 }
 
 export function push<P extends PageName>(page: P, props: PageProps[P]) {

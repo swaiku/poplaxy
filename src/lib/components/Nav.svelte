@@ -113,15 +113,15 @@
 {/snippet}
 
 {#snippet screens()}
-  <div class="surface isolate rounded-full p-1">{@render button(search, true)}</div>
-  <div class="surface isolate flex rounded-full p-1">
+  <div class="frosted isolate rounded-full p-1">{@render button(search, true)}</div>
+  <div class="frosted isolate flex rounded-full p-1">
     {#each tabs as tab (tab.id)}{@render button(tab)}{/each}
   </div>
 {/snippet}
 
 {#snippet corner()}
   {#if radio.open}<NowPlaying />{/if}
-  <div class="surface isolate flex rounded-full p-1">{@render who()}{@render button(settings, true)}</div>
+  <div class="frosted isolate flex rounded-full p-1">{@render who()}{@render button(settings, true)}</div>
 {/snippet}
 
 {#if side}
