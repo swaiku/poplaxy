@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '$lib/i18n'
+  import { phone, screenHeight } from '$lib/platform'
   import { active } from '$lib/state/addons.svelte'
   import { app, setPref } from '$lib/state/app.svelte'
   import type { Criterion } from '$lib/types'
@@ -10,8 +11,10 @@
   import Sortable from './Sortable.svelte'
   import Version from './Version.svelte'
 
+  // A phone that edits the settings of a TV only knows its own screen.
+  const detected = phone ? '' : ` (${screenHeight() === 2160 ? '4K' : `${screenHeight()}p`})`
   const QUALITIES = [
-    ['0', t('That of the screen')],
+    ['0', t('That of the screen') + detected],
     ['2160', '4K'],
     ['1080', '1080p'],
     ['720', '720p'],
