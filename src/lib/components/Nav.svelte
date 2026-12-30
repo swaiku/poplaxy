@@ -125,17 +125,17 @@
 
 {#snippet corner()}
   {#if radio.open}<NowPlaying />{/if}
-  <div class="frosted isolate flex rounded-full p-1">
-    {#if platform.castTo}
+  {#if platform.castTo}
+    <div class="frosted isolate rounded-full p-1">
       <button
         id="nav-cast"
         class="pill h-10! w-10 justify-center px-0! {cast.on ? 'text-accent' : 'text-soft'}"
         aria-label={cast.on ? t('Connected to {name}', { name: cast.name }) : t('Play on a TV')}
         onclick={() => (casting = true)}><Cast class="size-5" /></button
       >
-    {/if}
-    {@render who()}{@render button(settings, true)}
-  </div>
+    </div>
+  {/if}
+  <div class="frosted isolate flex rounded-full p-1">{@render who()}{@render button(settings, true)}</div>
 {/snippet}
 
 {#if casting}<CastDialog onclose={() => (casting = false)} />{/if}
