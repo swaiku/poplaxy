@@ -19,6 +19,10 @@
   }
   let { meta, ratings = {}, age, state: status, simkl, children }: Props = $props()
   let broken = $state<string>()
+  const sources = $derived([
+    ...(ratings.mdblist ? [{ name: 'MDBList', url: 'https://mdblist.com' }] : []),
+    ...(simkl ? [{ name: 'Simkl', url: simkl }] : []),
+  ])
   const info = $derived(
     [
       years(meta),
@@ -44,7 +48,7 @@
       {:else}
         <h1 class="line-clamp-2 max-w-xl pb-1 page-title">{meta.name}</h1>
       {/if}
-      <div class="relative flex flex-wrap items-center gap-x-4 gap-y-1 text-sm empty:hidden">
+      <div class="relative flex flex-wrap items-center gap-x-4 gap-y-2 text-sm empty:hidden">
         {#if ratings.score}<Score name="MDBList" value="{ratings.score}/100" />{/if}
         {#if meta.imdbRating}<Score name="IMDb" value={meta.imdbRating} />{/if}
         {#if ratings.tomatoes}<Score
@@ -60,16 +64,15 @@
         {#if status}<span class="rounded-selector bg-white/15 px-2 py-0.5 text-xs font-semibold">{status}</span>{/if}
         {#if age}<span class="rounded-sm border border-white/40 px-1 text-xs" title={t('Advised from age {age}', { age })}>{age}+</span
           >{/if}
-        {#if ratings.mdblist}<a
-            class="text-xs text-faint"
-            href="https://mdblist.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            tabindex="-1"
-            onclick={followLink}>{t('Data via MDBList')}</a
-          >{/if}
-        {#if simkl}<a class="text-xs text-faint" href={simkl} target="_blank" rel="noopener noreferrer" tabindex="-1" onclick={followLink}
-            >{t('See on Simkl')}</a
+        {#if sources.length}<span class="text-xs text-faint"
+            >{t('Data:')}
+            {#each sources as { name, url }, i (name)}{i ? ', ' : ''}<a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabindex="-1"
+                onclick={followLink}>{name}</a
+              >{/each}</span
           >{/if}
       </p>
       <p class="line-clamp-3 max-w-xl short:hidden text-sm text-soft">{meta.description ?? ''}</p>

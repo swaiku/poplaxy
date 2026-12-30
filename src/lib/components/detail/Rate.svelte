@@ -52,7 +52,7 @@
 <button
   bind:this={chip}
   id="rate-{meta.id}"
-  class="btn -my-1 h-8 min-h-0 gap-1.5 rounded-full px-3 text-sm"
+  class="btn h-8 min-h-0 gap-1.5 rounded-full px-3 text-sm"
   aria-haspopup="dialog"
   aria-expanded={aimed !== undefined}
   aria-label={rating ? t('Your rating: {rating} out of 10', { rating }) : t('Rate')}
