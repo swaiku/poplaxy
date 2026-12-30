@@ -18,7 +18,7 @@ window.linux = {
   media: (media) => post('media', media),
 };";
 
-/// Only for the Flatpak: the page offers the update when the app can install it.
+/// Not everywhere: the page offers the update when the app can install it.
 const BRIDGE_UPDATE: &str = "window.linux.update = (action) => post('update', action);";
 
 /// Comes from addons: nothing but an id may end up in the address that gets opened.

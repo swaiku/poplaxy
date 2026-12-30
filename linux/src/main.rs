@@ -2,6 +2,7 @@
 
 #![deny(unsafe_code)]
 
+mod appimage;
 mod discord;
 mod mpris;
 #[allow(unsafe_code)] // the C API of mpv, and nothing else
