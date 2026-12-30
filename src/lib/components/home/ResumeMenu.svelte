@@ -10,6 +10,7 @@
   import { fetchStreams } from '$lib/state/catalog'
   import { closeFirst, push } from '$lib/state/navigation'
   import { drop, forget, markWatched, resume } from '$lib/state/playback'
+  import { shelve } from '$lib/state/simkl.svelte'
   import { focus, focusFirst } from '$lib/utils/remote'
   interface Props {
     entry: ProgressEntry
@@ -82,7 +83,10 @@
 >
   {#if removing}
     {@render item('back', ArrowLeft, t('Remove from the list'), () => show(false), '', true)}
-    {@render item('tidy', Eraser, t('Just tidy up'), () => forget(meta.id))}
+    {@render item('tidy', Eraser, t('Just tidy up'), () => {
+      shelve([entry])
+      forget(meta.id)
+    })}
     {@render item('drop', ThumbsDown, t('Not for me'), () => drop(meta))}
   {:else}
     {@render item(

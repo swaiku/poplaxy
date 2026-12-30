@@ -549,6 +549,7 @@ export const fr: Record<string, string> = {
   'Finds what you were watching, what you have seen, your list and your ratings on your other devices. Simkl then receives everything this profile watches. The settings and the addons stay on this device.':
     'Retrouve ce que tu regardais, ce que tu as vu, ta liste et tes notes sur tes autres appareils. Simkl reçoit alors tout ce que ce profil regarde. Les paramètres et les extensions restent sur cet appareil.',
   'Not for a guest: switch to a profile first.': "Pas pour un invité : choisis d'abord un profil.",
+  'Sync now': 'Synchroniser',
   'Syncing…': 'Synchronisation…',
   'Simkl does not answer. Poplaxy will try again.': 'Simkl ne répond pas. Poplaxy réessaiera.',
   'Simkl is no longer connected.': "Simkl n'est plus connecté.",

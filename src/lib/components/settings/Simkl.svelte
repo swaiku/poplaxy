@@ -1,12 +1,12 @@
 <script lang="ts">
   // The account of the profile in use. It is approved on simkl.com: nothing has to be typed here.
-  import { Check, Copy, ExternalLink } from '@lucide/svelte'
+  import { Check, Copy, ExternalLink, RefreshCw } from '@lucide/svelte'
   import { onDestroy, tick } from 'svelte'
   import logo from '../../../assets/simkl.svg'
   import { t } from '$lib/i18n'
   import { followLink, platform } from '$lib/platform'
   import { app } from '$lib/state/app.svelte'
-  import { cancel, connect, disconnect, simkl } from '$lib/state/simkl.svelte'
+  import { cancel, connect, disconnect, simkl, syncNow } from '$lib/state/simkl.svelte'
   import { GUEST } from '$lib/utils/profiles'
   import { focus } from '$lib/utils/remote'
   import { timer } from '$lib/utils/timer'
@@ -43,7 +43,7 @@
     // From a couch, the page is opened on a phone.
     if (code && platform.couch) return showQr(t('Scan with your phone'), code.link, { text: code.text, hint: hint!, oncancel: cancel })
     hideQr()
-    tick().then(() => focus(document.getElementById(code ? 'simkl-open' : simkl.connected ? 'simkl-remove' : 'simkl-connect')))
+    tick().then(() => focus(document.getElementById(code ? 'simkl-open' : simkl.connected ? 'simkl-sync' : 'simkl-connect')))
   })
 </script>
 
@@ -67,7 +67,13 @@
   {#if app.profile === GUEST}
     <p class="text-sm">{t('Not for a guest: switch to a profile first.')}</p>
   {:else if simkl.connected}
-    <button id="simkl-remove" class="btn btn-lg self-start" onclick={disconnect}>{t('Disconnect')}</button>
+    <div class="flex flex-wrap gap-3">
+      <!-- Never disabled: it would lose the focus of the remote. -->
+      <button id="simkl-sync" class="btn btn-lg" aria-disabled={simkl.busy} onclick={() => simkl.busy || syncNow()}
+        ><RefreshCw class="size-5" />{t('Sync now')}</button
+      >
+      <button id="simkl-remove" class="btn btn-lg" onclick={disconnect}>{t('Disconnect')}</button>
+    </div>
   {:else if simkl.code && !platform.couch}
     <a
       id="simkl-open"

@@ -1,8 +1,9 @@
 import { phone } from '$lib/platform'
 import { t } from '$lib/i18n'
 import { DATA, freeColor, GUEST, HISTORY, keyOf, splitPrefs } from '$lib/utils/profiles'
-import type { Profile } from '$lib/types'
+import type { Profile, ProgressEntry } from '$lib/types'
 import { app, personal, save, tell } from './app.svelte'
+import { shelve } from './simkl.svelte'
 
 export const guest: Profile = { id: GUEST, name: t('Guest'), color: '#52525b', icon: 'popcorn' }
 /** The one in use, then those who watch along. */
@@ -42,6 +43,7 @@ export function removeProfile(id: string) {
 /** Of the profile in use. The name may come from a phone: nothing else can be cleared. */
 export function clearHistory(kind: (typeof HISTORY)[number]) {
   if (!HISTORY.includes(kind)) return
+  if (kind === 'progress') shelve($state.snapshot(app.progress) as ProgressEntry[])
   app[kind] = []
   save(kind, [])
   tell('clearHistory', kind)

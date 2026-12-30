@@ -27,6 +27,8 @@ import {
   sentPlans,
   sentRatings,
   sentResumed,
+  shelve,
+  unshelve,
   unratedBody,
   type Library,
   type Local,
@@ -151,7 +153,11 @@ test('simkl: an episode finished elsewhere moves "Continue watching" along', () 
   assert.equal(pull(NOTHING, show('watching', 1)).local.progress.length, 1)
   const old = show('watching', 1)
   old.shows![0].last_watched_at = ago(24 * 200)
-  assert.equal(pull(NOTHING, old).local.progress.length, 0)
+  assert.equal(pull(NOTHING, old).local.progress.length, 1) // left for long, but still being watched on Simkl
+  // Connected again: what was seen is already here, its next episode is not.
+  const again = { ...NOTHING, seen: ['tt1:1:1'] }
+  assert.equal(pull(again, old).local.progress[0].video.id, 'tt1:1:1')
+  assert.equal(pull({ ...again, dropped: [title('tt1')] }, old).local.progress.length, 0)
   // Another episode than the one that is open here.
   assert.equal(pull({ ...NOTHING, progress: [started('tt1', 'tt1:1:5', 40)] }, show('watching', 1)).local.progress[0].video.id, 'tt1:1:5')
 })
@@ -318,4 +324,21 @@ test('simkl: ratings go both ways, the most recent one wins', () => {
   // what was seen is not lost with a new rating
   assert.deepEqual(applyLibrary(both, rated(9), NOW).local.seen, ['tt2'])
   assert.deepEqual(ratingBody([mine(5, 0)]).movies, [{ rating: 5, rated_at: ago(0), ids: { imdb: 'tt2' } }])
+})
+
+test('simkl: a series taken out of "Continue watching" is put on hold, and does not come back', () => {
+  const both = pull(NOTHING, show('watching', 1))
+  assert.deepEqual(changes({ ...both.local, progress: [] }, both.known, NOW).shelved, []) // only when asked for by hand
+  const known = shelve(both.known, ['tt1'])
+  assert.deepEqual(changes(both.local, known, NOW).shelved, []) // started again since
+  assert.deepEqual(unshelve(known, both.local.progress).shelved, [])
+
+  const local = { ...both.local, progress: [] }
+  const { shelved } = changes(local, known, NOW)
+  assert.deepEqual(resumedBody(shelved).shows, [{ to: 'hold', ids: { simkl: 1 } }])
+  const sent = unshelve(sentResumed(known, shelved), [])
+  assert.deepEqual([sent.shelved, isEmpty(changes(local, sent, NOW))], [[], true])
+  assert.deepEqual(pull(local, show('hold', 1)).local.progress, []) // everything read again
+  assert.deepEqual(applyLibrary(both, show('hold', 1), NOW).local.progress, []) // on another device
+  assert.deepEqual(applyLibrary(both, show('hold', 1), NOW).local.seen, ['tt1:1:1'])
 })
