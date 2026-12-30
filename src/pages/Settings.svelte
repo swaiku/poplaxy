@@ -147,7 +147,9 @@
         /></button
       >
       {#each own as item (item.id)}{@render entry(item)}{/each}
-      <p class="mt-3 mb-1 flex items-center gap-2 border-t border-white/10 px-5 pt-4 text-sm font-semibold narrow:hidden phone:hidden">
+      <p
+        class="mt-4 mb-3 flex items-center gap-[0.6rem] border-t border-white/10 px-5 pt-6 text-sm font-semibold narrow:hidden phone:hidden"
+      >
         <img src={mark} alt="" class="size-5" />{t('App')}
       </p>
       {#each shared as item (item.id)}{@render entry(item)}{/each}
