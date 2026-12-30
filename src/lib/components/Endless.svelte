@@ -3,7 +3,7 @@
   import { t } from '$lib/i18n'
   import type { CatalogView, Meta } from '$lib/types'
   import { tick, untrack } from 'svelte'
-  import { fetchCatalog } from '$lib/state/catalog'
+  import { fetchCatalog, ownList } from '$lib/state/catalog'
   import { focusIfLost, whenNear } from '$lib/utils/remote'
   import { mergeResults } from '$lib/utils/search'
   import Grid from './Grid.svelte'
@@ -58,6 +58,7 @@
 <Grid
   {metas}
   ranked={catalogs.length === 1 && catalogs[0].ranked}
+  within={catalogs.length === 1 ? ownList(catalogs[0].url) : undefined}
   class="grid! grid-cols-[repeat(auto-fill,9rem)] justify-between px-(--gutter) narrow:justify-evenly"
 />
 {#if failed}

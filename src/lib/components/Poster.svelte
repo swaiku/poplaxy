@@ -20,6 +20,8 @@
     i?: number
     /** Place in a popularity list. */
     rank?: number
+    /** List of the user it is shown in: its mark would repeat the title of the list. */
+    within?: 'watchlist' | 'liked'
     /** The card opens in 16:9 when the selection stops on it. */
     wide?: boolean
     /** Next to the selected card: its wide picture gets ready in the background. */
@@ -32,7 +34,7 @@
     onactive?: () => void
     onopen?: () => void
   }
-  let { meta, uid, onselect, onactive, onopen, wide = false, near = false, active, gauge, i = 0, rank }: Props = $props()
+  let { meta, uid, onselect, onactive, onopen, wide = false, near = false, active, gauge, i = 0, rank, within }: Props = $props()
   let broken = $state(false)
   let noWide = $state(false)
   let noLogo = $state(false)
@@ -85,8 +87,8 @@
   const started = $derived(app.progress.find((e) => e.meta.id === meta.id && !e.waiting && e.pos && e.dur > e.pos))
   const shows = (info: CardInfo) => app.prefs.card.includes(info)
   const isThis = ({ id }: { id: string }) => id === meta.id
-  const listed = $derived(app.watchlist.some(isThis))
-  const liked = $derived(shows('mine') && app.liked.some(isThis))
+  const listed = $derived(within !== 'watchlist' && app.watchlist.some(isThis))
+  const liked = $derived(within !== 'liked' && shows('mine') && app.liked.some(isThis))
   const mark = $derived(shows('mine') ? app.ratings.find(isThis)?.rating : undefined)
   const bar = $derived(shows('progress') && !gauge ? started : undefined)
   const badge = $derived(

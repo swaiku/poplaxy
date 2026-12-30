@@ -81,6 +81,8 @@ export function catalogs(type?: string, extra?: Record<string, string>): Catalog
 const OWN = 'own:'
 /** The lists the user fills from the page of a title. */
 export const isOwn = (c: Catalog) => c.url.startsWith(OWN)
+/** Which of them an address shows. */
+export const ownList = (url: string) => (['watchlist', 'liked'] as const).find((list) => url.startsWith(`${OWN}${list}|`))
 // The address changes with the list, for the rows to show it again.
 const ownLists = (): Catalog[] =>
   (['watchlist', 'liked'] as const).map((list) => ({
@@ -156,7 +158,8 @@ const knowsKitsu = () => active().some((a) => supports(a.manifest, 'meta', 'seri
 
 const cache = new Map<string, Promise<Meta[]>>()
 export function fetchCatalog(url: string) {
-  if (url.startsWith(OWN)) return Promise.resolve([...app[url.startsWith(`${OWN}liked`) ? 'liked' : 'watchlist']])
+  const own = ownList(url)
+  if (own) return Promise.resolve([...app[own]])
   let request = cache.get(url)
   if (!request) {
     request = url.startsWith(COLLECTION)
