@@ -66,6 +66,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.1" date="2026-12-30">
+      <description>
+        <p>Series left for more than 90 days come back from Simkl to &quot;Continue watching&quot;, and those you take out of it are put on hold there.</p>
+        <p>Fixes</p>
+        <ul>
+          <li>Keep &quot;Continue watching&quot; the same here and on Simkl, and add a button to sync now</li>
+          <li>Stop repeating the mark of your list on the posters of that list</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.7.1</url>
+    </release>
     <release version="0.7.0" date="2026-12-30">
       <description>
         <p>Your phone now plays on your TV, and Simkl keeps your progress the same on every device.</p>
