@@ -16,6 +16,7 @@ window.linux = {
   open: (url) => post('open', url),
   discord: (activity) => post('discord', activity),
   media: (media) => post('media', media),
+  save: (name, text) => post('save', name, text),
 };";
 
 /// Not everywhere: the page offers the update when the app can install it.
@@ -24,6 +25,40 @@ const BRIDGE_UPDATE: &str = "window.linux.update = (action) => post('update', ac
 /// Comes from addons: nothing but an id may end up in the address that gets opened.
 fn is_youtube_id(id: &str) -> bool {
     id.len() == 11 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+/// Saves a text where the person chooses. The page is told how it went, unless they change their mind.
+fn save(window: &gtk::ApplicationWindow, name: &str, text: &str) {
+    let answer = |saved: bool| {
+        APP.with_borrow(|app| {
+            let Some(app) = app else { return };
+            app.view
+                .evaluate_javascript(&format!("window.__saved?.({saved})"), None, None, gio::Cancellable::NONE, |_| {});
+        });
+    };
+    let text = text.to_owned();
+    let dialog = gtk::FileDialog::builder().initial_name(name).build();
+    dialog.save(Some(window), gio::Cancellable::NONE, move |file| match file {
+        // Private: a backup holds the keys of the person.
+        Ok(file) => file.replace_contents_async(
+            text.into_bytes(),
+            None,
+            false,
+            gio::FileCreateFlags::PRIVATE,
+            gio::Cancellable::NONE,
+            move |result| {
+                if let Err((_, error)) = &result {
+                    eprintln!("The file could not be saved: {error}");
+                }
+                answer(result.is_ok());
+            },
+        ),
+        Err(error) if error.matches(gtk::DialogError::Dismissed) => {}
+        Err(error) => {
+            eprintln!("No dialog to save a file: {error}");
+            answer(false);
+        }
+    });
 }
 
 /// File of the interface asked for by `app://poplaxy/…`, without ever leaving the folder.
@@ -99,6 +134,7 @@ pub fn web_view(window: &gtk::ApplicationWindow) -> webkit::WebView {
                         let url = format!("https://www.youtube.com/watch?v={}", text(1));
                         gtk::UriLauncher::new(&url).launch(Some(&window), gio::Cancellable::NONE, |_| {});
                     }
+                    "save" => save(&window, text(1), text(2)),
                     "update" if text(1) == "install" => update::install(),
                     "update" if text(1) == "restart" => update::restart(),
                     "discord" => crate::discord::show(message.get(1).unwrap_or(&Value::Null)),

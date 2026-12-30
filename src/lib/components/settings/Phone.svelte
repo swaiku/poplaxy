@@ -1,23 +1,34 @@
 <script lang="ts">
+  import { QrCode } from '@lucide/svelte'
   import { t } from '$lib/i18n'
-  import { phoneAddress } from '$lib/platform'
-  import Heading from './Heading.svelte'
-  import Qr from './Qr.svelte'
+  import { letPhones, phoneAddress } from '$lib/platform'
+  import Group from './Group.svelte'
+  import { showQr } from './QrDialog.svelte'
+  import Toggle from './Toggle.svelte'
 
-  const address = phoneAddress()
+  let address = $state(phoneAddress())
+  const on = $derived(address !== undefined)
+  function toggle() {
+    letPhones(!on)
+    address = phoneAddress()
+  }
 </script>
 
-<!-- Nothing to press here, but the remote has to stop on it: it would otherwise never come into view. -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div tabindex="0" class="-m-4 flex flex-col gap-4 rounded-box p-4 outline-2 outline-transparent focus:outline-white/60">
-  <Heading
-    title={t('Set up from a phone')}
-    hint={`${t('Scan this code with a phone on the same Wi-Fi. It gives access to the settings until Poplaxy is closed.')} ${t('This is also where your data can be saved to a file, or restored.')}`}
+<Group>
+  <Toggle
+    id="phone-toggle"
+    {on}
+    label={t('Set up from a phone')}
+    hint={t(
+      'Opens the settings of this TV to the phones on the same Wi-Fi that scan its code. Turns off when Poplaxy closes. This is also where your data can be saved to a file, or restored.',
+    )}
+    onclick={toggle}
   />
-  {#if address}
-    <Qr text={address} label={t('QR code to {address}', { address })} />
-    <p class="text-sm text-faint">{t('Or open this address:')} <span class="font-semibold text-white">{address}</span></p>
-  {:else}
-    <p>{t('The TV is not connected to a local network.')}</p>
-  {/if}
-</div>
+</Group>
+{#if address}
+  <button id="phone-qr" class="btn btn-lg self-start" onclick={() => address && showQr(t('Scan with your phone'), address)}
+    ><QrCode class="size-5" />{t('Show the QR code')}</button
+  >
+{:else if on}
+  <p role="status">{t('The TV is not connected to a local network.')}</p>
+{/if}

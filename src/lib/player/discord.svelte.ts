@@ -11,13 +11,16 @@ import { browsing, listening, startOf, watching } from './presence'
 
 // Without a progress, Discord counts the time by itself: since the app was opened, so that it never starts over.
 const OPENED = Date.now()
-const JOKES = [
+export const JOKES = [
   t('Has been searching for longer than the movie lasts'),
   t('The popcorn is already cold'),
   t('Reads every synopsis, picks none'),
   t('Will end up watching the same one again'),
   t('One last trailer, then it is decided. Promise.'),
 ]
+
+/** The episode, below the title. */
+export const episodeLine = (video: Video) => (video.episode ? [episodeTag(video), video.name].filter(Boolean).join(' · ') : '')
 
 const allowed = () => platform.discord && !!app.prefs.discord && app.profile !== GUEST
 const playing = () => app.stack.at(-1)?.page === 'player'
@@ -39,8 +42,7 @@ export function tellDiscord(meta: Meta, video: () => Video) {
   $effect(() => {
     // Not known yet, or about to change.
     if (!allowed() || !playing() || !player.dur || player.buffering) return
-    const { name, episode } = video()
-    const line = [episode && episodeTag(video()), episode && name]
+    const line = [episodeLine(video())]
     if (player.paused) line.unshift(t('Paused at {pos} of {dur}', { pos: clock(player.pos), dur: clock(player.dur) }))
     else started = startOf(started, player.pos, Date.now())
     const times = player.paused ? { start: OPENED } : { start: Math.round(started), end: Math.round(started + player.dur * 1000) }

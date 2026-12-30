@@ -3,7 +3,6 @@
   import { app, setPref } from '$lib/state/app.svelte'
   import Select from './Select.svelte'
 
-  let { hint }: { hint?: string } = $props()
   const VERSIONS = [
     ['dub', t('Dubbed')],
     ['sub', t('Original with subtitles')],
@@ -11,11 +10,4 @@
   ] as const
 </script>
 
-<Select
-  id="version"
-  label={t('Preferred version')}
-  {hint}
-  options={VERSIONS}
-  value={app.prefs.version}
-  onchange={(v) => setPref('version', v)}
-/>
+<Select id="version" label={t('Preferred version')} options={VERSIONS} value={app.prefs.version} onchange={(v) => setPref('version', v)} />

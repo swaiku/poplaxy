@@ -10,7 +10,6 @@
   import { focus, keyboardOnDemand } from '$lib/utils/remote'
   import Avatar, { DRAWINGS } from '../Avatar.svelte'
   import Group from './Group.svelte'
-  import Heading from './Heading.svelte'
   import Toggle from './Toggle.svelte'
 
   /** In the welcome guide: the profile in use is unfolded, and there is no way out before the end. */
@@ -52,34 +51,46 @@
 </script>
 
 {#if !welcome}
-  <Heading
-    title={t('Profiles')}
-    hint={t(
-      'When several people share this device. Each one has their own progress, lists, languages, menu and catalogs; the addons, the keys and the player settings are shared.',
+  <p class="text-sm text-faint">
+    {t(
+      'When several people share this device. Each one has their own progress, their lists and the settings under their name; the rest is shared.',
     )}
-  />
+  </p>
 {/if}
 <ul class="rows shrink-0 overflow-hidden rounded-box border border-white/10 bg-base-200">
   {#each app.profiles as profile (profile.id)}
     {const open = $derived(editing === profile.id)}
     {const used = $derived(watching().some((p) => p.id === profile.id))}
     <li class="border-b border-white/10 p-2 last:border-0">
-      <button
-        id={fieldId(profile.id)}
-        class="plain flex w-full items-center gap-4 px-3 py-2"
-        aria-expanded={open}
-        aria-label={t('Edit {name}', { name: profile.name })}
-        onclick={() => (open ? close() : (editing = profile.id))}
-      >
-        <Avatar {profile} class="size-11 text-lg" />
-        <span class="min-w-0 flex-1">
-          <span class="block truncate font-semibold">{profile.name}</span>
-          {#if used}<span class="block text-sm font-normal opacity-60">{t('In use')}</span>{/if}
-        </span>
-        <span class="flex shrink-0 items-center gap-2 rounded-field bg-white/10 px-4 py-2 text-sm font-semibold"
-          ><Pencil class="size-4" />{open ? t('Done') : t('Edit')}</span
+      <div class="flex items-center gap-2">
+        <button
+          id={fieldId(profile.id)}
+          class="plain flex min-w-0 flex-1 items-center gap-4 px-3 py-2"
+          aria-expanded={open}
+          aria-label={t('Edit {name}', { name: profile.name })}
+          onclick={() => (open ? close() : (editing = profile.id))}
         >
-      </button>
+          <Avatar {profile} class="size-11 text-lg" />
+          <span class="min-w-0 flex-1">
+            <span class="block truncate font-semibold">{profile.name}</span>
+            {#if used}<span class="block text-sm font-normal opacity-60">{t('In use')}</span>{/if}
+          </span>
+          <span class="flex shrink-0 items-center gap-2 rounded-field bg-white/10 px-4 py-2 text-sm font-semibold"
+            ><Pencil class="size-4" /><span class="docked:sr-only">{open ? t('Done') : t('Edit')}</span></span
+          >
+        </button>
+        {#if !phone && !welcome && !used}
+          <button
+            id="profile-use-{profile.id || 'first'}"
+            class="btn mr-3"
+            aria-label={t('Switch to {name}', { name: profile.name })}
+            onclick={() => {
+              switchProfile(profile.id)
+              tick().then(() => focus(document.getElementById(fieldId(profile.id))))
+            }}>{t('Use')}</button
+          >
+        {/if}
+      </div>
       {#if open}
         <div class="flex flex-col gap-4 px-3 pt-4 pb-3">
           <label class="text-sm text-faint" for="profile-name">{t('Name')}</label>

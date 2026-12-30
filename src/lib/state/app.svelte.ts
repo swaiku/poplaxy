@@ -2,7 +2,7 @@
 import { locale, t } from '$lib/i18n'
 import { phone, platform } from '$lib/platform'
 import { DEFAULT_STYLE } from '$lib/player/subtitles'
-import { DATA, freeColor, GUEST, keyOf, splitPrefs } from '$lib/utils/profiles'
+import { DATA, freeColor, GUEST, keyOf, prefsOf, splitPrefs } from '$lib/utils/profiles'
 import { load, write } from '$lib/utils/storage'
 import { timer } from '$lib/utils/timer'
 import type { Addon, Meta, PageName, Prefs, Profile, ProgressEntry, Rating, StackEntry, Station } from '$lib/types'
@@ -62,7 +62,7 @@ const DEFAULT_PREFS: Prefs = {
 /** Everything saved for a person, with the settings of the device. A guest starts with those of the first one. */
 export function personal(profile: string): Pick<AppState, (typeof DATA)[number] | 'prefs'> {
   const first = load<Partial<Prefs>>('prefs', {})
-  const prefs = profile && profile !== GUEST ? { ...splitPrefs(first).device, ...load<Partial<Prefs>>(keyOf('prefs', profile), {}) } : first
+  const prefs = profile && profile !== GUEST ? prefsOf(first, load<Partial<Prefs>>(keyOf('prefs', profile), {})) : first
   return {
     progress: load(keyOf('progress', profile), []),
     seen: load(keyOf('seen', profile), []),

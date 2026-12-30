@@ -1,8 +1,8 @@
 <script lang="ts">
   import { platform } from '$lib/platform'
-  import type { Meta } from '$lib/types'
+  import type { CardInfo, Meta } from '$lib/types'
   import type { Snippet } from 'svelte'
-  import { Check, Star } from '@lucide/svelte'
+  import { Bookmark, Check, Heart, Star } from '@lucide/svelte'
   import { t } from '$lib/i18n'
   import { episodeTag, timeLeft } from '$lib/i18n/format'
   import { app, hasSeen } from '$lib/state/app.svelte'
@@ -83,6 +83,12 @@
   )
   const rating = $derived(meta.imdbRating ?? details?.imdbRating)
   const started = $derived(app.progress.find((e) => e.meta.id === meta.id && !e.waiting && e.pos && e.dur > e.pos))
+  const shows = (info: CardInfo) => app.prefs.card.includes(info)
+  const isThis = ({ id }: { id: string }) => id === meta.id
+  const listed = $derived(app.watchlist.some(isThis))
+  const liked = $derived(shows('mine') && app.liked.some(isThis))
+  const mark = $derived(shows('mine') ? app.ratings.find(isThis)?.rating : undefined)
+  const bar = $derived(shows('progress') && !gauge ? started : undefined)
   const badge = $derived(
     info.release === 'cinema'
       ? t('In cinemas')
@@ -96,7 +102,9 @@
   )
   const badgeLook = $derived(info.rank && info.release !== 'cinema' ? 'bg-black/85' : 'bg-accent text-accent-content')
   const bare = $derived(
-    (!meta.imdbRating && app.prefs.card.includes('rating')) || (!genres && app.prefs.card.some((x) => x === 'genre' || x === 'runtime')),
+    (!meta.imdbRating && shows('rating')) ||
+      (!genres && (shows('genre') || shows('runtime'))) ||
+      (meta.type === 'series' && !meta.videos && shows('seasons')),
   )
   function ask() {
     const { type, id } = meta
@@ -136,7 +144,18 @@
   class="tile enter relative shrink-0 cursor-pointer overflow-hidden rounded-box bg-base-300 {wide ? 'card' : ''} {opened
     ? 'open'
     : ''} {wide ? '' : 'aspect-2/3 w-36 docked:w-full'}"
-  aria-label={[meta.name, seen && t('Watched'), badge, ...info.line, info.rating && `IMDb ${info.rating}`].filter(Boolean).join(', ')}
+  aria-label={[
+    meta.name,
+    seen && t('Watched'),
+    listed && t('In my list'),
+    liked && t('Liked'),
+    mark && t('Your rating: {rating} out of 10', { rating: mark }),
+    badge,
+    ...info.line,
+    info.rating && `IMDb ${info.rating}`,
+  ]
+    .filter(Boolean)
+    .join(', ')}
   onfocus={() => {
     if (opens) opening.start(open, OPENING)
     onselect?.()
@@ -165,13 +184,23 @@
   <!-- Under the wide picture; without one, it would mix with the title of the open card. -->
   {#if !(wide && opened && !background)}
     <span class="absolute inset-y-0 left-1/2 w-36 -translate-x-1/2 docked:w-full text-xs font-semibold text-white">
-      {#if untitled || info.line.length || info.rating}<span
-          class="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-1.5 bg-linear-to-t from-black/95 via-black/70 to-transparent px-1 text-[0.7rem] pt-10 pb-2"
-          >{#if untitled}<span class="line-clamp-3 w-full px-1 text-center text-sm leading-tight font-bold">{meta.name}</span
+      {#if untitled || info.title || info.line.length || info.rating}<span
+          class="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-center gap-x-1.5 bg-linear-to-t from-black/95 via-black/70 to-transparent px-1 text-[0.7rem] pt-10 {bar
+            ? 'pb-3.5'
+            : 'pb-2'}"
+          >{#if untitled || info.title}<span class="line-clamp-3 w-full px-1 text-center text-sm leading-tight font-bold">{meta.name}</span
             >{/if}{#each info.line as text}<span>{text}</span>{/each}{#if info.rating}<span class="flex items-center gap-1"
-              ><Star class="size-3 fill-current" />{info.rating}</span
+              ><Star class="size-3 fill-accent text-accent" />{info.rating}</span
             >{/if}</span
         >{/if}
+      {#if bar}<span class="absolute inset-x-2 bottom-1.5 h-1 overflow-hidden rounded-full bg-white/30"
+          ><span class="block h-full rounded-full bg-accent" style:width="{(bar.pos / bar.dur) * 100}%"></span></span
+        >{/if}
+      <span class="absolute top-2 right-2 flex flex-col gap-1 *:grid *:size-6 *:place-items-center *:rounded-full *:bg-black/80">
+        {#if listed}<span><Bookmark class="size-3.5 fill-current" /></span>{/if}
+        {#if liked}<span><Heart class="size-3.5 fill-current" /></span>{/if}
+        {#if mark}<span class="text-accent">{mark}</span>{/if}
+      </span>
     </span>
   {/if}
   {#if gauge && !opens}<span class="absolute inset-x-2 bottom-1 h-1 overflow-hidden rounded-full bg-white/25">{@render gauge()}</span>{/if}
