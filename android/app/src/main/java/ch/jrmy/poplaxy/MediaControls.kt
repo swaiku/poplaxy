@@ -31,7 +31,7 @@ import org.json.JSONObject
 
 /**
  * What plays on a phone, outside of the app: lock screen, notifications, headset and small window. The page runs the buttons.
- * A radio goes on once the app is hidden; a video pauses, and leaves nothing behind.
+ * A radio goes on once the app is hidden, and so does what plays on a TV; a video pauses, and leaves nothing behind.
  */
 @OptIn(UnstableApi::class)
 class MediaControls(private val activity: Activity, private val player: NativePlayer, private val act: (String, Double) -> Unit) {
@@ -52,7 +52,14 @@ class MediaControls(private val activity: Activity, private val player: NativePl
     private val pictures by lazy { DataSourceBitmapLoader.Builder(activity).setMaximumOutputDimension(ART).build() }
 
     val radio get() = media?.has("live") == true
-    val playing get() = if (radio) media?.getString("live") == "playing" else media != null && player.playing
+
+    /** What plays on a TV: the player of this phone has nothing to say about it. */
+    private val away get() = media?.optJSONObject("away")
+    val playing get() = away?.run { !getBoolean("paused") }
+        ?: if (radio) media?.getString("live") == "playing" else media != null && player.playing
+
+    /** There is something to show in a small window. */
+    val here get() = playing && away == null
 
     /** The app is not on the screen, not even as a small window. */
     var hidden = false
@@ -110,8 +117,8 @@ class MediaControls(private val activity: Activity, private val player: NativePl
     @Suppress("WakelockTimeout") // as long as someone listens
     fun refresh() {
         val media = media
-        if (media == null || (hidden && !radio)) return close()
-        if (radio && playing) awake.acquire() else awake.release()
+        if (media == null || (hidden && !radio && away == null)) return close()
+        if ((radio || away != null) && playing) awake.acquire() else awake.release()
         val first = session == null
         val session = session ?: open()
         session.setPlaybackState(state(media))
@@ -121,7 +128,7 @@ class MediaControls(private val activity: Activity, private val player: NativePl
             MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, line)
-                .putLong(MediaMetadata.METADATA_KEY_DURATION, if (radio) -1 else player.duration) // -1: live
+                .putLong(MediaMetadata.METADATA_KEY_DURATION, if (radio) -1 else away?.ms("dur") ?: player.duration) // -1: live
                 .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art)
                 .build()
         )
@@ -177,12 +184,14 @@ class MediaControls(private val activity: Activity, private val player: NativePl
         }
         val now = when {
             !playing -> PlaybackState.STATE_PAUSED
-            !radio && player.waiting -> PlaybackState.STATE_BUFFERING
+            !radio && (away?.getBoolean("buffering") ?: player.waiting) -> PlaybackState.STATE_BUFFERING
             else -> PlaybackState.STATE_PLAYING
         }
-        val position = if (radio) PlaybackState.PLAYBACK_POSITION_UNKNOWN else player.position
+        val position = if (radio) PlaybackState.PLAYBACK_POSITION_UNKNOWN else away?.ms("pos") ?: player.position
         return state.setState(now, position, 1f).setActions(actions).build()
     }
+
+    private fun JSONObject.ms(key: String) = (getDouble(key) * 1000).toLong()
 
     private val manager get() = activity.getSystemService(NotificationManager::class.java)
     private val toggle get() = if (playing) Button.PAUSE else Button.PLAY

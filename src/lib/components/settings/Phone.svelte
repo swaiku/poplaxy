@@ -2,6 +2,8 @@
   import { QrCode } from '@lucide/svelte'
   import { t } from '$lib/i18n'
   import { letPhones, phoneAddress } from '$lib/platform'
+  import { app } from '$lib/state/app.svelte'
+  import { receiver } from '$lib/state/receiver.svelte'
   import Group from './Group.svelte'
   import { showQr } from './QrDialog.svelte'
   import Toggle from './Toggle.svelte'
@@ -15,6 +17,15 @@
 </script>
 
 <Group>
+  <Toggle
+    id="castable"
+    on={!!app.prefs.castable}
+    label={t('Play from a phone')}
+    hint={t(
+      'A phone with Poplaxy on the same Wi-Fi can play its videos here, once you accept it on this screen. Only while Poplaxy is open. Turning this off forgets the phones.',
+    )}
+    onclick={() => receiver.allow(!app.prefs.castable)}
+  />
   <Toggle
     id="phone-toggle"
     {on}

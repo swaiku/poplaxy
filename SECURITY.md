@@ -14,3 +14,5 @@ Addons are not trusted. Nothing they send may:
 - run as code in the interface.
 
 The phone settings server (`PhoneServer.kt`) must only answer with the code shown on the TV.
+
+The server that lets phones play on a TV (`CastReceiver.kt`) must not play anything for a phone that was not accepted on the TV, nor give the player a command or a value that `src/lib/player/cast.ts` does not know.

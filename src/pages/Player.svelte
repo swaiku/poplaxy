@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Cast } from '@lucide/svelte'
   import { t } from '$lib/i18n'
   import type { PageProps, Segment, Stream, Subtitle, TimelinePart, TrackId, Video } from '$lib/types'
   import { onMount, tick, untrack } from 'svelte'
@@ -10,6 +11,7 @@
   import { back } from '$lib/state/navigation'
   import { saveProgress } from '$lib/state/playback'
   import { tellSimkl } from '$lib/state/simkl.svelte'
+  import { cast, type Tv } from '$lib/player/cast.svelte'
   import { player, send } from '$lib/player/engine.svelte'
   import { episodeTag } from '$lib/i18n/format'
   import { losesPlace, nextEpisode } from '$lib/utils/progress'
@@ -26,6 +28,9 @@
   import { mergeSegments, splitTimeline, withEndCredits } from '$lib/player/segments'
   import { pick, remember } from '$lib/player/streams'
   import AudioPanel from '$lib/components/player/AudioPanel.svelte'
+  import Backdrop from '$lib/components/Backdrop.svelte'
+  import CastList from '$lib/components/CastList.svelte'
+  import Panel from '$lib/components/player/Panel.svelte'
   import ChaptersPanel from '$lib/components/player/ChaptersPanel.svelte'
   import Controls, { type PanelName } from '$lib/components/player/Controls.svelte'
   import ImagePanel from '$lib/components/player/ImagePanel.svelte'
@@ -66,7 +71,7 @@
 
   const seeker = createSeeker()
   const pos = $derived(seeker.pos)
-  const shown = $derived(!radio.small && (awake || player.paused || player.ended || !!panel))
+  const shown = $derived(!radio.small && (awake || player.paused || player.ended || !!panel || cast.on))
   const next = $derived(others ? undefined : nextEpisode(meta, video))
   const known = $derived(mergeSegments(player.chapters, online))
   const segments = $derived(next ? withEndCredits(known, player.dur, app.prefs.nextWait) : known)
@@ -144,6 +149,7 @@
   $effect(() => void (player.paused && untrack(store)))
 
   let changing = $state(false)
+  let closed = false
   async function playNext() {
     if (!next || changing) return
     changing = true
@@ -181,6 +187,39 @@
     panel = ''
     if (app.stack.at(-1) === entry) back()
   }
+
+  /* --- On a TV --- */
+
+  let away = cast.on
+  function playOn(tv: Tv) {
+    if (changing || (cast.on && cast.name === tv.name)) return closePanel()
+    cast.connect(tv, () => {
+      closePanel()
+      restart()
+    })
+  }
+  function playHere() {
+    closePanel()
+    cast.end()
+    if (away) restart()
+  }
+  /** Goes on from the same place, on another screen. It asks for the source again: the link may only work where it was asked from. */
+  async function restart() {
+    const at = pos || undefined
+    store()
+    send('stop', null)
+    away = cast.on
+    changing = true
+    const { streams } = others ? { streams: [] } : await fetchStreams(meta.type, video.id)
+    changing = false
+    if (closed) return
+    stream = (streams.length && pick(streams, remember(stream))) || stream
+    if (cast.on) cast.use()
+    start(at)
+  }
+  $effect(() => {
+    if (cast.over) untrack(leave)
+  })
 
   /* --- Controls --- */
 
@@ -241,7 +280,10 @@
     seekTo(segment.end)
   }
   const line = $derived(others ? t('Trailer') : video.episode ? [episodeTag(video), video.name].filter(Boolean).join(' · ') : '')
-  followDesktop(() => nowPlaying(meta, line, !!next, app.profile === GUEST), {
+  const there = $derived(
+    cast.on ? { pos: player.pos, dur: player.dur, paused: player.paused || player.ended, buffering: player.buffering } : undefined,
+  )
+  followDesktop(() => ({ ...nowPlaying(meta, line, !!next, app.profile === GUEST), away: there }), {
     play: () => player.paused && toggle(),
     pause: () => !player.paused && toggle(),
     toggle,
@@ -373,16 +415,19 @@
     document.documentElement.classList.add('playing')
     cinema(true)
     radio.close() // there is a single engine
+    if (cast.on) cast.use()
     start(props.start)
     wake()
     const saver = setInterval(store, SAVE_EVERY)
     return () => {
+      closed = true
       clearInterval(saver)
       seeker.reset()
       sleeping.clear()
       tapping.clear()
       if (!player.error) store()
       send('stop', null)
+      cast.leave()
       windowAction('awake')
       cinema(false)
       if (ownFullscreen) fullscreen()
@@ -394,9 +439,17 @@
 <!-- Browser: Escape leaves full screen without telling the page any other way. -->
 <svelte:document
   onfullscreenchange={() => (ownFullscreen = !!document.fullscreenElement)}
-  onvisibilitychange={() => app.prefs.pauseHidden && platform.pointer && document.hidden && !player.paused && toggle()}
+  onvisibilitychange={() => app.prefs.pauseHidden && platform.pointer && document.hidden && !cast.on && !player.paused && toggle()}
 />
 <svelte:window onkeydowncapture={key} onpagehide={store} onpointermove={(e) => moved(e) && wake()} />
+
+{#if cast.on}
+  <Backdrop src={meta.background} />
+  <!-- Above the wheel that tells it is loading. -->
+  <p class="absolute inset-x-0 bottom-[calc(50%+2.5rem)] px-(--gutter) text-center text-lg font-semibold" role="status">
+    {t('Playing on {name}', { name: cast.name })}
+  </p>
+{/if}
 
 <!-- The video is behind this transparent page. A click next to an open panel closes it, without touching playback. -->
 <button
@@ -417,6 +470,19 @@
     {#if line}<p class="max-w-[60vw] truncate text-xs text-soft">{line}</p>{/if}
   </div>
 </div>
+
+{#if platform.castTo}
+  <button
+    id="open-cast"
+    class="icon surface absolute top-5 right-6 transition-opacity duration-250 {cast.on ? 'text-accent' : ''} {shown &&
+    (!panel || panel === 'cast')
+      ? ''
+      : 'pointer-events-none opacity-0'}"
+    aria-label={t('Play on a TV')}
+    aria-expanded={panel === 'cast'}
+    onclick={() => openPanel('cast')}><Cast /></button
+  >
+{/if}
 
 {#if player.buffering || changing}
   <span class="loading loading-spinner pointer-events-none absolute top-1/2 left-1/2 size-12 -translate-1/2"></span>
@@ -467,7 +533,9 @@
   {/if}
 {/if}
 
-{#if panel === 'sub'}
+{#if panel === 'cast'}
+  <Panel label={t('Play on')} place="absolute top-20 right-6"><CastList ontv={playOn} onphone={playHere} /></Panel>
+{:else if panel === 'sub'}
   <SubtitlesPanel {externals} bind:chosen={chosen.sub} onlanguage={follower.chooseSubtitles} />
 {:else if panel === 'audio'}
   <AudioPanel bind:chosen={chosen.audio} onlanguage={follower.chooseAudio} />

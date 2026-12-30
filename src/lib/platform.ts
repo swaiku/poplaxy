@@ -36,6 +36,8 @@ export const platform = {
   nativePlayer: !!(android ?? linux),
   /** The settings can be edited from a phone, and web pages cannot be opened here. */
   phoneSetup: tv,
+  /** It can play on a TV that has this app. */
+  castTo: touch,
   /** A file can be saved and opened. */
   files: !android,
   /** What the page keeps stays out of reach of other sites: it can hold the access to an account. In a browser, only to develop. */
@@ -145,3 +147,12 @@ export const restartUpdated = () => linux?.update?.('restart')
 export const letPhones = (on: boolean) => android?.letPhones(on)
 /** Address to open on a phone: empty without a local network, nothing while phones are not let in. */
 export const phoneAddress = () => android?.phone() ?? undefined
+
+/** On a TV: whether phones can play on it. */
+export const letCasts = (on: boolean) => tv && android?.letCasts(on)
+/** On a phone: looks for the TVs, given to `window.__tvs`. */
+export const findTvs = (on: boolean) => touch && android?.findTvs(on)
+/** Connects to a TV, whose answers go to `window.__cast`, or to none. */
+export const castTo = (address: string) => touch && android?.castTo(address)
+export const castSources = (id: number, url: string) => android?.castSources(id, url)
+export const cast = <C extends keyof Commands>(command: C, value: Commands[C]) => android?.cast(command, JSON.stringify(value))

@@ -223,6 +223,18 @@ export const fr: Record<string, string> = {
   'Chosen by “Play”': 'Choisie par « Lire »',
 
   // Player
+  'Play on': 'Lire sur',
+  'Play on a TV': 'Lire sur une TV',
+  'This phone': 'Ce téléphone',
+  'Playing on {name}': 'Lecture sur {name}',
+  'Connected to {name}': 'Connecté à {name}',
+  'From {name}': 'Depuis {name}',
+  'Looking for TVs… Open Poplaxy on yours, on the same Wi-Fi, and turn on “Play from a phone” in Settings, Phone.':
+    'Recherche de TV… Ouvre Poplaxy sur la tienne, sur le même Wi-Fi, et active « Lire depuis un téléphone » dans Paramètres, Téléphone.',
+  'Accept this phone on the TV.': 'Accepte ce téléphone sur la TV.',
+  'The TV did not accept this phone. Wait a minute, then try again.':
+    "La TV n'a pas accepté ce téléphone. Attends une minute, puis réessaie.",
+  'The TV is busy. Close what is open on it, then try again.': 'La TV est occupée. Ferme ce qui y est ouvert, puis réessaie.',
   Intro: 'Intro',
   Recap: 'Résumé',
   Credits: 'Générique',
@@ -653,6 +665,14 @@ export const fr: Record<string, string> = {
   // Settings: phone
   Phone: 'Téléphone',
   'TV settings': 'Paramètres de la TV',
+  'Play from a phone': 'Lire depuis un téléphone',
+  'A phone with Poplaxy on the same Wi-Fi can play its videos here, once you accept it on this screen. Only while Poplaxy is open. Turning this off forgets the phones.':
+    'Un téléphone du même Wi-Fi avec Poplaxy peut lire ses vidéos ici, une fois accepté sur cet écran. Seulement quand Poplaxy est ouvert. Désactiver ce réglage oublie les téléphones.',
+  'Let {name} play on this TV?': 'Laisser {name} lire sur cette TV ?',
+  'It is asked once. To forget the phones, turn this off in Settings, Phone.':
+    "La question n'est posée qu'une fois. Pour oublier les téléphones, désactive ce réglage dans Paramètres, Téléphone.",
+  Allow: 'Autoriser',
+  'Not now': 'Pas maintenant',
   'Set up from a phone': 'Régler depuis un téléphone',
   'Opens the settings of this TV to the phones on the same Wi-Fi that scan its code. Turns off when Poplaxy closes. This is also where your data can be saved to a file, or restored.':
     "Ouvre les paramètres de cette TV aux téléphones du même Wi-Fi qui scannent son code. Se coupe à la fermeture de Poplaxy. C'est aussi là que tes données peuvent être enregistrées dans un fichier, ou restaurées.",

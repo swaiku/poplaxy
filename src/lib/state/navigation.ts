@@ -26,10 +26,12 @@ function animate(kind: 'none' | 'forward' | 'back' | 'tab', change: () => void) 
   transition.finished.finally(() => running === transition && delete document.documentElement.dataset.nav)
 }
 
+const isVideo = (page: PageName) => page === 'player' || page === 'cast'
+
 export function push<P extends PageName>(page: P, props: PageProps[P]) {
   const from = app.stack.at(-1)!
   from.focus = document.activeElement
-  animate(page === 'player' ? 'none' : 'forward', () => {
+  animate(isVideo(page) ? 'none' : 'forward', () => {
     if (app.stack.at(-1) === from) app.stack.push({ page, props: { ...props } })
   })
 }
@@ -42,7 +44,7 @@ export const openTab = <P extends PageName>(page: P, props: PageProps[P], stay =
 
 // Silent during a movie, and while a radio plays.
 export function chime(name: SoundName) {
-  if (app.prefs.sounds && !radio.on && !['player', 'listen'].includes(app.stack.at(-1)!.page)) sound(name)
+  if (app.prefs.sounds && !radio.on && !['player', 'listen', 'cast'].includes(app.stack.at(-1)!.page)) sound(name)
 }
 
 const closers = new WeakMap<StackEntry, (() => boolean)[]>()
@@ -66,7 +68,7 @@ export function back() {
   if (app.stack.length > 1 || top.page !== 'home' || top.props.type) chime('back')
   if (top.onback?.()) return true // the page closes its own panel first
   if (app.stack.length > 1) {
-    animate(top.page === 'player' ? 'none' : 'back', () => {
+    animate(isVideo(top.page) ? 'none' : 'back', () => {
       if (app.stack.length > 1) app.stack.pop()
     })
     return true

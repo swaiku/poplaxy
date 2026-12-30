@@ -4,14 +4,14 @@
   import { showsMore } from '$lib/utils/overflow'
   import { fade } from 'svelte/transition'
   import { FADE } from '$lib/utils/motion'
-  let { label, children }: { label: string; children: Snippet } = $props()
+  let { label, place = 'above-bar', children }: { label: string; place?: string; children: Snippet } = $props()
 </script>
 
 <div
   data-modal
   role="menu"
   aria-label={label}
-  class="surface above-bar flex max-h-[min(30rem,100vh-11rem)] touch:max-h-[min(30rem,100vh-7.75rem)] w-80 flex-col rounded-3xl p-2"
+  class="surface {place} flex max-h-[min(30rem,100vh-11rem)] touch:max-h-[min(30rem,100vh-7.75rem)] w-80 flex-col rounded-3xl p-2"
   transition:fade={{ duration: FADE.panel }}
 >
   <h2 class="px-4 py-2 text-sm font-bold">{label}</h2>

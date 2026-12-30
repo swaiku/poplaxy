@@ -22,11 +22,17 @@ const EMPTY: PlayerState = {
 
 export const player: PlayerState = $state({ ...EMPTY })
 
+type Send = <C extends keyof Commands>(command: C, value: Commands[C]) => unknown
+let elsewhere: Send | undefined
+/** Sends the commands to the player of another device, or back to the one of this device. */
+export const sendTo = (other?: Send) => void (elsewhere = other)
+
 window.__player = (patch) => Object.assign(player, patch)
 
 export function send<C extends keyof Commands>(command: C, value: Commands[C]) {
   // On stop too: an error left here would close the next video before it loads.
   if (command === 'load' || command === 'stop') Object.assign(player, EMPTY)
+  if (elsewhere) return void elsewhere(command, value)
   if (!sendNative(command, value)) handle(command, value)
 }
 

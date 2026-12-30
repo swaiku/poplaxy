@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.PictureInPictureParams
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
@@ -49,6 +50,11 @@ class MainActivity : Activity() {
     private lateinit var player: NativePlayer
     private lateinit var updater: Updater
     private var phone: PhoneServer? = null
+    private var receiver: CastReceiver? = null
+    private var castable = false
+    private var seen = false
+    private var search: CastSearch? = null
+    private var sender: CastSender? = null
     private val controls by lazy { MediaControls(this, player, ::act) }
 
     private fun act(action: String, value: Double = 0.0) = web.evaluateJavascript("window.__media?.('$action', $value)", null)
@@ -221,6 +227,41 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun phone(): String? = synchronized(this@MainActivity) { phone?.address() }
 
+        /** Lets phones play on this TV, for as long as the app is on the screen. */
+        @JavascriptInterface
+        fun letCasts(on: Boolean) = runOnUiThread {
+            castable = on && !touch
+            receive()
+        }
+
+        /** Looks for the TVs this phone can play on. */
+        @JavascriptInterface
+        fun findTvs(on: Boolean) = runOnUiThread {
+            search?.close()
+            search = if (on && !isDestroyed) CastSearch(this@MainActivity) { web.evaluateJavascript("window.__tvs?.($it)", null) } else null
+        }
+
+        /** Connects to one of them, or to none when it is empty. */
+        @JavascriptInterface
+        fun castTo(address: String) = runOnUiThread {
+            sender?.close()
+            sender = if (address.isEmpty() || isDestroyed) {
+                null
+            } else {
+                CastSender(this@MainActivity, address) { web.evaluateJavascript("window.__cast?.($it)", null) }
+            }
+        }
+
+        @JavascriptInterface
+        fun cast(command: String, value: String) = runOnUiThread { sender?.send(command, JSONTokener(value).nextValue()) }
+
+        /** `id`: tells the answers apart. */
+        @JavascriptInterface
+        fun castSources(id: Int, url: String) = runOnUiThread {
+            val answer = { sources: String? -> web.evaluateJavascript("window.__sources?.($id, $sources)", null) }
+            sender?.sources(url, answer) ?: answer(null)
+        }
+
         /** Takes no address: the page cannot choose what gets installed. */
         @JavascriptInterface
         fun update() = updater.install()
@@ -263,11 +304,21 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Only on the screen: behind another app, a video would play without being seen. */
+    private fun receive() {
+        val on = castable && seen
+        if (on == (receiver != null)) return
+        receiver?.close()
+        receiver = if (on) CastReceiver(this, deviceName(this)) { ask("cast", it) } else null
+    }
+
     /** Command from a phone, run by the page (addons.svelte.ts), which answers with the current settings. */
-    private fun settings(command: String): String {
-        val args = JSONArray(command) // parsed then written again: only valid JSON gets into the script
+    private fun settings(command: String) = ask("settings", JSONArray(command))
+
+    /** Parsed then written again by whoever calls: only valid JSON gets into the script. */
+    private fun ask(function: String, args: JSONArray): String {
         val state = CompletableFuture<String>()
-        runOnUiThread { web.evaluateJavascript("window.settings?.(...$args)", state::complete) }
+        runOnUiThread { web.evaluateJavascript("window.$function?.(...$args)", state::complete) }
         return state.get(PAGE_TIMEOUT, TimeUnit.SECONDS)
     }
 
@@ -292,7 +343,7 @@ class MainActivity : Activity() {
         setSourceRectHint(if (video) shown else null)
         setActions(controls.small())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            setAutoEnterEnabled(controls.playing)
+            setAutoEnterEnabled(controls.here)
             setSeamlessResizeEnabled(video) // not for text
         }
     }.build()
@@ -319,7 +370,7 @@ class MainActivity : Activity() {
     // Before Android 12, the system does not do it by itself.
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && touch && controls.playing) shrink()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && touch && controls.here) shrink()
     }
 
     override fun onPictureInPictureModeChanged(isSmall: Boolean, newConfig: Configuration) {
@@ -331,6 +382,8 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        seen = true
+        receive()
         if (touch) controls.hidden = false
     }
 
@@ -338,6 +391,8 @@ class MainActivity : Activity() {
     override fun onStop() {
         if (!touch || !controls.radio) player.pause()
         if (touch) controls.hidden = true
+        seen = false
+        receive()
         super.onStop()
     }
 
@@ -347,7 +402,7 @@ class MainActivity : Activity() {
             if (it == "true") return@evaluateJavascript
             if (!touch || !controls.playing) {
                 finish()
-            } else if (!shrink()) {
+            } else if (!controls.here || !shrink()) {
                 moveTaskToBack(true)
             }
         }
@@ -355,6 +410,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         phone?.close()
+        search?.close()
+        sender?.close()
         if (touch) controls.show(null)
         updater.close()
         player.handle("stop", null)
@@ -362,3 +419,6 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 }
+
+/** As its owner named it, since Android 7.1. */
+fun deviceName(context: Context): String = Settings.Global.getString(context.contentResolver, "device_name") ?: Build.MODEL
