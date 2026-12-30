@@ -40,6 +40,7 @@ I wanted an Android TV app that is quick, looks modern, and makes it easy to fin
 | | |
 | --- | --- |
 | ![Page of a title](docs/images/detail.webp) | ![Player](docs/images/player.webp) |
+| ![On a phone: home page, page of a title, and the TVs to play on](docs/images/phone.webp) | ![A movie on the TV, controlled from the phone](docs/images/cast.webp) |
 
 <sub>Pictures from the open movies <a href="https://peach.blender.org">Big Buck Bunny</a>, <a href="https://mango.blender.org">Tears of Steel</a>, <a href="https://orange.blender.org">Elephants Dream</a> and <a href="https://durian.blender.org">Sintel</a>, © Blender Foundation, Creative Commons Attribution.</sub>
 
