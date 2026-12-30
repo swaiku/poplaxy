@@ -418,7 +418,9 @@ export function tellSimkl(video: () => Video) {
     if (running) return starting.start(tell, STARTED)
     running = true
     try {
-      const { account, keep, ask } = session(app.profile)
+      const s = session(app.profile)
+      const { account, keep, ask } = s
+      await finish(s) // the episode before, when this one started by itself
       const place = { video: video(), pos: player.pos, dur: player.dur }
       await ask(`scrobble/start?min_progress=${WATCHED}`, S.placeBody(place)).catch(ignoreMissing)
       shown = { profile: app.profile, id: place.video.id }
