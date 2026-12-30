@@ -4,6 +4,16 @@ Every release of Poplaxy, made from its commits. The emojis are those of [gitmoj
 
 ## v0.7.0 (2026-12-30)
 
+Your phone now plays on your TV, and Simkl keeps your progress the same on every device.
+
+**From your phone to your TV.** With Poplaxy on both, press the cast button of an Android phone and pick the TV. It plays the video with its own player, so MKV, 4K and surround sound work as usual, while the phone keeps the controls, your progress and the next episode. Turn on "Play from a phone" once on the TV, in Settings, Phone. If Poplaxy is closed on an Android TV, the phone opens it, after a code asked the first time. The TV and the phone both need this version.
+
+**Simkl.** Connect an account to find your progress, what you have seen, your list and your ratings on every device. Titles can now be rated from their page.
+
+**Explore.** Pick several genres at once.
+
+**Settings.** They are sorted by person and by device, and you choose more of what the posters show. On a 4K Android TV, Poplaxy now looks for 4K sources by itself.
+
 ### ✨ Features
 
 - Rate titles, and find your progress on every device with Simkl (#49) ([3d433a2](https://github.com/swaiku/poplaxy/commit/3d433a2feaa5051c709201816e2d3c61fc29c7fd))
