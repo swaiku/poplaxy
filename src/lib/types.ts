@@ -279,6 +279,8 @@ export interface Prefs {
   /** Code of the country whose stations are listed, empty for all; that of the system when missing. */
   radioCountry?: string
   menu?: 'top' | 'side'
+  /** Menus and popups hide what is behind them, instead of blurring it. */
+  solid?: boolean
   /** Tabs removed from the menu; the home page always stays. */
   hiddenTabs?: Screen[]
   /** Asks who is watching at startup; by default, only on a TV. */

@@ -9,7 +9,9 @@
   let presses = [false, false]
 
   const onBar = (e: MouseEvent) =>
-    platform.titleBar && e.clientY < HEIGHT && !(e.target as Element).closest('input, a, [role], .surface, button:not([data-surface])')
+    platform.titleBar &&
+    e.clientY < HEIGHT &&
+    !(e.target as Element).closest('input, a, [role], .surface, .frosted, button:not([data-surface])')
 
   function press(e: PointerEvent) {
     presses = [presses[1], onBar(e)]

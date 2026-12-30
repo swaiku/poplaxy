@@ -66,19 +66,14 @@
   </button>
 {/snippet}
 
-<button
-  tabindex="-1"
-  class="fixed inset-0 z-20 bg-black/40"
-  aria-label={t('Close')}
-  onclick={close}
-  transition:fade={{ duration: FADE.quick }}
+<button tabindex="-1" class="veil fixed inset-0 z-20" aria-label={t('Close')} onclick={close} transition:fade={{ duration: FADE.quick }}
 ></button>
 <div
   bind:this={box}
   data-modal
   role="menu"
   aria-label={t('Options for {name}', { name: meta.name })}
-  class="scroller fixed z-30 max-h-[calc(100vh-1.5rem-var(--safe-top)-var(--safe-bottom))] w-76 rounded-3xl border border-white/15 bg-base-200/20 p-2 shadow-xl backdrop-blur-md tv:bg-base-200/90 tv:backdrop-blur-none"
+  class="scroller frosted fixed z-30 max-h-[calc(100vh-1.5rem-var(--safe-top)-var(--safe-bottom))] w-76 rounded-3xl p-2 shadow-xl"
   bind:offsetHeight={height}
   style="left:clamp(0.75rem, {card.left}px, 100vw - 19.75rem);top:max(0.75rem + var(--safe-top), min({above
     ? card.top - 12 - height

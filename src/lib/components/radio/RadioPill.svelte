@@ -19,7 +19,7 @@
   const bars = $derived(barsOf(levels, BARS))
 </script>
 
-<span class="now-body surface">
+<span class="now-body frosted">
   <span class="relative block size-8 shrink-0">
     <StationLogo {station} class="w-full rounded-full!" />
     <span

@@ -252,24 +252,31 @@ input {
 }
 
 /* Page transitions. The background, the title and the active tab slide from one page to the next, the content takes turns. */
-.vt-backdrop {
+/* Named only while one runs (navigation.ts): a name cuts an element off from the page, and what is .frosted in it would blur nothing. */
+.vt-content,
+.vt-rows,
+.vt-title,
+.vt-nav {
+  isolation: isolate;
+}
+[data-nav] .vt-backdrop {
   view-transition-name: backdrop;
 }
-.vt-content {
+[data-nav] .vt-content {
   view-transition-name: content;
 }
 /* Its own name: rows do not cover the same area as the other pages, they fade in place. */
-.vt-rows {
+[data-nav] .vt-rows {
   view-transition-name: rows;
 }
-.vt-title {
+[data-nav] .vt-title {
   view-transition-name: title;
 }
-.vt-nav {
+[data-nav] .vt-nav {
   view-transition-name: nav;
 }
 /* Not on the magnifier (Nav.svelte): its circle would stretch when turning into a tab. */
-.vt-pill {
+[data-nav] .vt-pill {
   view-transition-name: pill;
 }
 /* The background of the home page, missing from the search page, would otherwise pass in front of the menu. */
@@ -330,9 +337,27 @@ input {
   background: rgb(11 16 32 / 0.72);
   border: 1px solid rgb(255 255 255 / 0.1);
 }
+/* Menus and popups. Not in the player: the video is below the page, out of reach of the blur (.surface there). */
+.frosted {
+  background: rgb(20 26 46 / 0.6);
+  border: 1px solid rgb(255 255 255 / 0.15);
+  backdrop-filter: blur(12px);
+}
+/* Darkens the page behind a popup, which then needs less of its own. */
+.veil {
+  background: rgb(0 0 0 / 0.4);
+}
+.veil + .frosted {
+  background: rgb(20 26 46 / 0.2);
+}
 /* Posters pass under the menu. */
-.docked .vt-nav .surface {
-  background: rgb(20 26 46 / 0.85);
+.docked .vt-nav .frosted {
+  background: rgb(20 26 46 / 0.7);
+}
+/* Chosen in the settings, and always on a TV, whose chip is too slow for a blur (App.svelte). */
+:root.solid .frosted {
+  background: var(--color-base-200);
+  backdrop-filter: none;
 }
 .btn:not(.btn-primary, .btn-ghost, :focus),
 :is(.phone, .docked.mouse) .btn:not(.btn-primary, .btn-ghost) {

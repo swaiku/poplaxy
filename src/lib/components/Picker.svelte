@@ -1,8 +1,9 @@
 <script lang="ts" generics="T extends string | undefined">
-  // One choice among many, in a list over the page, with a search when it is long.
-  import { Check, Search } from '@lucide/svelte'
+  // One choice among many, or several, in a list over the page, with a search when it is long.
+  import { Check, ChevronDown, Search } from '@lucide/svelte'
   import { onMount } from 'svelte'
   import { t } from '$lib/i18n'
+  import { platform } from '$lib/platform'
   import { focus, isTyping, keyboardOnDemand } from '$lib/utils/remote'
   import { showsMore } from '$lib/utils/overflow'
   import { plain } from '$lib/utils/search'
@@ -11,12 +12,14 @@
   interface Props {
     label: string
     options: readonly (readonly [value: T, label: string])[]
-    value: T
+    value?: T
+    /** Instead of `value`, when several can be chosen: `onpick` then adds or takes away, and the list stays open. */
+    values?: readonly T[]
     onpick: (value: T) => void
     /** After a choice, or when going back. */
     onclose: () => void
   }
-  let { label, options, value, onpick, onclose }: Props = $props()
+  let { label, options, value, values, onpick, onclose }: Props = $props()
   const LONG = 10 // choices
   let list: HTMLElement
   let input = $state<HTMLInputElement>()
@@ -25,7 +28,8 @@
 
   function pick(option: T) {
     onpick(option)
-    onclose()
+    if (values) text = ''
+    else onclose()
   }
   // Physical keyboard: typing from the list goes to the field.
   function typeAhead(e: KeyboardEvent) {
@@ -67,11 +71,24 @@
       </label>
     </form>
   {/if}
-  <div bind:this={list} {@attach showsMore} role="listbox" aria-label={label} class="scroller min-h-0 flex-1">
-    {#each found as [option, name], i (option)}
-      <button id="pick-{i}" role="option" aria-selected={option === value} class="choice" onclick={() => pick(option)}
-        >{name}{#if option === value}<Check class="size-5 shrink-0" />{/if}</button
-      >
-    {:else}<p class="px-4 py-3 text-faint" role="status">{t('No result for “{query}”.', { query: text })}</p>{/each}
+  <div class="relative flex min-h-0 flex-1 flex-col">
+    <div
+      bind:this={list}
+      {@attach showsMore}
+      role="listbox"
+      aria-label={label}
+      aria-multiselectable={!!values}
+      class="scroller min-h-0 flex-1"
+    >
+      {#each found as [option, name], i (option)}
+        {const on = $derived(values ? values.includes(option) : option === value)}
+        <button id="pick-{i}" role="option" aria-selected={on} class="choice" onclick={() => pick(option)}
+          >{name}{#if on}<Check class="size-5 shrink-0" />{/if}</button
+        >
+      {:else}<p class="px-4 py-3 text-faint" role="status">{t('No result for “{query}”.', { query: text })}</p>{/each}
+    </div>
+    <ChevronDown class="more-arrow pointer-events-none absolute bottom-0 left-1/2 size-6 -translate-x-1/2 opacity-0 transition-opacity" />
   </div>
+  <!-- With a remote it is at the end of the whole list, and the back key is right there. -->
+  {#if values && platform.pointer}<button id="pick-done" class="btn btn-lg shrink-0" onclick={onclose}>{t('Done')}</button>{/if}
 </Modal>

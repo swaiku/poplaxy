@@ -69,6 +69,7 @@
   // Before painting: the menu changes side without a jump.
   $effect.pre(() => void document.documentElement.classList.toggle('side', !phone && !platform.touch && app.prefs.menu === 'side'))
   $effect.pre(() => void document.documentElement.classList.toggle('docked', layout.docked))
+  $effect.pre(() => void document.documentElement.classList.toggle('solid', platform.slow || !!app.prefs.solid))
   $effect.pre(() => document.documentElement.style.setProperty('--zoom', String(app.prefs.zoom)))
 
   // The pages below stay mounted: going back is instant and finds its place again.

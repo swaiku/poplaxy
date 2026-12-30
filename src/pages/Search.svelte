@@ -57,13 +57,17 @@
   const visible = $derived((results ?? []).filter((m) => !type || type === 'anime' || m.type === type).slice(0, SHOWN))
 
   // Without a search: the filters, which only offer what the catalogs can answer.
-  let genre = $state<string>()
+  let picked = $state<string[]>([])
   let sort = $state<Sort>('popular')
   const genreList = $derived([...new Set((type ? [type] : ['movie', 'series']).flatMap(genres))])
-  const chosenGenre = $derived(genre && genreList.includes(genre) ? genre : undefined)
-  const sortList = $derived(sorts.filter((s) => s === 'popular' || browse(type, chosenGenre, s).length))
+  const chosenGenres = $derived(genreList.filter((g) => picked.includes(g)))
+  // A catalog only answers one genre: those of each are mixed, for titles of any of them.
+  const browseAll = (sort: Sort) => (chosenGenres.length ? chosenGenres : [undefined]).flatMap((g) => browse(type, g, sort))
+  const sortList = $derived(sorts.filter((s) => s === 'popular' || browseAll(s).length))
   const chosenSort = $derived(sortList.includes(sort) ? sort : 'popular')
-  const shelf = $derived(app.ready && type !== 'radio' ? browse(type, chosenGenre, chosenSort) : [])
+  const shelf = $derived(app.ready && type !== 'radio' ? browseAll(chosenSort) : [])
+  const genreLabel = $derived(t(chosenGenres[0] ?? 'All genres') + (chosenGenres.length > 1 ? ` +${chosenGenres.length - 1}` : ''))
+  const toggleGenre = (g?: string) => (picked = !g ? [] : picked.includes(g) ? picked.filter((x) => x !== g) : [...picked, g])
   let picking = $state<'genre' | 'sort'>()
   function stopPicking() {
     const id = `filter-${picking}`
@@ -162,7 +166,7 @@
     {:else if !active}
       <!-- The search of the addons cannot be combined with these. -->
       <span class="mx-2 h-6 w-px bg-white/20 narrow:hidden"></span>
-      {#if genreList.length}{@render filter('genre', t(chosenGenre ?? 'All genres'), !!chosenGenre)}{/if}
+      {#if genreList.length}{@render filter('genre', genreLabel, !!chosenGenres.length)}{/if}
       {#if sortList.length > 1}{@render filter('sort', SORTS[chosenSort], chosenSort !== 'popular')}{/if}
     {/if}
   </section>
@@ -190,8 +194,8 @@
   <Picker
     label={t('Genre')}
     options={[[undefined, t('All genres')], ...genreList.map((g) => [g, t(g)] as const)]}
-    value={chosenGenre}
-    onpick={(g) => (genre = g)}
+    values={chosenGenres.length ? chosenGenres : [undefined]}
+    onpick={toggleGenre}
     onclose={stopPicking}
   />
 {:else if picking === 'sort'}
