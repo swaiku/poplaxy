@@ -9,10 +9,12 @@
   interface Props {
     metas: Meta[]
     ranked?: boolean
+    /** List of the user these titles come from. */
+    within?: 'watchlist' | 'liked'
     onopen?: () => void
     class?: string
   }
-  let { metas, ranked, onopen, class: extra = '' }: Props = $props()
+  let { metas, ranked, within, onopen, class: extra = '' }: Props = $props()
   const uid = $props.id()
 </script>
 
@@ -22,7 +24,7 @@
 >
   {#each metas as meta, i (meta.id)}
     <div class="w-36 docked:w-auto">
-      <Poster {meta} {i} uid="{uid}-{meta.id}" rank={rankAt(i, ranked)} {onopen} />
+      <Poster {meta} {i} uid="{uid}-{meta.id}" rank={rankAt(i, ranked)} {within} {onopen} />
       <p class="mt-3 truncate text-sm font-semibold">{meta.name}</p>
       <p class="text-xs text-faint">
         {meta.type === 'series' ? t('TV series') : t('Movie')}{years(meta) ? ` · ${years(meta)}` : ''}

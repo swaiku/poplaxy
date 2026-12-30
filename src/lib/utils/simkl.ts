@@ -1,20 +1,19 @@
 // What Simkl knows of a person and what this device knows, brought together. Nothing here asks the network.
 // `Known` is what both had the last time: comparing each side with it tells an addition from a removal.
 import type { Meta, ProgressEntry, Rating, Video } from '$lib/types'
-import { kept, parts } from './progress'
+import { kept, KEPT, parts } from './progress'
 import { isAnimeId, picture } from './protocol'
 
 const DAY = 24 * 3600 * 1000 // ms
 /** Simkl forgets where a video was paused after a week, on a free account. */
 const PAUSE_KEPT = 7 * DAY
-/** Series left for longer than this do not come to "Continue watching" from Simkl. */
-const RECENT = 90 * DAY
 const SAME = 1 // point of percentage: below, it is the same place in the video
 const BATCH = 50 // titles per request
 /** How Simkl writes "watched, but nobody knows when". */
 const NO_DATE = '1970-01-01T00:00:01Z'
 const PLANNED = 'plantowatch'
 const DROPPED = 'dropped'
+const HOLD = 'hold'
 const LIST = 'list:'
 const DROP = 'drop:'
 
@@ -77,6 +76,8 @@ export interface Known {
   titles: Record<string, Title>
   /** Sent, but not received back yet: ids of `app.seen`, those of the list to watch after `list:`, and those given up on after `drop:`. */
   sent: string[]
+  /** Series taken out of "Continue watching" by hand, not sent yet. */
+  shelved?: string[]
   /** Paused videos, by id. `share`: how far, in %. */
   paused: Record<string, { share: number; id?: number }>
   /** By id of `app.ratings`. */
@@ -192,8 +193,9 @@ export function applyLibrary({ local, known }: Both, library: Library, now = Dat
       const listed = watchlist.some((m) => names.includes(m.id))
       const wasSent = names.some((id) => sent.includes(LIST + id))
       if (status === PLANNED && before?.status !== PLANNED && meta.id && !listed && !wasSent) watchlist = [meta, ...watchlist]
-      if (before?.status === PLANNED && (status === 'hold' || status === DROPPED))
-        watchlist = watchlist.filter((m) => !names.includes(m.id))
+      if (before?.status === PLANNED && (status === HOLD || status === DROPPED)) watchlist = watchlist.filter((m) => !names.includes(m.id))
+      // Taken out on another device. One that was started follows its place instead, in `applySessions`.
+      if (before?.status === 'watching' && status === HOLD) progress = progress.filter((e) => e.pos || !names.includes(e.meta.id))
       if (before?.status === DROPPED && status !== DROPPED) dropped = dropped.filter((m) => !names.includes(m.id))
       if (status === DROPPED && before?.status !== DROPPED && meta.id) {
         const open = progress.some((e) => names.includes(e.meta.id))
@@ -207,24 +209,24 @@ export function applyLibrary({ local, known }: Both, library: Library, now = Dat
       sent = without(sent, [...there, ...names.flatMap((id) => [LIST + id, DROP + id])])
 
       // What was watched elsewhere moves "Continue watching" along.
-      if (!fresh.length) continue
       const entry = progress.find((e) => names.includes(e.meta.id))
-      if (entry && !entry.waiting && !fresh.includes(entry.video.id)) continue
+      // Connected again: what was already seen here has its next episode too.
+      const news = first && !entry && !dropped.some((m) => names.includes(m.id)) ? there : fresh
+      if (!news.length) continue
+      if (entry && !entry.waiting && !news.includes(entry.video.id)) continue
       if (entry) progress = progress.filter((e) => e !== entry)
       if (movie || status !== 'watching') continue
-      if (!entry && now - time(item.last_watched_at) > RECENT) continue
       const page = entry?.meta ?? meta
       const last = episodes
-        .flatMap((e) =>
-          e.videos.filter((v) => fresh.includes(v.id) && parse(v.id)!.title === page.id).map((video) => ({ at: e.at, video })),
-        )
+        .flatMap((e) => e.videos.filter((v) => news.includes(v.id) && parse(v.id)!.title === page.id).map((video) => ({ at: e.at, video })))
         .sort((a, b) => b.at - a.at || b.video.season! - a.video.season! || b.video.episode! - a.video.episode!)[0]
       // Hidden until its episodes are read, which gives the next one.
       if (last) followed.push({ meta: page, video: last.video, pos: 0, dur: 0, at: last.at, source: entry?.source, waiting: now })
       else if (entry) progress = [...progress, entry]
     }
-  // The last one to be read ends up first.
-  progress = kept([...progress, ...followed.sort((a, b) => a.at - b.at)])
+  // The most recent ones, when there is not room for all.
+  const room = Math.max(0, KEPT - progress.filter((e) => e.waiting).length)
+  progress = kept([...progress, ...followed.sort((a, b) => b.at - a.at).slice(0, room)])
   return { local: { ...local, progress, seen, watchlist, dropped }, known: { ...known, titles, sent } }
 }
 
@@ -332,6 +334,7 @@ export function changes(local: Local, known: Known, now = Date.now()) {
   const listed = new Set(watchlist.map((m) => m.id))
   const given = new Set(dropped.map((m) => m.id)) // given up on
   const gone = titles.filter(([, title]) => title.status === DROPPED)
+  const open = new Set(progress.map((e) => e.meta.id)) // started again since
   const begun = new Set(seen.flatMap((id) => parse(id)?.title ?? []))
   return {
     watched: without(sendable(seen), there),
@@ -353,6 +356,14 @@ export function changes(local: Local, known: Known, now = Date.now()) {
         ? [{ id, movie, status: later ? PLANNED : 'watching' }]
         : []
     }),
+    shelved: titles
+      .filter(
+        ([, { status, names }]) =>
+          status === 'watching' &&
+          names.some((name) => known.shelved?.includes(name)) &&
+          !names.some((name) => open.has(name) || given.has(name)),
+      )
+      .map(([id]) => ({ id, movie: false, status: HOLD })),
     rated: ratings.filter((r) => parse(r.id) && known.ratings[r.id] !== r.rating),
     unrated: Object.keys(known.ratings).filter((id) => !ratings.some((r) => r.id === id)),
     paused: progress.filter((e) => {
@@ -470,6 +481,18 @@ export const sentResumed = (known: Known, titles: Changes['resumed']): Known => 
   ...known,
   titles: { ...known.titles, ...Object.fromEntries(titles.map(({ id, status }) => [id, { ...known.titles[id], status }])) },
 })
+/** Taken out of "Continue watching". */
+export const shelve = (known: Known, ids: string[]): Known => ({ ...known, shelved: [...new Set([...(known.shelved ?? []), ...ids])] })
+/** Back in it: no longer to be put on hold. */
+export const unshelve = (known: Known, progress: ProgressEntry[]): Known => ({
+  ...known,
+  shelved: without(
+    known.shelved ?? [],
+    Object.values(known.titles)
+      .flatMap(({ names, status }) => (status === HOLD ? names : []))
+      .concat(progress.map((e) => e.meta.id)),
+  ),
+})
 export const sentRatings = (known: Known, ratings: Rating[]): Known => ({
   ...known,
   ratings: { ...known.ratings, ...Object.fromEntries(ratings.map((r) => [r.id, r.rating])) },
@@ -498,7 +521,7 @@ export const removedPlans = (known: Known, ids: string[]): Known => ({
 
 /* --- What to ask --- */
 
-const LISTS = ['watching', PLANNED, 'hold', 'completed', 'dropped']
+const LISTS = ['watching', PLANNED, HOLD, 'completed', 'dropped']
 /** What moved on Simkl since the last time. */
 export function moved(before: Activities | undefined, now: Activities) {
   const has = (keys: string[]) =>

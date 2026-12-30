@@ -8,7 +8,7 @@ import { GUEST, keyOf } from '$lib/utils/profiles'
 import * as S from '$lib/utils/simkl'
 import { load, write } from '$lib/utils/storage'
 import { timer } from '$lib/utils/timer'
-import type { Video } from '$lib/types'
+import type { ProgressEntry, Video } from '$lib/types'
 import { app, save, toast } from './app.svelte'
 import { checkWaiting } from './playback'
 
@@ -240,6 +240,13 @@ export function disconnect() {
   authorize('oauth2/revoke', { token: account.access.refresh }).catch(() => {}) // forgotten here anyway
 }
 
+/** Series taken out of "Continue watching": without this they would still be watched on Simkl, and come back from there. */
+export function shelve(entries: ProgressEntry[]) {
+  const account = read()
+  const ids = entries.flatMap(({ meta }) => (meta.type === 'series' ? meta.id : []))
+  if (account?.known && ids.length) write(key(), { ...account, known: S.shelve(account.known, ids) } satisfies Account)
+}
+
 /** After a backup: what is missing in it was not removed by anyone. Both sides are added up again. */
 export function forgetKnown() {
   for (const { id } of [...app.profiles, ...load<{ id: string }[]>('profiles', [])]) {
@@ -292,6 +299,16 @@ async function sync() {
   } finally {
     release()
   }
+}
+
+/** Asked for by hand: everything is read again, which also brings back what is missing here. */
+export async function syncNow() {
+  retryAt = look.at = 0
+  await sync()
+  // Only once what changed here was sent: a removal Simkl does not know of would come back.
+  if (look.profile !== app.profile || look.at < Date.now() || !connected) return
+  write(key(), { access: read()!.access } satisfies Account)
+  await sync()
 }
 
 /** Everything is asked for before anything is changed. */
@@ -353,7 +370,10 @@ async function finish({ account, keep, ask }: Session) {
 /** What went through is written down at once. */
 async function give({ account, keep, ask }: Session) {
   const learn = (change: (known: S.Known) => S.Known) => keep({ known: change(account().known!) })
-  const { watched, unwatched, planned, unplanned, dropped, resumed, rated, unrated, paused, ended } = S.changes(local(), account().known!)
+  const { watched, unwatched, planned, unplanned, dropped, resumed, shelved, rated, unrated, paused, ended } = S.changes(
+    local(),
+    account().known!,
+  )
   for (const titles of S.batches(resumed)) {
     await ask('sync/add-to-list', S.resumedBody(titles))
     learn((known) => S.sentResumed(known, titles))
@@ -380,6 +400,11 @@ async function give({ account, keep, ask }: Session) {
     await ask('sync/add-to-list', S.listBody(metas, 'dropped'))
     learn((known) => S.sentDrops(known, metas))
   }
+  for (const titles of S.batches(shelved)) {
+    await ask('sync/add-to-list', S.resumedBody(titles))
+    learn((known) => S.sentResumed(known, titles))
+  }
+  if (account().known!.shelved?.length) learn((known) => S.unshelve(known, local().progress))
   for (const ratings of S.batches(rated)) {
     await ask('sync/ratings', S.ratingBody(ratings))
     learn((known) => S.sentRatings(known, ratings))

@@ -13,7 +13,7 @@
   import { t } from '$lib/i18n'
   import type { CatalogView, Meta } from '$lib/types'
   import { tick, untrack, type Snippet } from 'svelte'
-  import { fetchCatalog } from '$lib/state/catalog'
+  import { fetchCatalog, ownList } from '$lib/state/catalog'
   import { layout } from '$lib/state/layout.svelte'
   import { focusIfLost, slide } from '$lib/utils/remote'
   import { push } from '$lib/state/navigation'
@@ -123,6 +123,7 @@
             {i}
             uid="{uid}-{i}"
             rank={rankAt(i, catalog.ranked)}
+            within={ownList(catalog.url)}
             near={Math.abs(i - at) <= NEIGHBOURS}
             onselect={() => select(i)}
             active={spot === undefined ? undefined : i === spot}

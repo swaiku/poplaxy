@@ -59,7 +59,7 @@ export interface Position {
 }
 
 const WATCHED = 0.93 // share of a title after which it counts as watched, when the credits are unknown
-const KEPT = 50 // titles to resume, and as many series that wait for an episode
+export const KEPT = 50 // titles to resume, and as many series that wait for an episode
 const RECHECK = 24 * 3600 * 1000 // ms: dates move, and new seasons are announced
 const FINISHED = /^(ended|finished)$/i // Cinemeta, Anime Kitsu
 
@@ -166,9 +166,14 @@ export function moveOn(list: ProgressEntry[], meta: Watched, now = Date.now()) {
   const entry = list.find((e) => e.waiting && e.meta.id === meta.id)
   if (!entry || !meta.videos) return list
   // The saved name and pictures may come from a better source than the addon.
-  return updateProgress(
+  const moved = updateProgress(
     list,
     { meta: { ...meta, ...entry.meta }, video: entry.video, pos: 1, dur: 1, credits: 0, source: entry.source },
     now,
   )
+  const next = moved.find((e) => e.meta.id === meta.id)
+  const released = Date.parse(meta.videos.find((v) => v.id === next?.video.id)?.released ?? '') || 0
+  if (!next || next.waiting || released > entry.at) return moved
+  // It was already out: nothing new, so the series keeps the place of its last episode.
+  return kept(moved.map((e) => (e === next ? { ...e, at: entry.at } : e)).sort((a, b) => b.at - a.at))
 }

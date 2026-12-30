@@ -81,6 +81,26 @@ test('caught up: the series waits for its next episode, then comes back first', 
   assert.equal(moveOn(list, { ...series, videos: only, status: 'Ended' }, now).length, 1)
 })
 
+test('an episode that was already out does not go before what was watched since', () => {
+  const videos = [1, 2].map((episode) => ({ id: `s:1:${episode}`, season: 1, episode, released: '2020-01-01' }))
+  const at = Date.parse('2026-01-01')
+  const recent = updateProgress([], { meta: movie, video: { id: 'f' }, pos: 5, dur: 100 }, at + 1000)
+  const left = {
+    meta: { id: 's', type: 'series', name: 's' },
+    video: { id: 's:1:1', season: 1, episode: 1 },
+    pos: 0,
+    dur: 0,
+    at,
+    waiting: at,
+  }
+  const ids = (released: string) =>
+    moveOn([...recent, left], { ...left.meta, videos: [videos[0], { ...videos[1], released }] }, at + 5 * 24 * 3_600_000).map(
+      (e) => e.video.id,
+    )
+  assert.deepEqual(ids('2020-01-01'), ['f', 's:1:2'])
+  assert.deepEqual(ids('2026-01-02'), ['s:1:2', 'f']) // a new one goes first
+})
+
 test('series that wait do not take the place of titles to resume', () => {
   let list: ReturnType<typeof updateProgress> = []
   const videos = [{ id: 'e', season: 1, episode: 1 }]
