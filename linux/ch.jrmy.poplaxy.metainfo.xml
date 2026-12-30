@@ -37,17 +37,17 @@
     <screenshot type="default">
       <caption>Find something to watch from the home page</caption>
       <caption xml:lang="fr">Trouver quoi regarder depuis l'accueil</caption>
-      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/swaiku/poplaxy/v0.3.0/docs/images/home.webp</image>
+      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/swaiku/poplaxy/v0.7.0/docs/images/home.webp</image>
     </screenshot>
     <screenshot>
       <caption>Everything about a title, one press away from playing</caption>
       <caption xml:lang="fr">Tout savoir sur un titre, à un clic de la lecture</caption>
-      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/swaiku/poplaxy/v0.3.0/docs/images/detail.webp</image>
+      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/swaiku/poplaxy/v0.7.0/docs/images/detail.webp</image>
     </screenshot>
     <screenshot>
       <caption>Play it in the app, with your audio and subtitles</caption>
       <caption xml:lang="fr">Le lire dans l'application, avec votre audio et vos sous-titres</caption>
-      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/swaiku/poplaxy/v0.3.0/docs/images/player.webp</image>
+      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/swaiku/poplaxy/v0.7.0/docs/images/player.webp</image>
     </screenshot>
   </screenshots>
   <branding>
@@ -66,6 +66,21 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.0" date="2026-12-30">
+      <description>
+        <p>Your phone now plays on your TV, and Simkl keeps your progress the same on every device.</p>
+        <p>Features</p>
+        <ul>
+          <li>Rate titles, and find your progress on every device with Simkl</li>
+          <li>Link the page of a title to Simkl, and stop showing it as being watched once it is over</li>
+          <li>Pick several genres at once, and give every menu the same frosted or opaque background</li>
+          <li>Sort the settings by person and by device, and choose more of what posters show</li>
+          <li>Show the quality detected for the screen, and see a 4K Android TV as 4K</li>
+          <li>Play on a TV from a phone, with Poplaxy on both</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.7.0</url>
+    </release>
     <release version="0.6.1" date="2026-12-30">
       <description>
         <p>The AppImage opens on Ubuntu again, and can now update itself.</p>
