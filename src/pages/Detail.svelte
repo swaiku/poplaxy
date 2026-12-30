@@ -24,6 +24,7 @@
   import { faces, trailer } from '$lib/utils/protocol'
   import { firstVideo, seasonOrder, toVideo, upcoming } from '$lib/utils/progress'
   import { focus, focusIfLost, leaving } from '$lib/utils/remote'
+  import Rate from '$lib/components/detail/Rate.svelte'
   import Actions from '$lib/components/detail/Actions.svelte'
   import SourceStatus from '$lib/components/detail/SourceStatus.svelte'
   import About from '$lib/components/detail/About.svelte'
@@ -184,7 +185,7 @@
     class="flex min-h-dvh touch:min-h-full shrink-0 flex-col pt-4 docked:pt-18 pb-3"
   >
     <div class="flex flex-1 flex-col justify-end gap-4 px-(--gutter) pb-2">
-      <Title meta={full} ratings={extras.ratings} age={extras.age} state={status} />
+      <Title meta={full} ratings={extras.ratings} age={extras.age} state={status}><Rate meta={full} /></Title>
       <Actions
         {meta}
         {full}

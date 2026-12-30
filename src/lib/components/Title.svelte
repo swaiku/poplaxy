@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Meta, Ratings } from '$lib/types'
+  import type { Snippet } from 'svelte'
   import { fly } from 'svelte/transition'
   import { t } from '$lib/i18n'
   import { followLink } from '$lib/platform'
@@ -11,8 +12,10 @@
     age?: number
     /** Whether it is finished. */
     state?: string
+    /** After the ratings. */
+    children?: Snippet
   }
-  let { meta, ratings = {}, age, state: status }: Props = $props()
+  let { meta, ratings = {}, age, state: status, children }: Props = $props()
   let broken = $state<string>()
   const info = $derived(
     [
@@ -39,7 +42,7 @@
       {:else}
         <h1 class="line-clamp-2 max-w-xl pb-1 page-title">{meta.name}</h1>
       {/if}
-      <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm empty:hidden">
+      <div class="relative flex flex-wrap items-center gap-x-4 gap-y-1 text-sm empty:hidden">
         {#if ratings.score}<Score name="MDBList" value="{ratings.score}/100" />{/if}
         {#if meta.imdbRating}<Score name="IMDb" value={meta.imdbRating} />{/if}
         {#if ratings.tomatoes}<Score
@@ -48,7 +51,8 @@
           />{/if}
         {#if ratings.metacritic}<Score name="Metacritic" value={ratings.metacritic} />{/if}
         {#if ratings.letterboxd}<Score name="Letterboxd" value="{ratings.letterboxd}/5" />{/if}
-      </p>
+        {@render children?.()}
+      </div>
       <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-soft">
         {info.join(' · ')}
         {#if status}<span class="rounded-selector bg-white/15 px-2 py-0.5 text-xs font-semibold">{status}</span>{/if}

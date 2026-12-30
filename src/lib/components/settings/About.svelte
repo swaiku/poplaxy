@@ -17,6 +17,7 @@
     ['Anime Kitsu', t('Addon: anime, from Kitsu'), 'https://anime-kitsu.strem.fun'],
     ['TMDB', t('Titles, actors and sagas, with your key'), 'https://www.themoviedb.org'],
     ['MDBList', t('Ratings and lists, with your key'), 'https://mdblist.com'],
+    ['Simkl', t('Progress and list on several devices, with your account'), 'https://simkl.com'],
     ['AniList', t('Anime, characters and watch order'), 'https://anilist.co'],
     ['ARM', t('Matches the ids of the anime services'), 'https://arm.haglund.dev'],
     ['Wikidata', t('Rotten Tomatoes and Metacritic scores'), 'https://www.wikidata.org'],

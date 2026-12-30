@@ -4,12 +4,12 @@
   import { onMount, tick, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { FADE } from '$lib/utils/motion'
-  import { Play, RotateCcw, Info, List, CheckCheck, Trash2 } from '@lucide/svelte'
+  import { Play, RotateCcw, Info, List, CheckCheck, Trash2, ArrowLeft, Eraser, ThumbsDown } from '@lucide/svelte'
   import { platform } from '$lib/platform'
   import { app } from '$lib/state/app.svelte'
   import { fetchStreams } from '$lib/state/catalog'
   import { closeFirst, push } from '$lib/state/navigation'
-  import { forget, markWatched, resume } from '$lib/state/playback'
+  import { drop, forget, markWatched, resume } from '$lib/state/playback'
   import { focus, focusFirst } from '$lib/utils/remote'
   interface Props {
     entry: ProgressEntry
@@ -23,6 +23,7 @@
   const { meta, video } = entry
   const series = meta.type === 'series'
   let busy = $state('')
+  let removing = $state(false) // the reasons take the place of the menu
   let box = $state<HTMLElement>()
   let height = $state(0) // the menu never goes past the screen, however low that is
 
@@ -38,8 +39,14 @@
   }
   onMount(() => {
     box?.querySelector('button')?.focus()
-    return closeFirst(close)
+    return closeFirst(() => (removing ? show(false) : close()))
   })
+
+  function show(reasons: boolean) {
+    removing = reasons
+    tick().then(() => document.getElementById(reasons ? 'menu-tidy' : 'menu-forget')?.focus())
+    return true
+  }
 
   // Starting may wait for the addons: the menu stays open with a spinner.
   async function run(name: string, action: () => unknown) {
@@ -52,8 +59,8 @@
   const time = (s: number) => `${Math.floor(s / 60)} min`
 </script>
 
-{#snippet item(id: string, Icon: typeof Play, label: string, action: () => unknown, hint = '')}
-  <button id="menu-{id}" role="menuitem" class="choice justify-start! gap-3" onclick={() => run(id, action)}>
+{#snippet item(id: string, Icon: typeof Play, label: string, action: () => unknown, hint = '', stays = false)}
+  <button id="menu-{id}" role="menuitem" class="choice justify-start! gap-3" onclick={() => (stays ? action() : run(id, action))}>
     {#if busy === id}<span class="loading loading-spinner size-5"></span>{:else}<Icon class="size-5 shrink-0" />{/if}
     <span class="flex-1">{label}</span>{#if hint}<span class="text-xs opacity-60">{hint}</span>{/if}
   </button>
@@ -78,16 +85,24 @@
     : card.bottom + 12}px, 100vh - 0.75rem - var(--safe-bottom) - {height}px))"
   transition:fade={{ duration: FADE.panel }}
 >
-  {@render item(
-    'play',
-    Play,
-    entry.pos ? t('Resume') : t('Play'),
-    () => resume(entry),
-    entry.dur > entry.pos && entry.pos ? t('{time} left', { time: time(entry.dur - entry.pos) }) : '',
-  )}
-  {#if entry.pos}{@render item('restart', RotateCcw, t('Start over'), () => resume(entry, 0))}{/if}
-  {@render item('sources', List, t('Change source'), () => push('sources', { meta, video, request: fetchStreams(meta.type, video.id) }))}
-  {@render item('detail', Info, series ? t('See the episodes') : t('See the details'), () => push('detail', { preview: meta }))}
-  {@render item('watched', CheckCheck, series ? t('Episode watched, go to the next one') : t('Mark as watched'), () => markWatched(entry))}
-  {@render item('forget', Trash2, t('Remove from the list'), () => forget(meta.id))}
+  {#if removing}
+    {@render item('back', ArrowLeft, t('Remove from the list'), () => show(false), '', true)}
+    {@render item('tidy', Eraser, t('Just tidy up'), () => forget(meta.id))}
+    {@render item('drop', ThumbsDown, t('Not for me'), () => drop(meta))}
+  {:else}
+    {@render item(
+      'play',
+      Play,
+      entry.pos ? t('Resume') : t('Play'),
+      () => resume(entry),
+      entry.dur > entry.pos && entry.pos ? t('{time} left', { time: time(entry.dur - entry.pos) }) : '',
+    )}
+    {#if entry.pos}{@render item('restart', RotateCcw, t('Start over'), () => resume(entry, 0))}{/if}
+    {@render item('sources', List, t('Change source'), () => push('sources', { meta, video, request: fetchStreams(meta.type, video.id) }))}
+    {@render item('detail', Info, series ? t('See the episodes') : t('See the details'), () => push('detail', { preview: meta }))}
+    {@render item('watched', CheckCheck, series ? t('Episode watched, go to the next one') : t('Mark as watched'), () =>
+      markWatched(entry),
+    )}
+    {@render item('forget', Trash2, t('Remove from the list'), () => show(true), '', true)}
+  {/if}
 </div>

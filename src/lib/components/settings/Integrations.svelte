@@ -3,10 +3,12 @@
   import { platform } from '$lib/platform'
   import { setPref } from '$lib/state/app.svelte'
   import * as mdblist from '$lib/state/mdblist'
+  import { simkl } from '$lib/state/simkl.svelte'
   import * as tmdb from '$lib/state/tmdb'
   import logo from '../../../assets/tmdb.svg'
   import Discord from './Discord.svelte'
   import Integration from './Integration.svelte'
+  import Simkl from './Simkl.svelte'
 
   /** In the welcome guide, Discord has its own step. */
   let { welcome = false }: { welcome?: boolean } = $props()
@@ -39,4 +41,5 @@
 >
   {t('Ratings and lists via MDBList (mdblist.com).')}
 </Integration>
+{#if simkl.available && !welcome}<Simkl />{/if}
 {#if platform.discord && !welcome}<Discord />{/if}

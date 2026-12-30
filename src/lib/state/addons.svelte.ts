@@ -8,6 +8,7 @@ import { addonBase } from '$lib/utils/protocol'
 import { app, save, setPref, tell, toast } from './app.svelte'
 import { KITSU } from './defaults'
 import { addProfile, removeProfile, updateProfile } from './profiles.svelte'
+import { forgetKnown } from './simkl.svelte'
 
 type Active = Addon & { manifest: Manifest }
 
@@ -85,6 +86,7 @@ export function restore(file: string) {
   } catch {
     return false
   }
+  forgetKnown()
   sessionStorage.removeItem(GUEST)
   setTimeout(() => location.reload()) // after the answer to a phone
   return true

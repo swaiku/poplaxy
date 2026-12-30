@@ -34,7 +34,7 @@ export const canRemove = (id: string) => !!id && id !== app.profile && !app.toge
 export function removeProfile(id: string) {
   if (!canRemove(id)) return
   app.profiles = app.profiles.filter((p) => p.id !== id)
-  if (!phone) for (const key of ['prefs', ...DATA]) localStorage.removeItem(keyOf(key, id))
+  if (!phone) for (const key of ['prefs', 'simkl', ...DATA]) localStorage.removeItem(keyOf(key, id))
   saveProfiles()
   tell('removeProfile', id)
 }

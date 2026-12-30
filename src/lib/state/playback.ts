@@ -3,6 +3,7 @@ import { pick } from '$lib/player/streams'
 import type { Meta, ProgressEntry, Stream, Video } from '$lib/types'
 import {
   alongside,
+  brief,
   firstVideo,
   isOver,
   isWatched,
@@ -31,6 +32,7 @@ export function saveProgress(position: Position) {
     write(keyOf('seen', id), next.seen)
   }
   setProgress(updateProgress(app.progress, position))
+  pickUp(position.meta.id)
   if (!isOver(position) || app.seen.includes(position.video.id)) return
   setSeen(withTitle([...app.seen, position.video.id], position.meta))
 }
@@ -72,8 +74,37 @@ export function toggleSeen(meta: Meta) {
 
 /** Adds the title to one of the user's own lists, or takes it away. */
 export function toggle(list: 'watchlist' | 'liked', meta: Meta) {
-  app[list] = toggled(app[list], meta)
-  save(list, app[list])
+  setList(list, toggled(app[list], meta))
+  if (list === 'watchlist') pickUp(meta.id)
+}
+function setList(list: 'watchlist' | 'liked' | 'dropped', metas: Meta[]) {
+  app[list] = metas
+  save(list, metas)
+}
+
+/** Gives up on a title. */
+export function drop(meta: Meta) {
+  forget(meta.id)
+  setList('dropped', [brief(meta), ...app.dropped.filter((m) => m.id !== meta.id)])
+  setList(
+    'watchlist',
+    app.watchlist.filter((m) => m.id !== meta.id),
+  )
+}
+/** Not given up on after all. */
+function pickUp(id: string) {
+  if (app.dropped.some((m) => m.id === id))
+    setList(
+      'dropped',
+      app.dropped.filter((m) => m.id !== id),
+    )
+}
+
+/** Without a `rating`, takes it away. */
+export function rate({ id, type }: Meta, rating?: number) {
+  const others = app.ratings.filter((r) => r.id !== id)
+  app.ratings = rating ? [{ id, type, rating, at: Date.now() }, ...others] : others
+  save('ratings', app.ratings)
 }
 
 export function forget(id: string) {
@@ -87,7 +118,10 @@ export async function markWatched(entry: ProgressEntry) {
 }
 
 /** Starts a title from "Continue watching" without going through its page. */
-export async function resume(entry: Pick<ProgressEntry, 'meta' | 'video'> & Partial<ProgressEntry>, start = entry.pos) {
+export async function resume(
+  entry: Pick<ProgressEntry, 'meta' | 'video'> & Partial<ProgressEntry>,
+  start = entry.percent ? undefined : entry.pos,
+) {
   const page = app.stack.at(-1)
   const [meta, result] = await Promise.all([fetchMeta(entry.meta.type, entry.meta.id), fetchStreams(entry.meta.type, entry.video.id)])
   if (app.stack.at(-1) !== page) return // went elsewhere during the search

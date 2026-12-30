@@ -88,8 +88,8 @@ export function alongside(theirs: { progress: ProgressEntry[]; seen: string[] },
 }
 
 /** A source that only plays from its beginning does not erase how far the viewer had got. */
-export const losesPlace = (list: ProgressEntry[], { video, pos }: Pick<Position, 'video' | 'pos'>, seekable: boolean) =>
-  !seekable && list.some((e) => e.video.id === video.id && e.pos > pos)
+export const losesPlace = (list: ProgressEntry[], { video, pos, dur }: Pick<Position, 'video' | 'pos' | 'dur'>, seekable: boolean) =>
+  !seekable && list.some((e) => e.video.id === video.id && e.pos > (e.percent ? (100 * pos) / dur : pos))
 
 export const isOver = ({ pos, dur, credits = dur * WATCHED }: Position) => dur > 0 && pos >= credits
 
@@ -155,7 +155,11 @@ export function updateProgress(list: ProgressEntry[], position: Position, now = 
   return waiting ? kept([{ ...entry(video, 0, 0), waiting }, ...rest]) : rest
 }
 
-const kept = (list: ProgressEntry[]) => [...list.filter((e) => !e.waiting).slice(0, KEPT), ...list.filter((e) => e.waiting).slice(0, KEPT)]
+/** The most recent ones, those that wait for an episode last. */
+export const kept = (list: ProgressEntry[]) => [
+  ...list.filter((e) => !e.waiting).slice(0, KEPT),
+  ...list.filter((e) => e.waiting).slice(0, KEPT),
+]
 
 /** With the episodes of a series known again: the one it waited for may be out. */
 export function moveOn(list: ProgressEntry[], meta: Watched, now = Date.now()) {
