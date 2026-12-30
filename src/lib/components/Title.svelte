@@ -12,10 +12,12 @@
     age?: number
     /** Whether it is finished. */
     state?: string
+    /** Its page on Simkl. */
+    simkl?: string
     /** After the ratings. */
     children?: Snippet
   }
-  let { meta, ratings = {}, age, state: status, children }: Props = $props()
+  let { meta, ratings = {}, age, state: status, simkl, children }: Props = $props()
   let broken = $state<string>()
   const info = $derived(
     [
@@ -65,6 +67,9 @@
             rel="noopener noreferrer"
             tabindex="-1"
             onclick={followLink}>{t('Data via MDBList')}</a
+          >{/if}
+        {#if simkl}<a class="text-xs text-faint" href={simkl} target="_blank" rel="noopener noreferrer" tabindex="-1" onclick={followLink}
+            >{t('See on Simkl')}</a
           >{/if}
       </p>
       <p class="line-clamp-3 max-w-xl short:hidden text-sm text-soft">{meta.description ?? ''}</p>

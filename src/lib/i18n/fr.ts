@@ -510,6 +510,7 @@ export const fr: Record<string, string> = {
   Copy: 'Copier',
   Copied: 'Copié',
   'Open here': 'Ouvrir ici',
+  'See on Simkl': 'Voir sur Simkl',
   'Connect an account': 'Connecter un compte',
   Disconnect: 'Déconnecter',
   'Powered by Simkl (simkl.com).': 'Fourni par Simkl (simkl.com).',

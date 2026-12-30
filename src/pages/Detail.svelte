@@ -18,8 +18,9 @@
     rowOf,
   } from '$lib/state/catalog'
   import { openTab, push } from '$lib/state/navigation'
-  import { openTrailer } from '$lib/platform'
+  import { openTrailer, platform } from '$lib/platform'
   import { play, refreshTitle } from '$lib/state/playback'
+  import { simklPage } from '$lib/state/simkl.svelte'
   import { pick } from '$lib/player/streams'
   import { faces, trailer } from '$lib/utils/protocol'
   import { firstVideo, seasonOrder, toVideo, upcoming } from '$lib/utils/progress'
@@ -185,7 +186,9 @@
     class="flex min-h-dvh touch:min-h-full shrink-0 flex-col pt-4 docked:pt-18 pb-3"
   >
     <div class="flex flex-1 flex-col justify-end gap-4 px-(--gutter) pb-2">
-      <Title meta={full} ratings={extras.ratings} age={extras.age} state={status}><Rate meta={full} /></Title>
+      <Title meta={full} ratings={extras.ratings} age={extras.age} state={status} simkl={platform.pointer ? simklPage(meta.id) : undefined}
+        ><Rate meta={full} /></Title
+      >
       <Actions
         {meta}
         {full}

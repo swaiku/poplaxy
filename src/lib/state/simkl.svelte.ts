@@ -16,6 +16,7 @@ import { checkWaiting } from './playback'
 const CLIENT_ID = '80546d45aee287266ab20c287e937dea0e8930b426d5407073bd41ba5c227fca'
 
 const API = 'https://api.simkl.com'
+const APP = `client_id=${CLIENT_ID}&app-name=poplaxy&app-version=${about.version}`
 // Times in ms.
 const TIMEOUT = 60_000 // the first answer holds the whole library
 const WRITE_GAP = 1100 // one write per second at most
@@ -77,6 +78,12 @@ export const simkl = {
   },
 }
 
+/** Page of a title on Simkl, for whoever has an account. Simkl finds it by its id. */
+export function simklPage(id: string) {
+  const ids = connected && S.idsOf(id)
+  return ids ? `${API}/redirect?to=simkl&${new URLSearchParams(ids)}&${APP}` : undefined
+}
+
 /* --- Requests --- */
 
 class Refused extends Error {
@@ -91,7 +98,7 @@ class Refused extends Error {
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const url = `${API}/${path}${path.includes('?') ? '&' : '?'}client_id=${CLIENT_ID}&app-name=poplaxy&app-version=${about.version}`
+  const url = `${API}/${path}${path.includes('?') ? '&' : '?'}${APP}`
   const r = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT) })
   const text = await r.text()
   if (r.ok) return JSON.parse(text || 'null')
@@ -252,6 +259,7 @@ let running = false
 // In ms. The first one is that of a profile.
 let look = { profile: '', at: 0 } // when to ask again if nothing changes here
 let retryAt = 0
+let shown: { profile: string; id: string } | undefined // video Simkl shows as being watched
 const soon = timer()
 const playing = () => app.stack.at(-1)?.page === 'player' && !player.paused
 /** At the end of what is being asked: what changed in the meantime was not seen. It asks nothing when nothing did. */
@@ -266,11 +274,12 @@ async function sync() {
   const account = read()
   if (running || !account || playing() || Date.now() < retryAt) return
   const early = look.profile === profile && Date.now() < look.at
-  if (account.known && early && S.isEmpty(S.changes(local(), account.known))) return
+  if (account.known && early && !shown && S.isEmpty(S.changes(local(), account.known))) return
   running = busy = true
   try {
     const s = session(profile)
     await receive(s)
+    await finish(s)
     await give(s)
     look = { profile, at: Date.now() + LOOK_AGAIN }
     failed = false
@@ -330,6 +339,17 @@ async function whole(ask: Session['ask'], type: string) {
   return parts
 }
 
+/** Once over, a video must not look like it is still being watched. Simkl then knows that it was seen. */
+async function finish({ account, keep, ask }: Session) {
+  if (!shown) return
+  const { profile, id } = shown
+  if (profile === app.profile && app.seen.includes(id) && !app.progress.some((e) => e.video.id === id)) {
+    await ask('scrobble/stop', S.placeBody({ video: { id }, pos: 1, dur: 1 })).catch(ignoreMissing)
+    keep({ known: S.sentIds(account().known!, [id]) })
+  }
+  shown = undefined
+}
+
 /** What went through is written down at once. */
 async function give({ account, keep, ask }: Session) {
   const learn = (change: (known: S.Known) => S.Known) => keep({ known: change(account().known!) })
@@ -379,9 +399,9 @@ async function give({ account, keep, ask }: Session) {
   }
 }
 
-/** A title Simkl does not have: asking again would not help. */
+/** A title Simkl does not have, or was already told about: asking again would not help. */
 function ignoreMissing(e: unknown): undefined {
-  if (!(e instanceof Refused) || e.status !== 404) throw e
+  if (!(e instanceof Refused) || ![404, 409].includes(e.status)) throw e
 }
 
 /** During playback: shows the video as being watched on Simkl, which moves its place along by itself until it is paused. */
@@ -401,6 +421,7 @@ export function tellSimkl(video: () => Video) {
       const { account, keep, ask } = session(app.profile)
       const place = { video: video(), pos: player.pos, dur: player.dur }
       await ask(`scrobble/start?min_progress=${WATCHED}`, S.placeBody(place)).catch(ignoreMissing)
+      shown = { profile: app.profile, id: place.video.id }
       keep({ known: S.removedPause(account().known!, place.video.id) }) // Simkl forgets where it was paused
     } catch {
       // only for show: the place is sent when the video stops
