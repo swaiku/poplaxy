@@ -2,6 +2,12 @@
 
 Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).
 
+## v0.7.1 (2026-12-30)
+
+### 🐛 Fixes
+
+- Keep "Continue watching" the same here and on Simkl, and add a button to sync now (#56) ([695db81](https://github.com/swaiku/poplaxy/commit/695db819ed69436a4579f9bfa3c4ca23dae299e9))
+
 ## v0.7.0 (2026-12-30)
 
 Your phone now plays on your TV, and Simkl keeps your progress the same on every device.

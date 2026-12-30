@@ -66,6 +66,15 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.1" date="2026-12-30">
+      <description>
+        <p>Fixes</p>
+        <ul>
+          <li>Keep &quot;Continue watching&quot; the same here and on Simkl, and add a button to sync now</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/swaiku/poplaxy/releases/tag/v0.7.1</url>
+    </release>
     <release version="0.7.0" date="2026-12-30">
       <description>
         <p>Your phone now plays on your TV, and Simkl keeps your progress the same on every device.</p>
