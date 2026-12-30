@@ -2,6 +2,17 @@
 
 Every release of Poplaxy, made from its commits. The emojis are those of [gitmoji](https://gitmoji.dev).
 
+## v0.7.0 (2026-12-30)
+
+### ✨ Features
+
+- Rate titles, and find your progress on every device with Simkl (#49) ([3d433a2](https://github.com/swaiku/poplaxy/commit/3d433a2feaa5051c709201816e2d3c61fc29c7fd))
+- Link the page of a title to Simkl, and stop showing it as being watched once it is over (#50) ([98e4c56](https://github.com/swaiku/poplaxy/commit/98e4c568db9e0c0964483b43198ff4533e07ad97))
+- Pick several genres at once, and give every menu the same frosted or opaque background (#51) ([3ce23a9](https://github.com/swaiku/poplaxy/commit/3ce23a9d75fc2b4a9dc2fa74feb69e592b5e1761))
+- Sort the settings by person and by device, and choose more of what posters show (#52) ([d28a26f](https://github.com/swaiku/poplaxy/commit/d28a26fe2567ad29af8e6a9c5f5bff70c36b65e1))
+- Show the quality detected for the screen, and see a 4K Android TV as 4K (#53) ([c6cd0d7](https://github.com/swaiku/poplaxy/commit/c6cd0d72c5e4215c2e3a7ffbe1e3af60eb65b755))
+- Play on a TV from a phone, with Poplaxy on both (#54) ([85bbe40](https://github.com/swaiku/poplaxy/commit/85bbe40c3906fc38eb2fc2ecd76254880bb74515))
+
 ## v0.6.1 (2026-12-30)
 
 The AppImage opens on Ubuntu again, and can now update itself.
