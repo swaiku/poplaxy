@@ -177,7 +177,7 @@
   }
 </script>
 
-<Backdrop src={meta.background ?? meta.poster} hidden={below} />
+<Backdrop src={meta.background ?? meta.poster} hidden={below} tints />
 <div bind:clientHeight={page} class="vt-content scroller absolute inset-0 flex flex-col gap-6 pb-12">
   <!-- First screen: it does not move while the selection stays in it, unless the window is too small for it. -->
   <div
