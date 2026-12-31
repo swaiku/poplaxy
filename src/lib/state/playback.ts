@@ -123,13 +123,14 @@ export async function resume(
   start = entry.percent ? undefined : entry.pos,
 ) {
   const page = app.stack.at(-1)
-  const [meta, result] = await Promise.all([fetchMeta(entry.meta.type, entry.meta.id), fetchStreams(entry.meta.type, entry.video.id)])
+  const [found, result] = await Promise.all([fetchMeta(entry.meta.type, entry.meta.id), fetchStreams(entry.meta.type, entry.video.id)])
   if (app.stack.at(-1) !== page) return // went elsewhere during the search
+  // The saved name may be in a better language than that of the addon.
+  const meta = { ...entry.meta, ...found, name: entry.meta.name || found?.name || '' }
   const stream = pick(result.streams, entry.source)
-  if (!stream && result.links.length)
-    return push('sources', { meta: meta ?? entry.meta, video: entry.video, request: Promise.resolve(result) })
+  if (!stream && result.links.length) return push('sources', { meta, video: entry.video, request: Promise.resolve(result) })
   if (!stream) return toast(t('No source available for this title right now'))
-  play(meta ?? entry.meta, entry.video, stream, start)
+  play(meta, entry.video, stream, start)
 }
 
 /** Starts a title from the home page: where it was left, otherwise from the beginning. */

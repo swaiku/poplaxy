@@ -22,8 +22,8 @@
   import { play, refreshTitle } from '$lib/state/playback'
   import { simklPage } from '$lib/state/simkl.svelte'
   import { pick } from '$lib/player/streams'
-  import { faces, trailer } from '$lib/utils/protocol'
-  import { firstVideo, seasonOrder, toVideo, upcoming } from '$lib/utils/progress'
+  import { faces, isAnimeId, trailer } from '$lib/utils/protocol'
+  import { firstVideo, renamed, seasonOrder, toVideo, upcoming } from '$lib/utils/progress'
   import { focus, focusIfLost, leaving } from '$lib/utils/remote'
   import Rate from '$lib/components/detail/Rate.svelte'
   import Actions from '$lib/components/detail/Actions.svelte'
@@ -92,13 +92,14 @@
   }
   const full = $derived<Meta>({
     ...meta,
-    name: credits.name ?? meta.name,
+    // Anime databases do not agree on the language: the name stays the one that was picked.
+    name: credits.name ?? ((isAnimeId(meta.id) && preview.name) || meta.name),
     genres: anime?.genres.length ? anime.genres : (credits.genres ?? meta.genres ?? meta.genre),
     description: credits.description ?? extras.description ?? meta.description,
     runtime: meta.runtime ?? extras.runtime ?? credits.runtime,
     country: meta.country ?? extras.country ?? credits.country,
     awards: meta.awards ?? extras.awards,
-    videos: meta.videos?.map((v) => ({ ...v, name: infos[v.id]?.name ?? v.name })), // the player names the next ones
+    videos: meta.videos?.map((v) => renamed(v, infos)), // the player names the next ones
   })
   const cast = $derived(credits.cast?.length ? credits.cast : faces(meta))
   // Both know the same series, MDBList also knows the universes.
@@ -149,7 +150,7 @@
   })
   const chosen = $derived(found && pick(found.streams, resume?.source))
 
-  const named = (video: Video) => ({ ...video, name: infos[video.id]?.name ?? video.name })
+  const named = (video: Video) => renamed(video, infos)
   async function start(video: Video, from?: number) {
     if (busy) return
     busy = true

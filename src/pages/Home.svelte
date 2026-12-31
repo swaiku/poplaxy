@@ -11,6 +11,8 @@
   import { checkWaiting } from '$lib/state/playback'
   import { update } from '$lib/state/update.svelte'
   import { mergeResults } from '$lib/utils/search'
+  import { instead } from '$lib/utils/picture'
+  import { wideOf } from '$lib/utils/protocol'
   import { focusFirst, inUse, leaving } from '$lib/utils/remote'
   import ResumeMenu from '$lib/components/home/ResumeMenu.svelte'
   import GenreShelf from '$lib/components/home/GenreShelf.svelte'
@@ -141,7 +143,14 @@
                   menu = { entry: $state.snapshot(e), from: ev.currentTarget }
                 }}
               >
-                <img src={e.meta.background ?? e.meta.poster} alt="" loading="lazy" decoding="async" class="size-full object-cover" />
+                <img
+                  src={wideOf(e.meta) ?? e.meta.poster}
+                  onerror={instead(e.meta.poster)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="size-full object-cover"
+                />
                 <span class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black to-transparent p-3 pt-8 text-left text-sm font-semibold">
                   {e.meta.name}{e.video.episode ? ` · ${episodeTag(e.video)}` : ''}
                   <progress class="progress progress-accent block h-1" value={e.pos} max={e.dur || 1}></progress>
