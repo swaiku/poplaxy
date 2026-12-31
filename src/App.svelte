@@ -14,6 +14,7 @@
   import { back } from '$lib/state/navigation'
   import { receiver } from '$lib/state/receiver.svelte'
   import { followSimkl } from '$lib/state/simkl.svelte'
+  import { followTint } from '$lib/state/tint.svelte'
   import { checkUpdate } from '$lib/state/update.svelte'
   import { startRemote, focus, focusFirst } from '$lib/utils/remote'
   import Chrome from '$lib/components/Chrome.svelte'
@@ -65,6 +66,7 @@
   $effect(() => void letCasts(!!app.prefs.castable))
   tellDiscordBrowsing()
   followSimkl()
+  followTint()
 
   // After the opening, which would hide the dialog.
   $effect(() => {

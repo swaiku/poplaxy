@@ -462,7 +462,7 @@
 <svelte:window onkeydowncapture={key} onpagehide={store} onpointermove={(e) => moved(e) && wake()} />
 
 {#if cast.on}
-  <Backdrop src={meta.background} />
+  <Backdrop src={meta.background} tints />
   <!-- Above the wheel that tells it is loading. -->
   <p class="absolute inset-x-0 bottom-[calc(50%+2.5rem)] px-(--gutter) text-center text-lg font-semibold" role="status">
     {t('Playing on {name}', { name: cast.name })}

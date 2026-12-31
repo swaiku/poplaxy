@@ -242,6 +242,8 @@ export interface ScreenCatalogs {
   spotlight?: string[]
 }
 
+export type AppColor = 'night' | 'black' | 'graphite' | 'velvet'
+
 export interface Prefs {
   /** Asks TheIntroDB for the marks the file does not have. */
   skip: boolean
@@ -283,6 +285,10 @@ export interface Prefs {
   menu?: 'top' | 'side'
   /** Menus and popups hide what is behind them, instead of blurring it. */
   solid?: boolean
+  /** Midnight blue when missing. */
+  color?: AppColor
+  /** The page of a title keeps the color of the app, instead of taking that of its picture. */
+  plain?: boolean
   /** Tabs removed from the menu; the home page always stays. */
   hiddenTabs?: Screen[]
   /** Asks who is watching at startup; by default, only on a TV. */

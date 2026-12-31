@@ -31,9 +31,9 @@
 </script>
 
 <!-- Same area as the details page, otherwise the transition distorts the content between the two. -->
-<Backdrop src={meta.background ?? meta.poster} />
+<Backdrop src={meta.background ?? meta.poster} tints />
 <!-- On a phone, the shadow carries the veil up under the bar of the system. -->
-<div class="vt-content scroller absolute inset-0 bg-base-100/70 shadow-[0_calc(-1*var(--safe-top))_0_rgb(11_16_32/0.7)]">
+<div class="vt-content scroller absolute inset-0 bg-base-100/70 shadow-[0_calc(-1*var(--safe-top))_0_--alpha(var(--color-base-100)/70%)]">
   <div class="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-16 touch:px-(--gutter)">
     <h1 class="page-title">{meta.name}{video.episode ? ` · ${episodeTag(video)}` : ''}</h1>
     {#if !result}

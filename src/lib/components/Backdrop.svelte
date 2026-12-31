@@ -1,15 +1,18 @@
 <script lang="ts">
   import { platform } from '$lib/platform'
+  import { tintFrom } from '$lib/state/tint.svelte'
   import { untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { FADE } from '$lib/utils/motion'
   import { preload } from '$lib/utils/picture'
-  let { src, hidden = false }: { src?: string; hidden?: boolean } = $props()
+  /** `tints`: the app takes the color of the picture. */
+  let { src, hidden = false, tints = false }: { src?: string; hidden?: boolean; tints?: boolean } = $props()
   // Already cached when coming from the home page: set right away so that the transition is continuous.
   // A tab does not know its picture yet: it starts with the one of the tab it replaces, rather than in the dark.
   const replaced = () => [...document.querySelectorAll('.vt-backdrop:not(.opacity-0) img')].at(-1)?.getAttribute('src') ?? undefined
   const initial = untrack(() => src) ?? replaced()
   let shown = $state(initial)
+  tintFrom(() => (tints ? shown : undefined))
 
   const AFTER_CARD = 450 // ms: on the TV, after the card has opened and not during
   const AFTER_SCROLL = 180

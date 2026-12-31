@@ -63,6 +63,38 @@
   --color-faint: rgb(255 255 255 / 0.6);
 }
 
+/* The app in the color of the title in front (tint.svelte.ts): never lighter than the usual blue, so that texts read as well. */
+.tinted {
+  --color-base-100: oklch(calc(0.1773 * var(--tint-light)) calc(0.034 * var(--tint-strength)) var(--tint-hue));
+  --color-base-200: oklch(calc(0.16 + 0.0628 * var(--tint-light)) calc(0.04 * var(--tint-strength)) var(--tint-hue));
+  --color-base-300: oklch(calc(0.25 + 0.0403 * var(--tint-light)) calc(0.045 * var(--tint-strength)) var(--tint-hue));
+}
+/* The usual colors, for the settings to show them (Colors.svelte). */
+.untinted {
+  --color-base-100: #0b1020;
+  --color-base-200: #141a2e;
+  --color-base-300: #232a42;
+}
+/* Registered to be able to fade, along with the picture. Not on a TV, which would restyle the page on every frame. */
+@property --color-base-100 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0b1020;
+}
+@property --color-base-200 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #141a2e;
+}
+@property --color-base-300 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #232a42;
+}
+html:not(.tv) {
+  transition-property: --color-base-100, --color-base-200, --color-base-300;
+  transition-duration: 300ms;
+}
 /* On a computer things keep their size up to a 1080p window and the layout adapts; beyond that they grow, or they would be tiny on a large screen. */
 html {
   --gutter: clamp(1.25rem, 5vw, 4rem);
@@ -334,12 +366,12 @@ input {
 }
 
 .surface {
-  background: rgb(11 16 32 / 0.72);
+  background: --alpha(var(--color-base-100) / 72%);
   border: 1px solid rgb(255 255 255 / 0.1);
 }
 /* Menus and popups. Not in the player: the video is below the page, out of reach of the blur (.surface there). */
 .frosted {
-  background: rgb(20 26 46 / 0.6);
+  background: --alpha(var(--color-base-200) / 60%);
   border: 1px solid rgb(255 255 255 / 0.15);
   backdrop-filter: blur(12px);
 }
@@ -348,11 +380,11 @@ input {
   background: rgb(0 0 0 / 0.4);
 }
 .veil + .frosted {
-  background: rgb(20 26 46 / 0.2);
+  background: --alpha(var(--color-base-200) / 20%);
 }
 /* Posters pass under the menu. */
 .docked .vt-nav .frosted {
-  background: rgb(20 26 46 / 0.7);
+  background: --alpha(var(--color-base-200) / 70%);
 }
 /* Chosen in the settings, and always on a TV, whose chip is too slow for a blur (App.svelte). */
 :root.solid .frosted {
@@ -512,7 +544,7 @@ html:not(.docked) .btn:focus > .name {
 }
 
 .docked.mouse .pill.surface:focus {
-  background: rgb(11 16 32 / 0.72);
+  background: --alpha(var(--color-base-100) / 72%);
 }
 
 /* Outside the "components" layer, to win over .surface. */
@@ -527,7 +559,7 @@ html:not(.docked) .btn:focus > .name {
 }
 /* Alone on the picture: the highlight goes over the dark background, instead of replacing it. */
 .mouse .surface:is(.icon, .pill):focus {
-  background: linear-gradient(rgb(255 255 255 / 0.2) 0 0) rgb(11 16 32 / 0.72);
+  background: linear-gradient(rgb(255 255 255 / 0.2) 0 0) --alpha(var(--color-base-100) / 72%);
 }
 
 .slider {

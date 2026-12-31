@@ -6,14 +6,22 @@
   import Language from './Language.svelte'
   import Select from './Select.svelte'
   import Steps from './Steps.svelte'
+  import Colors from './Colors.svelte'
   import Toggle from './Toggle.svelte'
 
   // Applied on release, otherwise the slider would move away from the pointer.
   let zoom = $derived(Math.round(app.prefs.zoom * 100))
 </script>
 
-<Group>
-  <Language />
+<Group title={t('Appearance')}>
+  <Colors />
+  <Toggle
+    id="tint-toggle"
+    on={!app.prefs.plain}
+    label={t('Color of the picture on the page of a title')}
+    hint={t('The app then goes back to its own color.')}
+    onclick={() => setPref('plain', !app.prefs.plain)}
+  />
   {#if !platform.touch}
     <Select
       id="menu"
@@ -49,6 +57,9 @@
     onchange={(v) => (zoom = v)}
     onrelease={() => setPref('zoom', zoom / 100)}
   />
+</Group>
+<Group title={t('Language and sounds')}>
+  <Language />
   <Toggle
     id="sounds-toggle"
     on={app.prefs.sounds}
