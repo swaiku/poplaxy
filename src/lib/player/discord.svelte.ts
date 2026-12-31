@@ -35,7 +35,7 @@ export function tellDiscordBrowsing() {
 }
 
 /** During playback: the title, and how far it is. */
-export function tellDiscord(meta: Meta, video: () => Video) {
+export function tellDiscord(meta: () => Meta, video: () => Video) {
   let started = 0
   let shown = ''
 
@@ -46,7 +46,7 @@ export function tellDiscord(meta: Meta, video: () => Video) {
     if (player.paused) line.unshift(t('Paused at {pos} of {dur}', { pos: clock(player.pos), dur: clock(player.dur) }))
     else started = startOf(started, player.pos, Date.now())
     const times = player.paused ? { start: OPENED } : { start: Math.round(started), end: Math.round(started + player.dur * 1000) }
-    const next = watching(meta, line.filter(Boolean).join(' · '), times)
+    const next = watching(meta(), line.filter(Boolean).join(' · '), times)
     const text = JSON.stringify(next)
     if (text === shown) return
     shown = text

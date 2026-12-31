@@ -1,4 +1,4 @@
-import type { Episode, Meta, ProgressEntry, SourceMemory, Video } from '$lib/types'
+import type { Episode, EpisodeInfo, Meta, ProgressEntry, SourceMemory, Video } from '$lib/types'
 
 type Watched = Pick<Meta, 'id' | 'type'> & Partial<Meta>
 
@@ -22,6 +22,12 @@ export const seasonOrder = (videos: Episode[]) =>
 export const toVideo = (v: Episode): Video => ({
   ...{ id: v.id, season: v.season, episode: v.episode ?? v.number, name: v.name ?? v.title },
   ...(v.imdbSeason && v.imdbEpisode ? { imdb: { season: v.imdbSeason, episode: v.imdbEpisode } } : {}),
+})
+
+/** Under the name found elsewhere, in the language of the app, when there is one. */
+export const renamed = <T extends Pick<Video, 'id' | 'name'>>(video: T, infos: Record<string, EpisodeInfo>): T => ({
+  ...video,
+  name: infos[video.id]?.name ?? video.name,
 })
 
 /** What "Play" starts for a title never opened before: the movie, or the first episode if there is one. */

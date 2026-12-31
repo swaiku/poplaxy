@@ -14,6 +14,7 @@ import {
   upcoming,
   withTitle,
   updateProgress,
+  renamed,
 } from './progress'
 
 const movie = { id: 'f', type: 'movie' }
@@ -203,4 +204,11 @@ test('a long list is cut into parts, and a short one starts just before the curr
     ],
   )
   assert.deepEqual(around([1, 2], 1, 3), [1, 2])
+})
+
+test('an episode takes the name in the language of the app, and keeps its own when there is none', () => {
+  const infos = { 'a:1:1': { name: 'Le Départ' }, 'a:1:2': {} }
+  assert.deepEqual(renamed({ id: 'a:1:1', season: 1, name: 'Departure' }, infos), { id: 'a:1:1', season: 1, name: 'Le Départ' })
+  assert.equal(renamed({ id: 'a:1:2', name: 'Arrival' }, infos).name, 'Arrival')
+  assert.equal(renamed({ id: 'a:1:3', name: 'Return' }, infos).name, 'Return')
 })

@@ -86,5 +86,10 @@ export const imdbId = (meta: Pick<Meta, 'id' | 'imdb_id'>) => (meta.imdb_id ?? m
 /** The pictures are those of Cinemeta. */
 export const picture = (kind: string, id: string) => `https://images.metahub.space/${kind}/${id}/img`
 
+/** Pictures of a title that may have come with its poster only, like those of Simkl. */
+export const wideOf = ({ id, background }: Pick<Meta, 'id' | 'background'>) =>
+  background ?? (/^tt\d+$/.test(id) ? picture('background/medium', id) : undefined)
+export const logoOf = ({ id, logo }: Pick<Meta, 'id' | 'logo'>) => logo ?? (/^tt\d+$/.test(id) ? picture('logo/medium', id) : undefined)
+
 // Ongoing series: Cinemeta gives "2025–", without an end year.
 export const years = (meta: Pick<Meta, 'releaseInfo'>) => String(meta.releaseInfo ?? '').replace(/\s*[-–—]\s*$/, '')

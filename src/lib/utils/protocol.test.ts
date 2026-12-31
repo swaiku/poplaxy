@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Manifest } from '$lib/types'
-import { addonBase, brings, faces, pressRatings, resourceUrl, supports, trailer, trailerLinks, wholeSeries, years } from './protocol'
+import {
+  addonBase,
+  brings,
+  faces,
+  logoOf,
+  pressRatings,
+  resourceUrl,
+  supports,
+  trailer,
+  trailerLinks,
+  wholeSeries,
+  wideOf,
+  years,
+} from './protocol'
 
 test('anime: the seasons are one series, a special or a movie stays apart', () => {
   const id = (more: object) => wholeSeries({ id: 'kitsu:2', type: 'series', name: 'Show 2', animeType: 'TV', imdb_id: 'tt1', ...more }).id
@@ -79,4 +92,12 @@ test('review scores: the percentage of Rotten Tomatoes, not its average', () => 
   const bindings = [b('Q105584', '8.1/10'), b('Q105584', '87%'), b('Q150248', '74/100'), b('Q37312', '8.8/10')]
   assert.deepEqual(pressRatings({ results: { bindings } }), { tomatoes: '87', metacritic: '74' })
   assert.deepEqual(pressRatings(null), { tomatoes: undefined, metacritic: undefined })
+})
+
+test('a title that came with its poster only still has a wide picture and a logo', () => {
+  assert.equal(wideOf({ id: 'tt1' }), 'https://images.metahub.space/background/medium/tt1/img')
+  assert.equal(logoOf({ id: 'tt1' }), 'https://images.metahub.space/logo/medium/tt1/img')
+  assert.equal(wideOf({ id: 'tt1', background: 'own' }), 'own')
+  assert.equal(wideOf({ id: 'kitsu:1' }), undefined)
+  assert.equal(wideOf({ id: 'tt1/../x' }), undefined)
 })

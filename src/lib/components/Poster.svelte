@@ -9,7 +9,7 @@
   import { fetchMeta } from '$lib/state/catalog'
   import { layout } from '$lib/state/layout.svelte'
   import { cardInfo } from '$lib/utils/card'
-  import { years } from '$lib/utils/protocol'
+  import { logoOf, wideOf, years } from '$lib/utils/protocol'
   import Score from './Score.svelte'
   import { timer } from '$lib/utils/timer'
   import { push } from '$lib/state/navigation'
@@ -36,7 +36,7 @@
   }
   let { meta, uid, onselect, onactive, onopen, wide = false, near = false, active, gauge, i = 0, rank, within }: Props = $props()
   let broken = $state(false)
-  let noWide = $state(false)
+  let noWide = $state<string>() // address of the one that is missing
   let noLogo = $state(false)
   let focused = $state(false)
   // Its details are already in large right above the row.
@@ -46,7 +46,7 @@
   const opened = $derived(opens && (active ?? focused))
   function open() {
     focused = true
-    if (!featured && (!meta.runtime || !genres || !meta.imdbRating)) ask()
+    if (!meta.background || (!featured && (!meta.runtime || !genres || !meta.imdbRating))) ask()
     onactive?.()
   }
   // The covers of the anime databases are mostly drawings without a title. In a grid, the name is already below.
@@ -55,19 +55,19 @@
   let ready = $state(false)
   const OPENING = 700 // ms: a card that is only crossed does not open
   const opening = timer()
-  // The TV takes too long to decode the 1080p picture for a card.
-  const background = $derived(
-    noWide
-      ? undefined
-      : platform.slow
-        ? meta.background
-            ?.replace('metahub.space/background/medium/', 'metahub.space/background/small/')
-            .replace('tmdb.org/t/p/w1280/', 'tmdb.org/t/p/w780/')
-        : meta.background,
-  )
-
   // Some lists only give a name and a year: the rest is asked when the card comes on screen, or when it opens.
   let details = $state.raw<Meta | null>(null)
+  const wideUrl = $derived([meta.background, details?.background, wideOf(meta)].find((src) => src && src !== noWide))
+  // The TV takes too long to decode the 1080p picture for a card.
+  const background = $derived(
+    platform.slow
+      ? wideUrl
+          ?.replace('metahub.space/background/medium/', 'metahub.space/background/small/')
+          .replace('tmdb.org/t/p/w1280/', 'tmdb.org/t/p/w780/')
+      : wideUrl,
+  )
+
+  const logo = $derived(logoOf({ ...meta, logo: meta.logo ?? details?.logo }))
   const genres = $derived(meta.genres ?? meta.genre) // maybe translated, unlike those of the details
   const info = $derived(cardInfo({ ...meta, ...details, genres: genres ?? details?.genres ?? details?.genre }, app.prefs.card, rank))
   const GENRES = 2
@@ -129,8 +129,8 @@
 </script>
 
 {#snippet name()}
-  {#if meta.logo && !noLogo}<img
-      src={meta.logo}
+  {#if logo && !noLogo}<img
+      src={logo}
       alt=""
       decoding="async"
       class="h-14 max-w-56 object-contain object-left-bottom"
@@ -215,7 +215,7 @@
           decoding="async"
           class="absolute left-1/2 h-full w-96 max-w-none -translate-x-1/2 object-cover"
           onload={() => (ready = true)}
-          onerror={() => (noWide = true)}
+          onerror={() => (noWide = wideUrl)}
         />{/if}
       {#if featured}
         <span

@@ -1,12 +1,12 @@
 <script lang="ts">
   import { Cast } from '@lucide/svelte'
   import { t } from '$lib/i18n'
-  import type { PageProps, Segment, Stream, Subtitle, TimelinePart, TrackId, Video } from '$lib/types'
+  import type { EpisodeInfo, Meta, PageProps, Segment, Stream, Subtitle, TimelinePart, TrackId, Video } from '$lib/types'
   import { onMount, tick, untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { FADE } from '$lib/utils/motion'
   import { app, setPref, toast } from '$lib/state/app.svelte'
-  import { fetchSegments, fetchStreams, fetchSubtitles } from '$lib/state/catalog'
+  import { fetchCredits, fetchEpisodes, fetchSegments, fetchStreams, fetchSubtitles } from '$lib/state/catalog'
   import { radio } from '$lib/state/listening.svelte'
   import { back } from '$lib/state/navigation'
   import { saveProgress } from '$lib/state/playback'
@@ -15,7 +15,7 @@
   import { cast } from '$lib/player/cast.svelte'
   import { player, send } from '$lib/player/engine.svelte'
   import { episodeTag } from '$lib/i18n/format'
-  import { losesPlace, nextEpisode } from '$lib/utils/progress'
+  import { losesPlace, nextEpisode, renamed } from '$lib/utils/progress'
   import { createSeeker } from '$lib/player/seeker.svelte'
   import { followLanguages } from '$lib/player/languages.svelte'
   import { followDesktop } from '$lib/player/desktop.svelte'
@@ -74,6 +74,17 @@
   const pos = $derived(seeker.pos)
   const shown = $derived(!radio.small && (awake || player.paused || player.ended || !!panel || cast.on))
   const next = $derived(others ? undefined : nextEpisode(meta, video))
+  // The addons mostly answer in English, and a title resumed from the home page did not go through its own page.
+  let name = $state(meta.name)
+  let infos = $state.raw<Record<string, EpisodeInfo>>({})
+  const named = $derived(renamed(video, infos))
+  const titled = $derived<Meta>({ ...meta, name, videos: meta.videos?.map((v) => renamed(v, infos)) })
+  if (!others) fetchCredits(meta).then((found) => (name = found.name ?? name))
+  $effect(() => {
+    if (others) return
+    for (const season of new Set([video.season, next?.season]))
+      if (season) fetchEpisodes(meta, season).then((found) => (infos = { ...infos, ...found }))
+  })
   const known = $derived(mergeSegments(player.chapters, online))
   const segments = $derived(next ? withEndCredits(known, player.dur, app.prefs.nextWait) : known)
   const credits = $derived(segments.find((s) => s.type === 'credits' && s.start > player.dur / 2)?.start)
@@ -82,7 +93,10 @@
   const offer = offerNext({ hasNext: () => !!next, credits: () => credits, pos: () => pos, onnext: () => playNext() })
   const skipLabel = $derived(!offer.active && segment ? SKIP[segment.type] : undefined)
   if (!others) {
-    tellDiscord(meta, () => video)
+    tellDiscord(
+      () => titled,
+      () => named,
+    )
     tellSimkl(() => video)
   }
   const parts = $derived(splitTimeline(player.dur, player.chapters, segments, video.episode ? 'Episode' : 'Movie'))
@@ -144,7 +158,7 @@
     player.pos > 0 &&
     player.dur > 0 &&
     !losesPlace(app.progress, { video, pos: player.pos, dur: player.dur }, player.seekable) &&
-    saveProgress({ meta, video, pos: player.pos, dur: player.dur, credits, source: remember(stream) })
+    saveProgress({ meta: titled, video: named, pos: player.pos, dur: player.dur, credits, source: remember(stream) })
 
   // The app may be closed right after.
   $effect(() => void (player.paused && untrack(store)))
@@ -283,11 +297,11 @@
     }
     seekTo(segment.end)
   }
-  const line = $derived(others ? t('Trailer') : video.episode ? [episodeTag(video), video.name].filter(Boolean).join(' · ') : '')
+  const line = $derived(others ? t('Trailer') : video.episode ? [episodeTag(named), named.name].filter(Boolean).join(' · ') : '')
   const there = $derived(
     cast.on ? { pos: player.pos, dur: player.dur, paused: player.paused || player.ended, buffering: player.buffering } : undefined,
   )
-  followDesktop(() => ({ ...nowPlaying(meta, line, !!next, app.profile === GUEST), away: there }), {
+  followDesktop(() => ({ ...nowPlaying(titled, line, !!next, app.profile === GUEST), away: there }), {
     play: () => player.paused && toggle(),
     pause: () => !player.paused && toggle(),
     toggle,
@@ -470,7 +484,7 @@
 <div class="pointer-events-none absolute inset-0 transition-opacity duration-250 {shown ? '' : 'opacity-0'}">
   <div class="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/60 to-transparent"></div>
   <div class="absolute top-5 left-21 flex h-11 flex-col justify-center narrow:left-18">
-    <h1 class="max-w-[60vw] truncate text-lg leading-tight font-bold">{meta.name}</h1>
+    <h1 class="max-w-[60vw] truncate text-lg leading-tight font-bold">{name}</h1>
     {#if line}<p class="max-w-[60vw] truncate text-xs text-soft">{line}</p>{/if}
   </div>
 </div>
@@ -524,7 +538,7 @@
 {#if !panel}
   {#if next && offer.left !== null && !offer.declined && !changing && !player.ended}
     <NextCard
-      {meta}
+      meta={titled}
       {next}
       left={app.prefs.autoNext ? offer.left : null}
       low={!shown}
