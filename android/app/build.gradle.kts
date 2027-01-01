@@ -41,7 +41,7 @@ android {
 }
 
 dependencies {
-    implementation("androidx.core:core:1.7.0") // the one Media3 brings
+    implementation("androidx.core:core:1.20.0") // the one Media3 brings
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("androidx.media3:media3-exoplayer:1.11.2")
     implementation("androidx.media3:media3-exoplayer-hls:1.11.2")
